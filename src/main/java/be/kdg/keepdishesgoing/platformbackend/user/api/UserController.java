@@ -20,7 +20,7 @@ public class UserController {
     }
 
     @PostMapping
-    public void addUser(User user){
+    public void addUser(@RequestBody User user){
         userService.create(user);
     }
 
@@ -33,7 +33,6 @@ public class UserController {
     @PreAuthorize("hasAuthority('user')")
     public void updateUser(@AuthenticationPrincipal Jwt token, @RequestBody User user){
             if(authenticateAccessingUser(token, user)) throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
-
     }
 
     private boolean authenticateAccessingUser(Jwt token, User user){
