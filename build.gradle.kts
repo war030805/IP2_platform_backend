@@ -41,6 +41,9 @@ dependencies {
 
     implementation("org.postgresql:postgresql:42.7.3")
 
+    implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
+    testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
+
 }
 
 tasks.withType<Test> {
