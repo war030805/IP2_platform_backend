@@ -21,7 +21,7 @@ public class GamesController {
 
     @GetMapping
     public ResponseEntity<List<Game>> getAllGames() {
-        gamesService.getAllGames();
+        return ResponseEntity.ok(gamesService.getAllGames());
     }
 
 }

@@ -1,6 +1,11 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.game;
 
 
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.Game;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.GameGenre;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.GameStatus;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.Money;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -18,12 +23,12 @@ public class JpaGameEntity {
     private String description;
     @Column(nullable=true)
     private String image;
-    @Column(nullable=false)
-    private String genre;
+    @Enumerated(value = EnumType.STRING)
+    private GameGenre genre;
     @Column(nullable=false)
     private int rating;
-    @Column(nullable=false)
-    private String status;
+    @Enumerated(value = EnumType.STRING)
+    private GameStatus status;
     @Column(nullable=false)
     private BigDecimal price;
     @Column(nullable=true)
@@ -34,4 +39,20 @@ public class JpaGameEntity {
 
     public JpaGameEntity() {
     }
+
+    public static Game toDomain(JpaGameEntity jpaGameEntity) {
+        Game gameDomainEntity = new Game(
+                new GameId(jpaGameEntity.id),
+                jpaGameEntity.name,
+                jpaGameEntity.description,
+                jpaGameEntity.image,
+                jpaGameEntity.genre,
+                jpaGameEntity.rating,
+                jpaGameEntity.status,
+                new Money(jpaGameEntity.price),
+                new Money(jpaGameEntity.reducedPrice)
+        );
+
+        return gameDomainEntity;
+    };
 }

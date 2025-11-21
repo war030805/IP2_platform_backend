@@ -35,7 +35,7 @@ public class Game {
     @Getter
     private Money reducedPrice;
 
-    public Game(GameId id, String name, String description, String image, GameGenre genre, int rating, GameStatus status, Money price) {
+    public Game(GameId id, String name, String description, String image, GameGenre genre, int rating, GameStatus status, Money price, Money reducedPrice) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -44,5 +44,6 @@ public class Game {
         this.rating = rating;
         this.status = status;
         this.price = price;
+        this.reducedPrice = reducedPrice;
     }
 }
