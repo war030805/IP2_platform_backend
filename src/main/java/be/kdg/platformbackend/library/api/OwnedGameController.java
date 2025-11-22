@@ -19,12 +19,6 @@ public class OwnedGameController {
         this.ownedGameService = ownedGameService;
     }
 
-    @PostMapping
-    public ResponseEntity<Void> addOwnedGame(@RequestBody OwnedGameDto ownedGameDto) {
-        ownedGameService.create(new UserId(UUID.fromString(ownedGameDto.userId())), new GameId(UUID.fromString( ownedGameDto.gameId())), ownedGameDto.hoursPlayed());
-        return ResponseEntity.ok().build();
-    }
-
     @GetMapping("/{userId}/{gameId}")
     public ResponseEntity<OwnedGameDto> getOwnedGameByUserIdAndGameId(@PathVariable UUID userId,  @PathVariable UUID gameId) {
         OwnedGame ownedGame = this.ownedGameService.getOwnedGameByUserIdAndGameId(new UserId(userId), new GameId(gameId));

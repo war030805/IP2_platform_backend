@@ -1,7 +1,6 @@
 package be.kdg.platformbackend.library.application;
 
 import be.kdg.platformbackend.library.domain.OwnedGame;
-import be.kdg.platformbackend.library.domain.OwnedGameId;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -18,15 +17,6 @@ public class OwnedGameService {
 
     public OwnedGameService(OwnedGameRepository ownedGames) {
         this.ownedGames = ownedGames;
-    }
-
-    public void create(UserId userId, GameId gameId, int hoursPlayed) {
-        this.ownedGames.create(new OwnedGame(
-                new OwnedGameId(UUID.randomUUID()),
-                userId,
-                gameId,
-                hoursPlayed
-        ));
     }
 
     public OwnedGame getOwnedGameByUserIdAndGameId(UserId userId,GameId gameId) {
