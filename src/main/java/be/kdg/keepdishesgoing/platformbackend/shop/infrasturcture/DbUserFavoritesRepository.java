@@ -1,0 +1,24 @@
+package be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture;
+
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavorite;
+import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteEntity;
+import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteRepository;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavoriteRepository;
+import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public class DbUserFavoritesRepository implements UserFavoriteRepository {
+    private final JpaUserFavoriteRepository jpaUserFavoriteRepository;
+
+    public DbUserFavoritesRepository(JpaUserFavoriteRepository jpaUserFavoriteRepository) {
+        this.jpaUserFavoriteRepository = jpaUserFavoriteRepository;
+    }
+
+    @Override
+    public List<UserFavorite> findAllFavoritesFromUser(UserId userId) {
+        return jpaUserFavoriteRepository.findByUserId(userId.id()).stream().map(JpaUserFavoriteEntity::toDomain).toList();
+    }
+}

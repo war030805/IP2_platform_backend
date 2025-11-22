@@ -1,7 +1,11 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.favorite;
 
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavorite;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.UserFavoriteId;
 import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.game.JpaGameEntity;
 import be.kdg.keepdishesgoing.platformbackend.user.domain.User;
+import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
 import be.kdg.keepdishesgoing.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import jakarta.persistence.*;
 
@@ -20,5 +24,13 @@ public class JpaUserFavoriteEntity {
     private JpaGameEntity game;
 
     public JpaUserFavoriteEntity() {
+    }
+
+    public UserFavorite toDomain() {
+        return new UserFavorite(
+                new UserFavoriteId(id),
+                new GameId(game.getId()),
+                new UserId(user.getId())
+        );
     }
 }

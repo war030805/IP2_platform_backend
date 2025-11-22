@@ -1,3 +1,25 @@
+###
+
+POST http://localhost:8181/realms/integratie_j3/protocol/openid-connect/token HTTP/1.1
+Content-Type: application/x-www-form-urlencoded
+
+client_id=backend-client&client_secret=WQ12FLOvogKN93DSy62Zd2ofUBLTQneU&username=user&password=password&grant_type=password&scope=openid
+
+//saving the access token
+> {%
+    client.global.set("access_token", response.body.access_token);
+%}
+
+###
+
 GET http://localhost:8080/api/games
 Content-Type: application/json
 Accept: application/json
+
+
+###
+
+GET http://localhost:8080/api/games/favorites
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}

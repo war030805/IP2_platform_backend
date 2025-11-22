@@ -7,6 +7,7 @@ import be.kdg.keepdishesgoing.platformbackend.shop.domain.GameStatus;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.Money;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @Table(name="games")
 public class JpaGameEntity {
     @Id
+    @Getter
     private UUID id;
     @Column(nullable=false)
     private String name;

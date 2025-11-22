@@ -6,6 +6,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
 import java.util.UUID;
 
@@ -13,6 +14,7 @@ import java.util.UUID;
 @Table(name = "users")
 public class JpaUserEntity {
     @Id
+    @Getter
     private UUID id;
     @Column(nullable = false, unique = true)
     private String username;

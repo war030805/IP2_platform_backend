@@ -1,24 +1,32 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.application;
 
-import be.kdg.keepdishesgoing.platformbackend.shop.api.dto.GameDto;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.Game;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.GamesRepository;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavorite;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavoriteRepository;
+import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
 public class GamesService {
     private final GamesRepository games;
+    private final UserFavoriteRepository userFavorites;
 
-    public GamesService(GamesRepository games) {
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites) {
         this.games = games;
+        this.userFavorites = userFavorites;
     }
 
     public List<Game> getAllGames() {
         return this.games.findAllGames();
     }
+
+    public List<UserFavorite> getAllUserFavorites(UserId userId) {
+        return this.userFavorites.findAllFavoritesFromUser(userId);
+    }
+
 }
