@@ -6,8 +6,8 @@ import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.game.JpaGa
 import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.game.JpaGameRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbGamesRepository implements GamesRepository {
@@ -21,7 +21,6 @@ public class DbGamesRepository implements GamesRepository {
     @Override
     public List<Game> findAllGames() {
         List<JpaGameEntity> jpaGameEntities = jpaGameRepository.findAll();
-        if(jpaGameEntities == null) return null;
         return jpaGameEntities.stream().map(JpaGameEntity::toDomain).toList();
     }
 }

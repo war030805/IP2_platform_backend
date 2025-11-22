@@ -1,10 +1,9 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.api;
 
+import be.kdg.keepdishesgoing.platformbackend.shop.api.dto.GameDto;
 import be.kdg.keepdishesgoing.platformbackend.shop.application.GamesService;
-import be.kdg.keepdishesgoing.platformbackend.shop.domain.Game;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,8 +19,9 @@ public class GamesController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Game>> getAllGames() {
-        return ResponseEntity.ok(gamesService.getAllGames());
+    public ResponseEntity<List<GameDto>> getAllGames() {
+        var games = gamesService.getAllGames();
+        return ResponseEntity.ok(games.stream().map(GameDto::from).toList());
     }
 
 }

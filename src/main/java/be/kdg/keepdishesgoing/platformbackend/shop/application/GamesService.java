@@ -1,11 +1,13 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.application;
 
+import be.kdg.keepdishesgoing.platformbackend.shop.api.dto.GameDto;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.Game;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.GamesRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional

@@ -23,8 +23,11 @@ public class JpaGameEntity {
     private String description;
     @Column(nullable=true)
     private String image;
-    @Enumerated(value = EnumType.STRING)
-    private GameGenre genre;
+    @ElementCollection(targetClass = GameGenre.class, fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "genre")
+    @CollectionTable(name = "game_genres", joinColumns = @JoinColumn(name = "game_id"))
+    private List<GameGenre> genres;
     @Column(nullable=false)
     private int rating;
     @Enumerated(value = EnumType.STRING)
@@ -46,7 +49,7 @@ public class JpaGameEntity {
                 jpaGameEntity.name,
                 jpaGameEntity.description,
                 jpaGameEntity.image,
-                jpaGameEntity.genre,
+                jpaGameEntity.genres,
                 jpaGameEntity.rating,
                 jpaGameEntity.status,
                 new Money(jpaGameEntity.price),
