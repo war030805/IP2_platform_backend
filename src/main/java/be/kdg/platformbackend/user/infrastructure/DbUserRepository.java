@@ -1,0 +1,39 @@
+package be.kdg.platformbackend.user.infrastructure;
+
+import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
+import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public class DbUserRepository implements UserRepository {
+    private final JpaUserRepository jpaUserRepository;
+
+    public DbUserRepository(JpaUserRepository jpaUserRepository) {
+        this.jpaUserRepository = jpaUserRepository;
+    }
+
+
+    @Override
+    public void create(User user) {
+        JpaUserEntity userEntity = JpaUserEntity.fromDomain(user);
+        jpaUserRepository.save(userEntity);
+    }
+
+    @Override
+    public Optional<User> findById(UUID userId) {
+        return jpaUserRepository.findById(userId).map(JpaUserEntity::toDomain);
+    }
+
+    @Override
+    public void update(User user) {
+        JpaUserEntity userEntity = jpaUserRepository.findById(user.getId().id()).orElseThrow(() -> new NotFoundException("User not found"));
+        userEntity.update(user);
+        jpaUserRepository.save(userEntity);
+    }
+}
