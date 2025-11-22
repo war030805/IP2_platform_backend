@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.user.infrastructure.jpa;
+package be.kdg.platformbackend.user.infrastructure.jpa;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

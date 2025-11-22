@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.shared.domain;
+package be.kdg.platformbackend.shared.domain;
 
 public class UnauthorizedAccessToUserProfile extends RuntimeException {
     public UnauthorizedAccessToUserProfile(String message) {

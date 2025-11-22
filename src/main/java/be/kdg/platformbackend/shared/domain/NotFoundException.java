@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.shared.domain;
+package be.kdg.platformbackend.shared.domain;
 
 public class NotFoundException extends RuntimeException {
     public NotFoundException(String message) {

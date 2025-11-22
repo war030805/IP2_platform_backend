@@ -1,0 +1,22 @@
+package be.kdg.platformbackend.shared.config.messaging;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+@Component
+@Getter
+@Setter
+@ConfigurationProperties(prefix = "messaging.platform")
+public class PlatformMessagingProperties {
+    private String exchange; // platform-exchange
+    private Achievements achievements; // achievement_key + achievement_queue
+
+    @Getter
+    @Setter
+    public static class Achievements{
+        private String key;
+        private String queue;
+    }
+}

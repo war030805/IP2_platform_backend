@@ -1,10 +1,10 @@
-package be.kdg.keepdishesgoing.platformbackend.user.infrastructure;
+package be.kdg.platformbackend.user.infrastructure;
 
-import be.kdg.keepdishesgoing.platformbackend.shared.domain.NotFoundException;
-import be.kdg.keepdishesgoing.platformbackend.user.domain.User;
-import be.kdg.keepdishesgoing.platformbackend.user.domain.UserRepository;
-import be.kdg.keepdishesgoing.platformbackend.user.infrastructure.jpa.JpaUserEntity;
-import be.kdg.keepdishesgoing.platformbackend.user.infrastructure.jpa.JpaUserRepository;
+import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
+import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

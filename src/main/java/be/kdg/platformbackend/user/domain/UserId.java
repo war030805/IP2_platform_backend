@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.user.domain;
+package be.kdg.platformbackend.user.domain;
 
 import org.springframework.util.Assert;
 

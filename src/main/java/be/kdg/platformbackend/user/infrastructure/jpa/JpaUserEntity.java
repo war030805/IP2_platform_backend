@@ -1,7 +1,7 @@
-package be.kdg.keepdishesgoing.platformbackend.user.infrastructure.jpa;
+package be.kdg.platformbackend.user.infrastructure.jpa;
 
-import be.kdg.keepdishesgoing.platformbackend.user.domain.User;
-import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
