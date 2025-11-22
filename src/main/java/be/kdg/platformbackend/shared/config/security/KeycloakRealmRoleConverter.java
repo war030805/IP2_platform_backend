@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.shared.config.security;
+package be.kdg.platformbackend.shared.config.security;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;
