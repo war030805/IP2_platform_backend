@@ -1,0 +1,11 @@
+package be.kdg.platformbackend.lobby.infrastructure.jpa;
+
+import be.kdg.platformbackend.lobby.domain.Lobby;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> {
+    Optional<JpaLobbyEntity> findByGameIdAndHost(UUID gameId,UUID host);
+}
