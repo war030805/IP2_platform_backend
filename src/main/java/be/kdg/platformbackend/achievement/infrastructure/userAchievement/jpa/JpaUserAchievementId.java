@@ -24,4 +24,8 @@ public class JpaUserAchievementId implements Serializable {
         this.userId = userId.id();
         this.achievementId = achievementId.id();
     }
+
+    public UUID getAchievementId() {
+        return achievementId;
+    }
 }

@@ -15,6 +15,11 @@ public class UserLibrary {
         this.hoursPlayed = hoursPlayed;
     }
 
+    public UserLibrary(GameId gameId) {
+        this.gameId = gameId;
+        this.hoursPlayed = 0;
+    }
+
     public int getHoursPlayed() {
         return hoursPlayed;
     }

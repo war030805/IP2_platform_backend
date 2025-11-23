@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
+import be.kdg.platformbackend.achievement.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
 import be.kdg.platformbackend.library.domain.UserLibrary;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaUserLibraryEntity;
 import be.kdg.platformbackend.user.domain.User;
@@ -27,17 +28,22 @@ public class JpaUserEntity {
     @JoinColumn(name = "user_id")
     private List<JpaUserLibraryEntity> userLibraries;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "user_id")
+    private List<JpaUserAchievementEntity> userAchievements;
 
 
     protected JpaUserEntity() {}
 
-    public JpaUserEntity(UUID id, String username, String displayname, String email, String bio, List<JpaUserLibraryEntity> userLibraries) {
+    public JpaUserEntity(UUID id, String username, String displayname, String email, String bio,
+                         List<JpaUserLibraryEntity> userLibraries, List<JpaUserAchievementEntity> userAchievements) {
         this.id = id;
         this.username = username;
         this.displayname = displayname;
         this.email = email;
         this.bio = bio;
         this.userLibraries = userLibraries;
+        this.userAchievements = userAchievements;
     }
 
     public User toDomain(){
@@ -49,7 +55,11 @@ public class JpaUserEntity {
                 this.bio,
                 userLibraries.stream()
                         .map(JpaUserLibraryEntity::toDomain)
-                        .toList());
+                        .toList(),
+                userAchievements.stream()
+                        .map(JpaUserAchievementEntity::toDomain)
+                        .toList()
+        );
     }
 
     public static JpaUserEntity fromDomain(User user){
@@ -61,6 +71,9 @@ public class JpaUserEntity {
                 user.getBio(),
                 user.getUserLibraries().stream()
                         .map(userLibrary -> JpaUserLibraryEntity.fromDomain(userLibrary, user))
+                        .toList(),
+                user.getUserAchievements().stream()
+                        .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
                         .toList()
         );
     }
