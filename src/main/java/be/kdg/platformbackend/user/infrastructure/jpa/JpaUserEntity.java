@@ -1,12 +1,12 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
+import be.kdg.platformbackend.library.domain.UserLibrary;
+import be.kdg.platformbackend.library.infrastructure.jpa.JpaUserLibraryEntity;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -23,22 +23,46 @@ public class JpaUserEntity {
     @Column
     private String bio;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "user_id")
+    private List<JpaUserLibraryEntity> userLibraries;
+
+
+
     protected JpaUserEntity() {}
 
-    public JpaUserEntity(UUID id, String username, String displayname, String email, String bio) {
+    public JpaUserEntity(UUID id, String username, String displayname, String email, String bio, List<JpaUserLibraryEntity> userLibraries) {
         this.id = id;
         this.username = username;
         this.displayname = displayname;
         this.email = email;
         this.bio = bio;
+        this.userLibraries = userLibraries;
     }
 
     public User toDomain(){
-        return new User(new UserId(this.id), this.username, this.displayname, this.email, this.bio);
+        return new User(
+                new UserId(this.id),
+                this.username,
+                this.displayname,
+                this.email,
+                this.bio,
+                userLibraries.stream()
+                        .map(JpaUserLibraryEntity::toDomain)
+                        .toList());
     }
 
     public static JpaUserEntity fromDomain(User user){
-        return new JpaUserEntity(user.getId().id(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getBio());
+        return new JpaUserEntity(
+                user.getId().id(),
+                user.getUsername(),
+                user.getDisplayName(),
+                user.getEmail(),
+                user.getBio(),
+                user.getUserLibraries().stream()
+                        .map(userLibrary -> JpaUserLibraryEntity.fromDomain(userLibrary, user))
+                        .toList()
+        );
     }
 
     public void update(User user) {

@@ -27,7 +27,8 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public Optional<User> findById(UUID userId) {
-        return jpaUserRepository.findById(userId).map(JpaUserEntity::toDomain);
+        return jpaUserRepository.findById(userId)
+                .map(JpaUserEntity::toDomain);
     }
 
     @Override
