@@ -1,6 +1,7 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture;
 
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavorite;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.UserFavoriteId;
 import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteEntity;
 import be.kdg.keepdishesgoing.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteRepository;
@@ -32,8 +33,8 @@ public class DbUserFavoritesRepository implements UserFavoriteRepository {
     }
 
     @Override
-    public Optional<UserFavorite> findById(UserFavoriteId userFavoriteId) {
-        return jpaUserFavoriteRepository.findById(userFavoriteId.id()).map(JpaUserFavoriteEntity::toDomain);
+    public Optional<UserFavorite> findByGameId(UserId userId, GameId gameId) {
+        return jpaUserFavoriteRepository.findByUserIdAndGameId(userId.id(),gameId.id()).map(JpaUserFavoriteEntity::toDomain);
     }
 
     @Override

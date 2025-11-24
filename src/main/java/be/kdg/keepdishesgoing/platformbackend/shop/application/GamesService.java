@@ -47,8 +47,8 @@ public class GamesService {
         this.userFavorites.save(userFavorite);
     }
 
-    public void unFavoriteGame(UserId userId, UserFavoriteId userFavoriteId) {
-        UserFavorite userFavorite = userFavorites.findById(userFavoriteId).orElseThrow(() -> new NotFoundException("game not found"));
+    public void unFavoriteGame(UserId userId, GameId gameId) {
+        UserFavorite userFavorite = userFavorites.findByGameId(userId,gameId).orElseThrow(() -> new NotFoundException("game not found"));
 
         if(!userFavorite.getUserId().equals(userId)) {
             throw new UnauthorizedAccessToUserProfile("UserId is not equal to this userFavorites.");

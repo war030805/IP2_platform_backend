@@ -1,6 +1,6 @@
 package be.kdg.keepdishesgoing.platformbackend.shop.domain;
 
-import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.UserFavoriteId;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
 
 import java.util.List;
@@ -11,7 +11,8 @@ public interface UserFavoriteRepository {
 
     void save(UserFavorite userFavorite);
 
-    Optional<UserFavorite> findById(UserFavoriteId userFavoriteId);
+    Optional<UserFavorite> findByGameId(UserId userId, GameId gameId);
 
     void deleteUserFavorite(UserFavorite userFavorite);
+
 }
