@@ -4,7 +4,7 @@ plugins {
 	id("io.spring.dependency-management") version "1.1.7"
 }
 
-group = "be.kdg.keepdishesgoing"
+group = "be.kdg.platformbackend"
 version = "0.0.1-SNAPSHOT"
 description = "platform-backend"
 
@@ -40,6 +40,9 @@ dependencies {
     implementation ("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 
     implementation("org.postgresql:postgresql:42.7.3")
+
+    implementation("org.jmolecules.integrations:jmolecules-starter-ddd:0.29.0")
+    testImplementation("org.jmolecules.integrations:jmolecules-starter-test:0.29.0")
 
     implementation ("org.springframework.boot:spring-boot-starter-amqp")
 
