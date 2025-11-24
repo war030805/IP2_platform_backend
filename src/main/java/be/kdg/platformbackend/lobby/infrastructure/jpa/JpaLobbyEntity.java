@@ -10,7 +10,7 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "users")
+@Table(name = "lobbies")
 public class JpaLobbyEntity {
     @Id
     private UUID id;

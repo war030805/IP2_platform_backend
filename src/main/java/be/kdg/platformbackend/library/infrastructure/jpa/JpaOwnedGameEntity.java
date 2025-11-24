@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 @Entity
-@Table(name = "ownedGames")
+@Table(name = "owned_games")
 public class JpaOwnedGameEntity {
     @Id
     private UUID id;
