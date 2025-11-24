@@ -48,4 +48,10 @@ public class GamesController {
         gamesService.addUserFavorite(userFavorite);
     }
 
+    @DeleteMapping("/favorites/{userFavoriteId}")
+    public void  unFavoriteGame(@AuthenticationPrincipal Jwt token, @PathVariable UUID userFavoriteId) {
+        gamesService.unFavoriteGame(new UserId(UUID.fromString(token.getSubject())),new UserFavoriteId(userFavoriteId));
+    }
+
+
 }

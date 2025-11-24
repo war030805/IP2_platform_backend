@@ -25,7 +25,9 @@ Authorization: Bearer {{access_token}}
 
 ###
 
-
+DELETE localhost:8080/api/games/favorites/07b1ac0e-653f-462f-9be5-967c45c1aaf8
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
 
 ###
 

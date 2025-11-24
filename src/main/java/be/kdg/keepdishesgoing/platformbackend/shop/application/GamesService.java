@@ -2,11 +2,13 @@ package be.kdg.keepdishesgoing.platformbackend.shop.application;
 
 import be.kdg.keepdishesgoing.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.keepdishesgoing.platformbackend.shared.domain.NotFoundException;
+import be.kdg.keepdishesgoing.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.Game;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.GamesRepository;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavorite;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.UserFavoriteRepository;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.UserFavoriteId;
 import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -28,7 +30,7 @@ public class GamesService {
         return this.games.findAllGames();
     }
 
-    public Game findById(GameId gameId) {
+    public Game findGameById(GameId gameId) {
         return this.games.findById(gameId.id()).orElseThrow(() -> new NotFoundException("game not found"));
     }
 
@@ -43,5 +45,15 @@ public class GamesService {
         }
 
         this.userFavorites.save(userFavorite);
+    }
+
+    public void unFavoriteGame(UserId userId, UserFavoriteId userFavoriteId) {
+        UserFavorite userFavorite = userFavorites.findById(userFavoriteId).orElseThrow(() -> new NotFoundException("game not found"));
+
+        if(!userFavorite.getUserId().equals(userId)) {
+            throw new UnauthorizedAccessToUserProfile("UserId is not equal to this userFavorites.");
+        }
+
+        this.userFavorites.deleteUserFavorite(userFavorite);
     }
 }
