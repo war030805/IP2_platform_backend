@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend.shared.config.security;
+package be.kdg.platformbackend.shared.config.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

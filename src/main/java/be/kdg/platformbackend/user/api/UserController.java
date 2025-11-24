@@ -1,8 +1,8 @@
-package be.kdg.keepdishesgoing.platformbackend.user.api;
+package be.kdg.platformbackend.user.api;
 
-import be.kdg.keepdishesgoing.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
-import be.kdg.keepdishesgoing.platformbackend.user.application.UserService;
-import be.kdg.keepdishesgoing.platformbackend.user.domain.User;
+import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
+import be.kdg.platformbackend.user.application.UserService;
+import be.kdg.platformbackend.user.domain.User;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;

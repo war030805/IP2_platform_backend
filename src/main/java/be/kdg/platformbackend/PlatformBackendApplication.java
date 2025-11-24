@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend;
+package be.kdg.platformbackend;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
