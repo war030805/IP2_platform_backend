@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class DbGamesRepository implements GamesRepository {
@@ -22,5 +23,10 @@ public class DbGamesRepository implements GamesRepository {
     public List<Game> findAllGames() {
         List<JpaGameEntity> jpaGameEntities = jpaGameRepository.findAll();
         return jpaGameEntities.stream().map(JpaGameEntity::toDomain).toList();
+    }
+
+    @Override
+    public Optional<Game> findById(UUID gameId) {
+        return jpaGameRepository.findById(gameId).map(JpaGameEntity::toDomain);
     }
 }

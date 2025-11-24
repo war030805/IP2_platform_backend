@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface UserFavoriteRepository {
     List<UserFavorite> findAllFavoritesFromUser(UserId userId);
+
+    void save(UserFavorite userFavorite);
 }

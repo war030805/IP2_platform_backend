@@ -2,6 +2,7 @@ package be.kdg.keepdishesgoing.platformbackend.shop.domain;
 
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.keepdishesgoing.platformbackend.shop.domain.identifiers.UserFavoriteId;
+import be.kdg.keepdishesgoing.platformbackend.user.domain.User;
 import be.kdg.keepdishesgoing.platformbackend.user.domain.UserId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;

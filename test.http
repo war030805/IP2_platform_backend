@@ -19,6 +19,16 @@ Accept: application/json
 
 ###
 
+POST http://localhost:8080/api/games/15ac7349-9995-46e8-8ddb-32f692e6666c/favorites
+Content-Type: application/json
+Authorization: Bearer {{access_token}}
+
+###
+
+
+
+###
+
 GET http://localhost:8080/api/games/favorites
 Content-Type: application/json
 Accept: application/json

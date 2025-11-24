@@ -16,21 +16,33 @@ import java.util.UUID;
 public class JpaUserFavoriteEntity {
     @Id
     private UUID id;
-    @ManyToOne
-    @JoinColumn(name="user_id", nullable=false)
-    private JpaUserEntity user;
-    @ManyToOne
-    @JoinColumn(name="game_id", nullable=false)
-    private JpaGameEntity game;
+    @Column(nullable = false)
+    private UUID userId;
+    @Column(nullable = false)
+    private UUID gameId;
 
     public JpaUserFavoriteEntity() {
+    }
+
+    public JpaUserFavoriteEntity(UUID id, UUID userId, UUID gameId) {
+        this.id = id;
+        this.userId = userId;
+        this.gameId = gameId;
+    }
+
+    public static JpaUserFavoriteEntity fromDomain(UserFavorite userFavorite) {
+        return new JpaUserFavoriteEntity(
+                userFavorite.getId().id(),
+                userFavorite.getUserId().id(),
+                userFavorite.getGameId().id()
+        );
     }
 
     public UserFavorite toDomain() {
         return new UserFavorite(
                 new UserFavoriteId(id),
-                new GameId(game.getId()),
-                new UserId(user.getId())
+                new GameId(gameId),
+                new UserId(userId)
         );
     }
 }

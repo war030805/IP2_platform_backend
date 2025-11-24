@@ -21,4 +21,11 @@ public class DbUserFavoritesRepository implements UserFavoriteRepository {
     public List<UserFavorite> findAllFavoritesFromUser(UserId userId) {
         return jpaUserFavoriteRepository.findByUserId(userId.id()).stream().map(JpaUserFavoriteEntity::toDomain).toList();
     }
+
+    @Override
+    public void save(UserFavorite userFavorite) {
+        JpaUserFavoriteEntity jpaUserFavoriteEntity = JpaUserFavoriteEntity.fromDomain(userFavorite);
+
+        jpaUserFavoriteRepository.save(jpaUserFavoriteEntity);
+    }
 }
