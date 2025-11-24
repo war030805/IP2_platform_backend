@@ -1,8 +1,7 @@
 package be.kdg.platformbackend.shared.api;
 
+import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
-import be.kdg.keepdishesgoing.platformbackend.shared.domain.DuplicateValuesException;
-import be.kdg.keepdishesgoing.platformbackend.shared.domain.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
