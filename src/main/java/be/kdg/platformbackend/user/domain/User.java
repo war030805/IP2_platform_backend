@@ -17,8 +17,8 @@ public class User {
     private String bio;
     // todo: add friends & library attribute
 
-    private List<UserLibrary> userLibraries;
-    private List<UserAchievement>  userAchievements;
+    private final List<UserLibrary> userLibraries;
+    private final List<UserAchievement>  userAchievements;
 
     public User(UserId id, String username, String displayName, String email, String bio,
                 List<UserLibrary> userLibraries,  List<UserAchievement> userAchievement) {
@@ -49,5 +49,13 @@ public class User {
 
     public void buyGame(Game game) {
         userLibraries.add(new UserLibrary(game.getId()));
+
+        game.getAchievements()
+                .forEach(achievement -> userAchievements.add(
+                        new UserAchievement(
+                                0,
+                                achievement.getMaxProgress(),
+                                achievement.getId())
+                ));
     }
 }
