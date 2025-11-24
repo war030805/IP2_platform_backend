@@ -2,8 +2,10 @@ package be.kdg.platformbackend.library.domain;
 
 
 import be.kdg.platformbackend.game.domain.GameId;
+import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 
+@Getter
 @Entity
 public class UserLibrary {
     private GameId gameId;
@@ -20,11 +22,4 @@ public class UserLibrary {
         this.hoursPlayed = 0;
     }
 
-    public int getHoursPlayed() {
-        return hoursPlayed;
-    }
-
-    public GameId getGameId() {
-        return gameId;
-    }
 }

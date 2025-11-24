@@ -1,7 +1,9 @@
 package be.kdg.platformbackend.achievement.domain.achievement;
 
+import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 
+@Getter
 @Entity
 public class Achievement {
     private AchievementId id;
@@ -21,23 +23,4 @@ public class Achievement {
         this.points = points;
     }
 
-    public AchievementId getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public int getMaxProgress() {
-        return maxProgress;
-    }
-
-    public int getPoints() {
-        return points;
-    }
 }

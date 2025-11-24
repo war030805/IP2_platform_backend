@@ -1,14 +1,18 @@
 package be.kdg.platformbackend.achievement.domain.userAchievent;
 
 import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
+import lombok.Getter;
+import lombok.Setter;
 import org.jmolecules.ddd.annotation.Entity;
 
+@Getter
 @Entity
 public class UserAchievement {
-    private AchievementId achievementId;
+    private final AchievementId achievementId;
 
+    @Setter
     private int currentProgress;
-    private int maxProgress; //omdat we niet willen koppelen met achievements doen we het zo
+    private final int maxProgress; //omdat we niet willen koppelen met achievements doen we het zo
 
     public UserAchievement(int currentProgress, int maxProgress, AchievementId achievementId) {
         this.currentProgress = currentProgress;
@@ -16,15 +20,4 @@ public class UserAchievement {
         this.achievementId = achievementId;
     }
 
-    public AchievementId getAchievementId() {
-        return achievementId;
-    }
-
-    public int getCurrentProgress() {
-        return currentProgress;
-    }
-
-    public int getMaxProgress() {
-        return maxProgress;
-    }
 }
