@@ -20,15 +20,15 @@ public class OwnedGameService {
         this.ownedGames = ownedGames;
     }
 
+    public OwnedGame getOwnedGameByUserIdAndGameId(UserId userId,GameId gameId) {
+        return ownedGames.findByGameIdAndUserId(userId.id(), gameId.id()).orElseThrow(() -> new NotFoundException("Owned game not found"));
+    }
+
     public void update(UUID userId, UUID gameId, int hoursPlayed) {
         OwnedGame ownedGame = this.ownedGames.findByGameIdAndUserId(gameId, userId).orElseThrow(() -> new NotFoundException("Owned game not found"));
         ownedGame.updateHoursUserPlayedGame(hoursPlayed);
 
         this.ownedGames.update(ownedGame);
-    }
-
-    public OwnedGame getOwnedGameByUserIdAndGameId(UserId userId,GameId gameId) {
-        return ownedGames.findByGameIdAndUserId(userId.id(), gameId.id()).orElseThrow(() -> new NotFoundException("Owned game not found"));
     }
 
     public List<OwnedGame> getOwnedGamesByUserId(UserId userId) {
