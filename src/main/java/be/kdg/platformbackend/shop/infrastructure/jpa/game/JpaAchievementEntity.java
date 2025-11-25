@@ -1,5 +1,7 @@
 package be.kdg.platformbackend.shop.infrastructure.jpa.game;
 
+import be.kdg.platformbackend.shop.domain.Achievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -18,10 +20,16 @@ public class JpaAchievementEntity {
     @Column(nullable = false)
     private int points;
 
-    @ManyToOne
-    @JoinColumn(name = "game_id", nullable = false)
-    private JpaGameEntity game;
-
     public JpaAchievementEntity() {
+    }
+
+    public Achievement toDomain() {
+        return new Achievement(
+                new AchievementId(id),
+                name,
+                description,
+                maxProgress,
+                points
+        );
     }
 }

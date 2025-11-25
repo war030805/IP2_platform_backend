@@ -1,9 +1,9 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
-import be.kdg.platformbackend.achievement.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaUserLibraryEntity;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

@@ -55,7 +55,10 @@ public class JpaGameEntity {
                 jpaGameEntity.rating,
                 jpaGameEntity.status,
                 new Money(jpaGameEntity.price),
-                new Money(jpaGameEntity.reducedPrice)
+                new Money(jpaGameEntity.reducedPrice),
+                jpaGameEntity.achievements.stream()
+                        .map(JpaAchievementEntity::toDomain)
+                        .toList()
         );
 
         return gameDomainEntity;

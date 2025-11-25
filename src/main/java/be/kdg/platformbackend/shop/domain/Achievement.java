@@ -13,9 +13,6 @@ public class Achievement {
     private final AchievementId id;
 
     @Getter
-    private GameId gameId;
-
-    @Getter
     private String name;
 
     @Getter
@@ -27,9 +24,8 @@ public class Achievement {
     @Getter
     private int points;
 
-    public Achievement(AchievementId id, GameId gameId, String name, String description, int maxProgress, int points) {
+    public Achievement(AchievementId id, String name, String description, int maxProgress, int points) {
         this.id = id;
-        this.gameId = gameId;
         this.name = name;
         this.description = description;
         this.maxProgress = maxProgress;

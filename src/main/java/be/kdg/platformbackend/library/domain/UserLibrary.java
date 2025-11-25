@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.library.domain;
 
 
-import be.kdg.platformbackend.game.domain.GameId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 

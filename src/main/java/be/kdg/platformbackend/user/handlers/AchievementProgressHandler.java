@@ -1,7 +1,8 @@
 package be.kdg.platformbackend.user.handlers;
 
 
-import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
+
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.events.AchievementProgressEvent;

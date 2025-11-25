@@ -1,7 +1,8 @@
 package be.kdg.platformbackend.library.infrastructure.jpa;
 
-import be.kdg.platformbackend.game.domain.GameId;
+
 import be.kdg.platformbackend.library.domain.UserLibrary;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import jakarta.persistence.*;
 

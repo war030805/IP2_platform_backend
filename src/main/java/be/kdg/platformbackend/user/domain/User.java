@@ -1,8 +1,8 @@
 package be.kdg.platformbackend.user.domain;
 
-import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
-import be.kdg.platformbackend.achievement.domain.userAchievent.UserAchievement;
-import be.kdg.platformbackend.game.domain.Game;
+import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.library.domain.UserLibrary;
 import lombok.Getter;
 

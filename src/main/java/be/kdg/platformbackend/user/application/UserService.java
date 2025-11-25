@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.user.application;
 
-import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;

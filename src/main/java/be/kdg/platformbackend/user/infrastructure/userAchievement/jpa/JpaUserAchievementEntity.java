@@ -1,8 +1,8 @@
-package be.kdg.platformbackend.achievement.infrastructure.userAchievement.jpa;
+package be.kdg.platformbackend.user.infrastructure.userAchievement.jpa;
 
-import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
-import be.kdg.platformbackend.achievement.domain.userAchievent.UserAchievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import jakarta.persistence.*;
 
 @Entity

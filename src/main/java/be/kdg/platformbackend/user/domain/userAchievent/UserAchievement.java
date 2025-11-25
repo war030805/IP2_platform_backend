@@ -1,6 +1,6 @@
-package be.kdg.platformbackend.achievement.domain.userAchievent;
+package be.kdg.platformbackend.user.domain.userAchievent;
 
-import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import lombok.Getter;
 import lombok.Setter;
 import org.jmolecules.ddd.annotation.Entity;
