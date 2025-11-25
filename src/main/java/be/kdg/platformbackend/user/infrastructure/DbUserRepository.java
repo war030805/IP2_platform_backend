@@ -2,6 +2,7 @@ package be.kdg.platformbackend.user.infrastructure;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
@@ -36,5 +37,10 @@ public class DbUserRepository implements UserRepository {
         JpaUserEntity userEntity = jpaUserRepository.findById(user.getId().id()).orElseThrow(() -> new NotFoundException("User not found"));
         userEntity.update(user);
         jpaUserRepository.save(userEntity);
+    }
+
+    @Override
+    public Optional<User> findById(UserId userId) {
+        return findById(userId.id());
     }
 }

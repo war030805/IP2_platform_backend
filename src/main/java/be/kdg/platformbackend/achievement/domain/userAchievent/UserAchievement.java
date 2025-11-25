@@ -20,4 +20,10 @@ public class UserAchievement {
         this.achievementId = achievementId;
     }
 
+    public void updateProgress(int progress) {
+        if (progress > maxProgress) {
+            throw new IllegalArgumentException("Progress exceeds max progress");
+        }
+        this.currentProgress = progress;
+    }
 }

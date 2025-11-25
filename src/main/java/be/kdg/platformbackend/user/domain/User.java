@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.domain;
 
+import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
 import be.kdg.platformbackend.achievement.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.game.domain.Game;
 import be.kdg.platformbackend.library.domain.UserLibrary;
@@ -57,5 +58,14 @@ public class User {
                                 achievement.getMaxProgress(),
                                 achievement.getId())
                 ));
+    }
+
+    public void updateProgress(AchievementId achievementId, int progress) {
+        var userAchievement=userAchievements.stream()
+                .filter(a -> a.getAchievementId().equals(achievementId))
+                .findFirst()
+                .orElseThrow(achievementId::notFound);
+
+        userAchievement.updateProgress(progress);
     }
 }

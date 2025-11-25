@@ -1,7 +1,9 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.achievement.domain.achievement.AchievementId;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,5 +29,14 @@ public class UserService {
 
     public void update(User user){
         this.users.update(user);
+    }
+
+    public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
+        var user=users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        user.updateProgress(achievementId, progress);
+
+        users.update(user);
     }
 }
