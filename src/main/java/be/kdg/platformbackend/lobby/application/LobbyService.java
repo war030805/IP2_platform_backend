@@ -1,0 +1,44 @@
+package be.kdg.platformbackend.lobby.application;
+
+import be.kdg.platformbackend.lobby.domain.*;
+import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.UserId;
+import jakarta.persistence.Lob;
+import org.hibernate.loader.ast.internal.CollectionElementLoaderByIndex;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@Transactional
+public class LobbyService {
+    private final LobbyRepository lobbies;
+
+    public LobbyService(LobbyRepository lobbies) {
+        this.lobbies = lobbies;
+    }
+
+    public void create(GameId gameId, UserId host) {
+        if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
+
+        Lobby lobby = new Lobby(
+                new LobbyId(UUID.randomUUID()),
+                gameId,
+                host,
+                null,
+                LobbyStatus.AWAITING_PLAYERS
+        );
+
+        this.lobbies.create(lobby);
+    }
+
+    public Lobby findByGameIdAndHost(GameId gameId, UserId host) {
+        return this.lobbies.findByGameIdPlayerOne(gameId.id(),host.id()).orElse(null);
+    }
+
+    public void update(Lobby lobby) {
+        this.lobbies.update(lobby);
+    }
+}

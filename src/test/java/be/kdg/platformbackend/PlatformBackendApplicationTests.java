@@ -1,4 +1,4 @@
-package be.kdg.keepdishesgoing.platformbackend;
+package be.kdg.platformbackend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,8 +1,9 @@
 package be.kdg.platformbackend.shared.infrastructure.messaging;
 
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Component;
 
-
+@Component
 public class RabbitMqMessagePublisher implements MessagePublisher {
 
     private final RabbitTemplate rabbitTemplate;

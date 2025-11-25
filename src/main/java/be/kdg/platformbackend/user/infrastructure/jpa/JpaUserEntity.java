@@ -1,10 +1,14 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
 import be.kdg.platformbackend.achievement.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
-import be.kdg.platformbackend.library.domain.UserLibrary;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaUserLibraryEntity;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -14,6 +18,7 @@ import java.util.UUID;
 @Table(name = "users")
 public class JpaUserEntity {
     @Id
+    @Getter
     private UUID id;
     @Column(nullable = false, unique = true)
     private String username;
