@@ -3,9 +3,9 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
-import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
-import be.kdg.platformbackend.shop.domain.UserFavorite;
+import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.UserFavoriteRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -13,6 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Transactional
@@ -54,5 +57,11 @@ public class GamesService {
         }
 
         this.userFavorites.deleteUserFavorite(userFavorite);
+    }
+
+    public List<Game> findGamesById(List<UUID> gameIds) {
+        return gameIds.stream()
+                .map(id -> findGameById(new GameId(id)))
+                .collect(Collectors.toList());
     }
 }

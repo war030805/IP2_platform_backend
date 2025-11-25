@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.shop.infrasturcture;
 
-import be.kdg.platformbackend.shop.domain.UserFavorite;
+import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteEntity;
 import be.kdg.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteRepository;

@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.shop.infrasturcture;
 
-import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.infrasturcture.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrasturcture.jpa.game.JpaGameRepository;

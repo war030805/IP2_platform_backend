@@ -1,10 +1,10 @@
 package be.kdg.platformbackend.shop.infrasturcture.jpa.game;
 
 
-import be.kdg.platformbackend.shop.domain.Game;
-import be.kdg.platformbackend.shop.domain.GameGenre;
-import be.kdg.platformbackend.shop.domain.GameStatus;
-import be.kdg.platformbackend.shop.domain.Money;
+import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.shop.domain.game.GameGenre;
+import be.kdg.platformbackend.shop.domain.game.GameStatus;
+import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import jakarta.persistence.*;
 import lombok.Getter;
