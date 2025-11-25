@@ -10,4 +10,8 @@ public record GameId(UUID id) {
     public GameId {
         Assert.notNull(id, "Id cannot be null");
     }
+
+    public static GameId random() {
+        return new GameId(UUID.randomUUID());
+    }
 }

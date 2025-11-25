@@ -10,6 +10,10 @@ public record UserId(UUID id) {
         Assert.notNull(id, "User id must not be null");
     }
 
+    public static UserId random() {
+        return new UserId(UUID.randomUUID());
+    }
+
     public NotFoundException notFound() {
         return new NotFoundException("User [" + id + "] not found");
     }
