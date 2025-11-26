@@ -47,6 +47,8 @@ dependencies {
     implementation ("org.springframework.boot:spring-boot-starter-amqp")
     implementation("com.stripe:stripe-java:30.0.0")
 
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+
 }
 
 tasks.withType<Test> {

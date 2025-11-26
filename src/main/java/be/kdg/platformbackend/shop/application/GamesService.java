@@ -4,6 +4,7 @@ import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.library.domain.OwnedGameId;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
+import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
@@ -37,12 +38,15 @@ public class GamesService {
     private final PurchaseService purchases;
     private final OwnedGameService ownedGames;
 
-    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseService purchases, OwnedGameService ownedGames) {
+    private final NotificationService notifications;
+
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseService purchases, OwnedGameService ownedGames, NotificationService notifications) {
         this.games = games;
         this.userFavorites = userFavorites;
         this.users = users;
         this.purchases = purchases;
         this.ownedGames = ownedGames;
+        this.notifications = notifications;
     }
 
 
@@ -92,7 +96,6 @@ public class GamesService {
 
         purchases.makePurchase(purchaseId, user.getId(), games);
 
-        //notificatie sturen todo
-
+        notifications.sendPurchaseConfirmation("axelwillems50@gmail.com", games);
     }
 }
