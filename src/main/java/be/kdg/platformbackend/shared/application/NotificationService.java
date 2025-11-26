@@ -28,7 +28,7 @@ public class NotificationService {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
             helper.setTo(toEmail);
-            helper.setSubject("Bevestiging van je aankoop bij Vapor Gaming!");
+            helper.setSubject("Confirmation of your order at Vapor Gaming!");
 
             var total =calculateTotalPrice(games);
 
@@ -37,7 +37,7 @@ public class NotificationService {
                     "<body style=\"font-family: Arial, sans-serif; background-color: #0A1F44; color: #ffffff; margin:0; padding:0;\">" +
                     "<div style=\"max-width:600px; margin:auto; padding:20px; background-color:#0A1F44;\">" +
                     "<h1 style=\"text-align:center; color:#ffffff;\">Thank you for your purchase!</h1>" +
-                    "<p style=\"color:#ffffff;\">Hier is een overzicht van je aankoop:</p>" +
+                    "<p style=\"color:#ffffff;\">This is a summary of your purchase:</p>" +
                     "<table style=\"width:100%; border-collapse:collapse;\">" +
                     games.stream().map(game -> {
                         String genres = game.getGenres().stream()
@@ -63,8 +63,8 @@ public class NotificationService {
                     "</table>" +
                     "<hr style='border-color:#ffffff;'/>" +
                     "<p style='text-align:right; font-size:1.1em; color:#00FF00;'>Total: €" + total.amount() + "</p>" +
-                    "<p style='margin-top:30px; font-size:0.8em; color:#aaaaaa;'>Groeten van <b>Vapor Gaming Platform</b><br/>" +
-                    "Indien deze informatie niet klopt, neem contact op met vaporgamingplatform@gmail.com 🔒</p>" +
+                    "<p style='margin-top:30px; font-size:0.8em; color:#aaaaaa;'>Special thanks from <b>Vapor Gaming Platform</b><br/>" +
+                    "If none of these information is correct, please contact vaporgamingplatform@gmail.com 🔒</p>" +
                     "</div>" +
                     "</body>" +
                     "</html>";

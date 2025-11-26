@@ -88,7 +88,7 @@ public class PaymentController {
                 .addPaymentMethodType(SessionCreateParams.PaymentMethodType.BANCONTACT)
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl(String.format("%s?orderId=%s", succesUrl, purchaseId))
-                .setCancelUrl(errorUrl)
+                .setCancelUrl(String.format("%s?failed=true", errorUrl))
                 .setCustomerEmail(user.getEmail())
                 .setClientReferenceId(purchaseId.toString())
                 .putMetadata("gameIds", String.join(",", gameIds));
