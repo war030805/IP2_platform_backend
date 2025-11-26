@@ -1,5 +1,8 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.library.domain.OwnedGameId;
+import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
@@ -29,13 +32,17 @@ public class GamesService {
     private final GamesRepository games;
     private final UserFavoriteRepository userFavorites;
     private final UserService users;
-    private final PurchaseRepository purchases;
 
-    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseRepository purchases) {
+    //via service
+    private final PurchaseRepository purchases;
+    private final OwnedGameRepository ownedGames;
+
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseRepository purchases, OwnedGameRepository ownedGames) {
         this.games = games;
         this.userFavorites = userFavorites;
         this.users = users;
         this.purchases = purchases;
+        this.ownedGames = ownedGames;
     }
 
     public List<Game> getAllGames() {
@@ -76,7 +83,6 @@ public class GamesService {
     }
 
     public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
-        System.out.println(purchaseId + "*"+customerEmail+"*"+ gameIds);
         //opvragen user door customerEmail
         var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
         //games
@@ -90,7 +96,10 @@ public class GamesService {
         Purchase purchase = new Purchase(new PurchaseId(purchaseId), user.getId(), gameIds.stream().map(GameId::new).toList(), LocalDateTime.now(), calculateTotalPrice(games));
 
         //owned game
-
+        for(Game game: games){
+            OwnedGame ownedGame = new OwnedGame(new OwnedGameId(UUID.randomUUID()),user.getId(), game.getId(),0);
+            ownedGames.create(ownedGame);
+        }
 
         this.purchases.save(purchase);
         //notificatie sturen todo
