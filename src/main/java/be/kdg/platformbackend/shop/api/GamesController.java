@@ -20,11 +20,9 @@ import java.util.UUID;
 @RequestMapping("/api/games")
 public class GamesController {
     private final GamesService gamesService;
-    private final UserService userService;
 
-    public GamesController(GamesService gamesService, UserService userService) {
+    public GamesController(GamesService gamesService) {
         this.gamesService = gamesService;
-        this.userService = userService;
     }
 
     @GetMapping

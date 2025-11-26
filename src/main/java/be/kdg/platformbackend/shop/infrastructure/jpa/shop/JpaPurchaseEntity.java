@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shop.infrastructure.jpa.shop;
 
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -44,7 +45,8 @@ public class JpaPurchaseEntity {
                 purchase.getId().id(),
                 purchase.getUserId().id(),
                 purchase.getGameIds().stream()
-                        .map(Record::toString)
+                        .map(GameId::id)
+                        .map(UUID::toString)
                         .collect(Collectors.joining(",")),                purchase.getPurchaseDate(),
                 purchase.getTotalPrice().amount()
         );

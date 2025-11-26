@@ -1,8 +1,11 @@
 package be.kdg.platformbackend.library.application;
 
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.library.domain.OwnedGameId;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
@@ -36,4 +39,14 @@ public class OwnedGameService {
     }
 
 
+    public void addGamesToLibrary(UserId userId, List<Game> games) {
+        if(games.isEmpty()){
+            throw new NotFoundException("No games Found!");
+        }
+
+        for(Game game: games){
+            OwnedGame ownedGame = new OwnedGame(new OwnedGameId(UUID.randomUUID()),userId, game.getId(),0);
+            ownedGames.create(ownedGame);
+        }
+    }
 }
