@@ -64,7 +64,7 @@ public class NotificationService {
                     "<hr style='border-color:#ffffff;'/>" +
                     "<p style='text-align:right; font-size:1.1em; color:#00FF00;'>Total: €" + total.amount() + "</p>" +
                     "<p style='margin-top:30px; font-size:0.8em; color:#aaaaaa;'>Groeten van <b>Vapor Gaming Platform</b><br/>" +
-                    "Indien deze informatie niet klopt, neem contact op met support@vaporplatform.com 🔒</p>" +
+                    "Indien deze informatie niet klopt, neem contact op met vaporgamingplatform@gmail.com 🔒</p>" +
                     "</div>" +
                     "</body>" +
                     "</html>";
