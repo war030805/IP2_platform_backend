@@ -20,6 +20,11 @@ public class DbGamesRepository implements GamesRepository {
     }
 
     @Override
+    public void create(Game game) {
+        jpaGameRepository.save(JpaGameEntity.fromDomain(game));
+    }
+
+    @Override
     public List<Game> findAllGames() {
         List<JpaGameEntity> jpaGameEntities = jpaGameRepository.findAll();
         return jpaGameEntities.stream().map(JpaGameEntity::toDomain).toList();

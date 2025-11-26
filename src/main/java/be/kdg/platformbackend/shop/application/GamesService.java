@@ -25,6 +25,10 @@ public class GamesService {
         this.userFavorites = userFavorites;
     }
 
+    public void create(Game game) {
+        this.games.create(game);
+    }
+
     public List<Game> getAllGames() {
         return this.games.findAllGames();
     }
