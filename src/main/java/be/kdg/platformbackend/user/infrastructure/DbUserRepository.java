@@ -36,4 +36,9 @@ public class DbUserRepository implements UserRepository {
         userEntity.update(user);
         jpaUserRepository.save(userEntity);
     }
+
+    @Override
+    public void deleteAll() {
+        jpaUserRepository.deleteAll();
+    }
 }
