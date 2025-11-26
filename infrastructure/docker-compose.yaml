@@ -66,6 +66,19 @@ services:
     volumes:
       - ./keycloak-themes:/opt/keycloak/themes
 
+  stripe_cli:
+    image: stripe/stripe-cli:latest
+    container_name: stripe_cli
+    command: listen --forward-to http://host.docker.internal:8080/api/payments/paid
+    env_file:
+      - .env
+    environment:
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+    networks:
+      - backend
+    tty: true
+    stdin_open: true
+
 networks:
   kc:
     name: kc-network

@@ -3,29 +3,39 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
+import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.UserFavoriteRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
+import be.kdg.platformbackend.shop.domain.purchase.Purchase;
+import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
+
+import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTotalPrice;
 
 @Service
 @Transactional
 public class GamesService {
     private final GamesRepository games;
     private final UserFavoriteRepository userFavorites;
+    private final UserService users;
+    private final PurchaseRepository purchases;
 
-    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites) {
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseRepository purchases) {
         this.games = games;
         this.userFavorites = userFavorites;
+        this.users = users;
+        this.purchases = purchases;
     }
 
     public List<Game> getAllGames() {
@@ -63,5 +73,27 @@ public class GamesService {
         return gameIds.stream()
                 .map(id -> findGameById(new GameId(id)))
                 .collect(Collectors.toList());
+    }
+
+    public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
+        System.out.println(purchaseId + "*"+customerEmail+"*"+ gameIds);
+        //opvragen user door customerEmail
+        var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
+        //games
+        var games = findGamesById(gameIds);
+
+        if(games.isEmpty()){
+            throw new NotFoundException("No games Found!");
+        }
+
+        //purchase aanmaken
+        Purchase purchase = new Purchase(new PurchaseId(purchaseId), user.getId(), gameIds.stream().map(GameId::new).toList(), LocalDateTime.now(), calculateTotalPrice(games));
+
+        //owned game
+
+
+        this.purchases.save(purchase);
+        //notificatie sturen todo
+
     }
 }

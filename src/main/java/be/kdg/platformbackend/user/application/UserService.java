@@ -6,6 +6,7 @@ import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,5 +28,9 @@ public class UserService {
 
     public void update(User user){
         this.users.update(user);
+    }
+
+    public Optional<User> findByUserEmail(String customerEmail) {
+        return this.users.findByUserEmail(customerEmail);
     }
 }

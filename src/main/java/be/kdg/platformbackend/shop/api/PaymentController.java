@@ -1,29 +1,26 @@
 package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.shop.application.GamesService;
-import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.PaymentResponse;
-import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import be.kdg.platformbackend.user.application.UserService;
-import be.kdg.platformbackend.user.domain.UserId;
 import com.stripe.exception.StripeException;
+import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
+import com.stripe.net.Webhook;
 import com.stripe.param.checkout.SessionCreateParams;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTotalPrice;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -36,6 +33,10 @@ public class PaymentController {
 
     @Value("${stripe.error.url}")
     private String errorUrl;
+
+    @Value("${stripe.webhook.secret}")
+    private String endpointSecret;
+
 
     public PaymentController(UserService userService, GamesService gamesService) {
         this.userService = userService;
@@ -54,8 +55,6 @@ public class PaymentController {
         var games = gamesService.findGamesById(
                 gameIds.stream().map(UUID::fromString).toList()
         );
-
-        var totalPrice = calculateTotalPrice(games);
 
         var lineItems = games.stream()
                 .map(game -> {
@@ -82,30 +81,50 @@ public class PaymentController {
                             .build();
                 }).toList();
 
-        // todo: nog bewaren via service
-        var purchase = new Purchase(
-                new PurchaseId(UUID.randomUUID()),
-                new UserId(UUID.fromString(token.getSubject())),
-                games.stream().map(Game::getId).toList(),
-                LocalDateTime.now(),
-                totalPrice
-        );
+        var purchaseId = new PurchaseId(UUID.randomUUID());
 
         SessionCreateParams.Builder paramBuilder = SessionCreateParams.builder()
                 .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
                 .addPaymentMethodType(SessionCreateParams.PaymentMethodType.BANCONTACT)
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl(
-                        String.format("%s?orderId=%s", succesUrl, purchase.getId().id())
-                )
+                .setSuccessUrl(String.format("%s?orderId=%s", succesUrl, purchaseId))
                 .setCancelUrl(errorUrl)
-                .setCustomerEmail(user.getEmail());
+                .setCustomerEmail(user.getEmail())
+                .setClientReferenceId(purchaseId.toString())
+                .putMetadata("gameIds", String.join(",", gameIds));
 
         lineItems.forEach(paramBuilder::addLineItem);
 
         Session session = Session.create(paramBuilder.build());
 
         return new PaymentResponse(session.getId(), session.getUrl());
+    }
+
+    @PostMapping("/paid")
+    public ResponseEntity<String> handleStripeWebhook(
+            @RequestBody String payload,
+            @RequestHeader("Stripe-Signature") String sigHeader
+    ) {
+        try {
+            Event event = Webhook.constructEvent(payload, sigHeader, endpointSecret);
+
+            if ("checkout.session.completed".equals(event.getType())) {
+                Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
+
+                String gameIdsStr = session.getMetadata().get("gameIds");
+                List<UUID> gameIds = Arrays.stream(gameIdsStr.split(","))
+                        .map(UUID::fromString)
+                        .toList();
+
+                UUID purchaseId = UUID.randomUUID();
+
+                gamesService.completePurchase(purchaseId, session.getCustomerEmail(), gameIds);
+            }
+
+            return ResponseEntity.ok("");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("");
+        }
     }
 }
 
