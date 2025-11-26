@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.shop.infrasturcture.jpa.game;
+package be.kdg.platformbackend.shop.infrastructure.jpa.game;
 
 
 import be.kdg.platformbackend.shop.domain.game.Game;

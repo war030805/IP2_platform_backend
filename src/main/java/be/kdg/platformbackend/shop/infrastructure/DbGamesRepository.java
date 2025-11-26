@@ -1,9 +1,9 @@
-package be.kdg.platformbackend.shop.infrasturcture;
+package be.kdg.platformbackend.shop.infrastructure;
 
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
-import be.kdg.platformbackend.shop.infrasturcture.jpa.game.JpaGameEntity;
-import be.kdg.platformbackend.shop.infrasturcture.jpa.game.JpaGameRepository;
+import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
+import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

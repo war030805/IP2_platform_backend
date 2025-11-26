@@ -1,9 +1,9 @@
-package be.kdg.platformbackend.shop.infrasturcture;
+package be.kdg.platformbackend.shop.infrastructure;
 
 import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteEntity;
-import be.kdg.platformbackend.shop.infrasturcture.jpa.favorite.JpaUserFavoriteRepository;
+import be.kdg.platformbackend.shop.infrastructure.jpa.favorite.JpaUserFavoriteEntity;
+import be.kdg.platformbackend.shop.infrastructure.jpa.favorite.JpaUserFavoriteRepository;
 import be.kdg.platformbackend.shop.domain.UserFavoriteRepository;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Repository;
