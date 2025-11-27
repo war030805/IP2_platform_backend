@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class AnalyticsService {
-    RabbitMqMessagePublisher rabbitMqMessagePublisher;
-    PlatformMessagingProperties messageProperties;
+    private final RabbitMqMessagePublisher rabbitMqMessagePublisher;
+    private final PlatformMessagingProperties messageProperties;
 
     public AnalyticsService(RabbitMqMessagePublisher rabbitMqMessagePublisher, PlatformMessagingProperties messageProperties) {
         this.messageProperties = messageProperties;
