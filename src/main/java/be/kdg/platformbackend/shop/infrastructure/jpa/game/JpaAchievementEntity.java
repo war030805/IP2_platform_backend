@@ -1,5 +1,8 @@
 package be.kdg.platformbackend.shop.infrastructure.jpa.game;
 
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -23,5 +26,16 @@ public class JpaAchievementEntity {
     private JpaGameEntity game;
 
     public JpaAchievementEntity() {
+    }
+
+    public Achievement toDomain() {
+        return new Achievement(
+                new AchievementId(id),
+                new GameId(game.getId()),
+                name,
+                description,
+                maxProgress,
+                points
+        );
     }
 }

@@ -10,4 +10,6 @@ public interface UserRepository {
     void update(User user);
 
     Optional<User> findByUserEmail(String customerEmail);
+
+    void save(User user);
 }
