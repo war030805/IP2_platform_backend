@@ -1,6 +1,11 @@
 package be.kdg.platformbackend.user.domain;
 
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
+
+import java.util.List;
 
 @Getter
 public class User {
@@ -11,12 +16,15 @@ public class User {
     private String bio;
     // todo: add friends & library attributes
 
-    public User(UserId id, String username, String displayName, String email, String bio) {
+    private final List<UserAchievement> userAchievements;
+
+    public User(UserId id, String username, String displayName, String email, String bio, List<UserAchievement> userAchievements) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.userAchievements = userAchievements;
     }
 
     public void configureUsername(String username) {
@@ -33,5 +41,12 @@ public class User {
 
     public void configureBio(String bio) {
         this.bio = bio;
+    }
+
+    public void addUserAchievent(List<Achievement> achievements) {
+        this.userAchievements.addAll(achievements.stream()
+                .map(a -> new UserAchievement(0, a.getMaxProgress(), a.getId()))
+                .toList()
+        );
     }
 }
