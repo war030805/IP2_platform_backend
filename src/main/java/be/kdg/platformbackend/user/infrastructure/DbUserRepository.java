@@ -36,4 +36,9 @@ public class DbUserRepository implements UserRepository {
         userEntity.update(user);
         jpaUserRepository.save(userEntity);
     }
+
+    @Override
+    public Optional<User> findByUserEmail(String customerEmail) {
+        return jpaUserRepository.findByEmail(customerEmail).map(JpaUserEntity::toDomain);
+    }
 }
