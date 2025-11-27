@@ -25,6 +25,17 @@ public class RabbitMQTopology {
         return new TopicExchange(messagingProperties.getAnalytics().getExchange());
     }
 
+    @Bean
+    Queue achievementQueue() {
+        return new Queue(messagingProperties.getAchievements().getQueue(), true);
+    }
+
+    @Bean
+    Binding achievementBinding() {
+        return BindingBuilder.bind(achievementQueue())
+                .to(platformExchange())
+                .with(messagingProperties.getAchievements().getKey());
+    }
 
     @Bean
     Queue achievementProgressQueue() {
