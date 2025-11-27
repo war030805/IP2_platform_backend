@@ -21,8 +21,8 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> addUser(@RequestBody User user) {
-        userService.create(user);
+    public ResponseEntity<Void> addUser(@RequestBody UserDto user) {
+        userService.create(user.toDomain());
         return ResponseEntity.ok().build();
     }
 
@@ -33,13 +33,13 @@ public class UserController {
 
     @PutMapping
     @PreAuthorize("hasAuthority('user')")
-    public ResponseEntity<Void> updateUser(@AuthenticationPrincipal Jwt token, @RequestBody User user) {
+    public ResponseEntity<Void> updateUser(@AuthenticationPrincipal Jwt token, @RequestBody UserDto user) {
         if (authenticateAccessingUser(token, user))
             throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
         return ResponseEntity.ok().build();
     }
 
-    private boolean authenticateAccessingUser(Jwt token, User user) {
-        return user.getId().id() == UUID.fromString(token.getSubject());
+    private boolean authenticateAccessingUser(Jwt token, UserDto user) {
+        return user.id().id() == UUID.fromString(token.getSubject());
     }
 }
