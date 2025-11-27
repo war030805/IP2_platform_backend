@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.shop.domain;
+package be.kdg.platformbackend.shop.domain.game;
 
 import org.jmolecules.ddd.annotation.ValueObject;
 

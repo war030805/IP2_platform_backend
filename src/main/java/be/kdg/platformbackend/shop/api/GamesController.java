@@ -2,7 +2,7 @@ package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.GamesService;
-import be.kdg.platformbackend.shop.domain.UserFavorite;
+import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.domain.identifiers.UserFavoriteId;
 
@@ -20,11 +20,9 @@ import java.util.UUID;
 @RequestMapping("/api/games")
 public class GamesController {
     private final GamesService gamesService;
-    private final UserService userService;
 
-    public GamesController(GamesService gamesService, UserService userService) {
+    public GamesController(GamesService gamesService) {
         this.gamesService = gamesService;
-        this.userService = userService;
     }
 
     @GetMapping
@@ -38,7 +36,7 @@ public class GamesController {
         return ResponseEntity.ok(GameDto.from(gamesService.findGameById(new GameId(gameId))));
     }
 
-    @GetMapping("/favorites")//todo: Validate User
+    @GetMapping("/favorites")
     public ResponseEntity<List<UserFavorite>> getAllUserFavorites(@AuthenticationPrincipal Jwt token) {
         return ResponseEntity.ok(gamesService.getAllUserFavorites(new UserId(UUID.fromString(token.getSubject()))));
     }

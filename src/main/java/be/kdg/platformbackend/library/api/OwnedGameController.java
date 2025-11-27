@@ -6,7 +6,7 @@ import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.GamesService;
-import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;

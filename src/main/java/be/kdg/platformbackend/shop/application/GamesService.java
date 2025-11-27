@@ -1,29 +1,54 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.library.application.OwnedGameService;
+import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.library.domain.OwnedGameId;
+import be.kdg.platformbackend.library.domain.OwnedGameRepository;
+import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
-import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.PurchaseRepository;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
-import be.kdg.platformbackend.shop.domain.UserFavorite;
+import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.UserFavoriteRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
+import be.kdg.platformbackend.shop.domain.purchase.Purchase;
+import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTotalPrice;
 
 @Service
 @Transactional
 public class GamesService {
     private final GamesRepository games;
     private final UserFavoriteRepository userFavorites;
+    private final UserService users;
 
-    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites) {
+    private final PurchaseService purchases;
+    private final OwnedGameService ownedGames;
+
+    private final NotificationService notifications;
+
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseService purchases, OwnedGameService ownedGames, NotificationService notifications) {
         this.games = games;
         this.userFavorites = userFavorites;
+        this.users = users;
+        this.purchases = purchases;
+        this.ownedGames = ownedGames;
+        this.notifications = notifications;
     }
+
 
     public void create(Game game) {
         this.games.create(game);
@@ -58,5 +83,23 @@ public class GamesService {
         }
 
         this.userFavorites.deleteUserFavorite(userFavorite);
+    }
+
+    public List<Game> findGamesById(List<UUID> gameIds) {
+        return gameIds.stream()
+                .map(id -> findGameById(new GameId(id)))
+                .collect(Collectors.toList());
+    }
+
+    public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
+        var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
+
+        var games = findGamesById(gameIds);
+
+        ownedGames.addGamesToLibrary(user.getId(), games);
+
+        purchases.makePurchase(purchaseId, user.getId(), games);
+
+        notifications.sendPurchaseConfirmation(customerEmail, games);
     }
 }

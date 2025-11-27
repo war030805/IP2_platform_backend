@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/api/games/favorites").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/games").authenticated()
                         .requestMatchers(HttpMethod.DELETE,"/api/games").authenticated()
+                        .requestMatchers(HttpMethod.POST,"/api/payments/paid").permitAll()
                         .anyRequest().authenticated()
                 ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));

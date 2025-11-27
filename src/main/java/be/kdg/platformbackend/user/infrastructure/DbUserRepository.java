@@ -41,4 +41,14 @@ public class DbUserRepository implements UserRepository {
     public void deleteAll() {
         jpaUserRepository.deleteAll();
     }
+
+    @Override
+    public Optional<User> findByUserEmail(String customerEmail) {
+        return jpaUserRepository.findByEmail(customerEmail).map(JpaUserEntity::toDomain);
+    }
+
+    @Override
+    public void save(User user) {
+        jpaUserRepository.save(JpaUserEntity.fromDomain(user));
+    }
 }
