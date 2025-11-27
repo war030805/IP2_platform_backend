@@ -31,7 +31,6 @@ public class Purchase {
 
     @Getter
     private final Money totalPrice;
-
     public Purchase(PurchaseId id, UserId userId, List<GameId> gameIds, LocalDateTime purchaseDate, Money totalPrice) {
         this.id = id;
         this.userId = userId;
@@ -43,9 +42,9 @@ public class Purchase {
     public static Money calculateTotalPrice(List<Game> games) {
         BigDecimal total = games.stream()
                 .map(game -> {
-                    if (game.getReducedPrice().amount() != null) {
+                    if (game.getReducedPrice() != null && game.getReducedPrice().amount() != null) {
                         return game.getReducedPrice().amount();
-                    } else if (game.getPrice().amount() != null) {
+                    } else if (game.getPrice() != null && game.getPrice().amount() != null) {
                         return game.getPrice().amount();
                     } else {
                         return BigDecimal.ZERO;
