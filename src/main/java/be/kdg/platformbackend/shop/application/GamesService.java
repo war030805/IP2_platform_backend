@@ -96,6 +96,6 @@ public class GamesService {
 
         purchases.makePurchase(purchaseId, user.getId(), games);
 
-        notifications.sendPurchaseConfirmation("axelwillems50@gmail.com", games);
+        notifications.sendPurchaseConfirmation(customerEmail, games);
     }
 }
