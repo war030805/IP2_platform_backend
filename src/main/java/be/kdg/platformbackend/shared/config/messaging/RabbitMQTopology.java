@@ -1,6 +1,9 @@
 package be.kdg.platformbackend.shared.config.messaging;
 
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -13,7 +16,26 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    public Queue achievementQueue() {
-        return new Queue(messagingProperties.getAchievements().getQueue(), true); // true = durable
+    TopicExchange platformExchange() {
+        return new TopicExchange(messagingProperties.getExchange());
     }
+
+    @Bean
+    TopicExchange analyticsExchange() {
+        return new TopicExchange(messagingProperties.getAnalytics().getExchange());
+    }
+
+
+    @Bean
+    Queue achievementProgressQueue() {
+        return new Queue(messagingProperties.getAchievementProgress().getQueue(), true);
+    }
+
+    @Bean
+    Binding achievementProgressBinding() {
+        return BindingBuilder.bind(achievementProgressQueue())
+                .to(platformExchange())
+                .with(messagingProperties.getAchievementProgress().getKey());
+    }
+
 }

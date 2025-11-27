@@ -13,6 +13,7 @@ public class PlatformMessagingProperties {
     private String exchange; // platform-exchange
     private Achievements achievements; // achievement_key + achievement_queue
     private AchievementProgress achievementProgress;
+    private Analytics analytics;
 
     @Getter
     @Setter
@@ -26,5 +27,11 @@ public class PlatformMessagingProperties {
     public static class AchievementProgress{
         private String key;
         private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class Analytics{
+        private String exchange;
     }
 }
