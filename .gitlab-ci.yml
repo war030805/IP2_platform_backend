@@ -4,6 +4,7 @@ stages:
 
 variables:
   DEFAULT_IMAGE: eclipse-temurin:21-jdk-alpine
+  AST_ENABLE_MR_PIPELINES: "true"
 
 build:
   stage: build
