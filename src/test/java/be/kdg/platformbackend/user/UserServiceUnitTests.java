@@ -27,7 +27,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldCreateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null);
 
         sut.create(user);
 
@@ -38,7 +38,7 @@ class UserServiceUnitTests {
     void shouldReturnUserWhenFound() {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
-        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio");
+        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio", null);
 
         when(userRepository.findById(userId.id())).thenReturn(Optional.of(user));
 
@@ -61,7 +61,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldUpdateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
 
         sut.update(user);
 
@@ -70,7 +70,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
 
         doThrow(new RuntimeException("DB error")).when(userRepository).update(user);
 
