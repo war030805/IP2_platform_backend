@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.shop.api.dto;
 
-import be.kdg.platformbackend.shop.domain.Game;
+import be.kdg.platformbackend.shop.domain.game.Game;
 
 import java.math.BigDecimal;
 import java.util.List;
