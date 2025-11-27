@@ -50,6 +50,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
 
+    testImplementation ("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation ("org.testcontainers:postgresql")
+    testImplementation ("org.testcontainers:junit-jupiter")
+
 }
 
 tasks.withType<Test> {
