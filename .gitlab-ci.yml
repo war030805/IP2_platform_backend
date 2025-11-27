@@ -1,0 +1,37 @@
+stages:
+  - build
+  - test
+
+variables:
+  DEFAULT_IMAGE: eclipse-temurin:21-jdk-alpine
+  AST_ENABLE_MR_PIPELINES: "true"
+
+build:
+  stage: build
+  image: $DEFAULT_IMAGE
+  script:
+    - ./gradlew build -x test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:
+  stage: test
+  image: $DEFAULT_IMAGE
+  services:
+    - docker:20.10.16-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375/
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - ./gradlew test
+  artifacts:
+    reports:
+      junit:
+        - build/test-results/test/TEST-*.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+include:
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
