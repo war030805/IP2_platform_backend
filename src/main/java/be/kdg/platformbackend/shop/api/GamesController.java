@@ -1,7 +1,9 @@
 package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.shop.api.dto.GameDto;
+import be.kdg.platformbackend.shop.api.dto.GameUrlDto;
 import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.domain.identifiers.UserFavoriteId;
@@ -57,5 +59,12 @@ public class GamesController {
         gamesService.unFavoriteGame(new UserId(UUID.fromString(token.getSubject())),new GameId(gameId));
     }
 
-
+    @GetMapping("{gameId}/startGame")
+    public ResponseEntity<GameUrlDto> startGame(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID gameId
+    ) {
+        Game game = gamesService.startGame(new GameId(gameId), UserId.createFromString(token.getSubject()));
+        return ResponseEntity.ok(GameUrlDto.fromDomain(game));
+    }
 }

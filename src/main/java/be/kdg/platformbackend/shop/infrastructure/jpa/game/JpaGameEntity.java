@@ -39,10 +39,26 @@ public class JpaGameEntity {
     @Column(nullable=true)
     private BigDecimal reducedPrice;
 
+    @Column(nullable=true)
+    private String urlToGame;
+
     @OneToMany(mappedBy = "game", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaAchievementEntity> achievements;
 
     public JpaGameEntity() {
+    }
+
+    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice, String urlToGame) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.image = image;
+        this.genres = genres;
+        this.rating = rating;
+        this.status = status;
+        this.price = price;
+        this.reducedPrice = reducedPrice;
+        this.urlToGame = urlToGame;
     }
 
     public static Game toDomain(JpaGameEntity jpaGameEntity) {
@@ -55,7 +71,8 @@ public class JpaGameEntity {
                 jpaGameEntity.rating,
                 jpaGameEntity.status,
                 new Money(jpaGameEntity.price),
-                new Money(jpaGameEntity.reducedPrice)
+                new Money(jpaGameEntity.reducedPrice),
+                jpaGameEntity.urlToGame
         );
 
         return gameDomainEntity;

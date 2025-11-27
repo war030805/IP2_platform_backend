@@ -4,6 +4,7 @@ import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.library.domain.OwnedGameId;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
+import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -40,13 +41,18 @@ public class GamesService {
 
     private final NotificationService notifications;
 
-    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users, PurchaseService purchases, OwnedGameService ownedGames, NotificationService notifications) {
+    private final LobbyService lobbyService;
+
+    public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users,
+                        PurchaseService purchases, OwnedGameService ownedGames, NotificationService notifications,
+                        LobbyService lobbyService) {
         this.games = games;
         this.userFavorites = userFavorites;
         this.users = users;
         this.purchases = purchases;
         this.ownedGames = ownedGames;
         this.notifications = notifications;
+        this.lobbyService = lobbyService;
     }
 
 
@@ -97,5 +103,12 @@ public class GamesService {
         purchases.makePurchase(purchaseId, user.getId(), games);
 
         notifications.sendPurchaseConfirmation("axelwillems50@gmail.com", games);
+    }
+
+    public Game startGame(GameId gameId, UserId userId) {
+        lobbyService.create(gameId, userId);
+
+        return games.findById(gameId.id())
+                .orElseThrow(gameId::notFound);
     }
 }
