@@ -36,7 +36,7 @@ public class GamesController {
         return ResponseEntity.ok(GameDto.from(gamesService.findGameById(new GameId(gameId))));
     }
 
-    @GetMapping("/favorites")//todo: Validate User
+    @GetMapping("/favorites")
     public ResponseEntity<List<UserFavorite>> getAllUserFavorites(@AuthenticationPrincipal Jwt token) {
         return ResponseEntity.ok(gamesService.getAllUserFavorites(new UserId(UUID.fromString(token.getSubject()))));
     }
