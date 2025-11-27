@@ -28,7 +28,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<User> getUserByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userService.findById(userId)); //hier zit userAchievements bij dus dat kan gebruikt worden
+        return ResponseEntity.ok(userService.findById(userId));
     }
 
     @PutMapping

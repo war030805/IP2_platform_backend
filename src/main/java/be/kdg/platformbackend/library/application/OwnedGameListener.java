@@ -16,7 +16,6 @@ import java.util.UUID;
 
 @Component
 public class OwnedGameListener {
-    //TODO: moet naar een service
     private final OwnedGameRepository ownedGames;
     private final UserRepository userRepository;
     private final AchievementsRepository achievementsRepository;
