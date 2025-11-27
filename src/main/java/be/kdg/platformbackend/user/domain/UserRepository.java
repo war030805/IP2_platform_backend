@@ -12,4 +12,5 @@ public interface UserRepository {
     Optional<User> findByUserEmail(String customerEmail);
 
     void save(User user);
+    void deleteAll();
 }
