@@ -33,5 +33,13 @@ public class PlatformMessagingProperties {
     @Setter
     public static class Analytics{
         private String exchange;
+        private UserActivity userActivity;
+    }
+
+    @Getter
+    @Setter
+    public static class UserActivity{
+        private String key;
+        private String queue;
     }
 }
