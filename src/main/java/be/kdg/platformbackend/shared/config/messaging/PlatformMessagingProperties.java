@@ -12,10 +12,18 @@ import org.springframework.stereotype.Component;
 public class PlatformMessagingProperties {
     private String exchange; // platform-exchange
     private Achievements achievements; // achievement_key + achievement_queue
+    private AchievementProgress achievementProgress;
 
     @Getter
     @Setter
     public static class Achievements{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class AchievementProgress{
         private String key;
         private String queue;
     }

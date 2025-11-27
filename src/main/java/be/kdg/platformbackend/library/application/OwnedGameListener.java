@@ -5,10 +5,7 @@ import be.kdg.platformbackend.library.domain.OwnedGameId;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.shared.applicationevents.GamePurchaseEvent;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
-import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.shop.domain.game.Game;
-import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -19,13 +16,15 @@ import java.util.UUID;
 
 @Component
 public class OwnedGameListener {
+    //TODO: moet naar een service
     private final OwnedGameRepository ownedGames;
     private final UserRepository userRepository;
     private final AchievementsRepository achievementsRepository;
 
-    public OwnedGameListener(OwnedGameRepository ownedGames, UserRepository userRepository) {
+    public OwnedGameListener(OwnedGameRepository ownedGames, UserRepository userRepository, AchievementsRepository achievementsRepository) {
         this.ownedGames = ownedGames;
         this.userRepository = userRepository;
+        this.achievementsRepository = achievementsRepository;
     }
 
 
@@ -44,6 +43,8 @@ public class OwnedGameListener {
         List<Achievement> achievements= achievementsRepository
                 .findAllByGameId(gamePurchaseEvent.getGameId());
 
-        user.addUserAchievent(achievements);
+        user.addUserAchievement(achievements);
+
+        userRepository.save(user);
     }
 }

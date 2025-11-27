@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 
@@ -43,10 +43,19 @@ public class User {
         this.bio = bio;
     }
 
-    public void addUserAchievent(List<Achievement> achievements) {
+    public void addUserAchievement(List<Achievement> achievements) {
         this.userAchievements.addAll(achievements.stream()
                 .map(a -> new UserAchievement(0, a.getMaxProgress(), a.getId()))
                 .toList()
         );
+    }
+
+    public void AchievementProgress(AchievementId achievementId, int progress) {
+        var achievement= userAchievements.stream()
+                .filter(a -> a.getAchievementId().equals(achievementId))
+                .findFirst()
+                .orElseThrow(achievementId::notFound);
+
+        achievement.updateProgress(progress);
     }
 }
