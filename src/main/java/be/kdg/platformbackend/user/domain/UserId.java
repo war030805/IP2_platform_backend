@@ -20,7 +20,7 @@ public record UserId(UUID id) {
     }
 
     public static UserId createFromToken(Jwt token) {
-        return createFromString(token.getTokenValue());
+        return createFromString(token.getSubject());
     }
 
     public NotFoundException notFound() {

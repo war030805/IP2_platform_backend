@@ -29,4 +29,6 @@ public class DbGamesRepository implements GamesRepository {
     public Optional<Game> findById(UUID gameId) {
         return jpaGameRepository.findById(gameId).map(JpaGameEntity::toDomain);
     }
+
+
 }
