@@ -10,6 +10,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -45,6 +46,19 @@ public class JpaGameEntity {
     public JpaGameEntity() {
     }
 
+    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice, List<JpaAchievementEntity> achievements) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.image = image;
+        this.genres = genres;
+        this.rating = rating;
+        this.status = status;
+        this.price = price;
+        this.reducedPrice = reducedPrice;
+        this.achievements = achievements;
+    }
+
     public static Game toDomain(JpaGameEntity jpaGameEntity) {
         Game gameDomainEntity = new Game(
                 new GameId(jpaGameEntity.id),
@@ -60,4 +74,19 @@ public class JpaGameEntity {
 
         return gameDomainEntity;
     };
+
+    public static JpaGameEntity fromDomain(Game game) {
+        return new JpaGameEntity(
+                game.getId().id(),
+                game.getName(),
+                game.getDescription(),
+                game.getImage(),
+                game.getGenres(),
+                game.getRating(),
+                game.getStatus(),
+                game.getPrice().amount(),
+                game.getReducedPrice().amount(),
+                new ArrayList<>()
+        );
+    }
 }

@@ -19,12 +19,12 @@ services:
 
 
   app_rabbitmq:
-    image: rabbitmq:3.13.7-management-alpine
+    image: rabbitmq:3.13.7-management
     environment:
       RABBITMQ_DEFAULT_USER: 'user'
       RABBITMQ_DEFAULT_PASS: 'password'
     ports:
-      - "5673:5672" #AMQP
+      - "5672:5672" #AMQP
       - "15673:15672" #MGMT
     networks:
       - backend

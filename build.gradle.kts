@@ -24,7 +24,7 @@ repositories {
 	mavenCentral()
 }
 
-dependencies {
+dependencies 	{
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -48,6 +48,11 @@ dependencies {
     implementation("com.stripe:stripe-java:30.0.0")
 
     implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
+
+    testImplementation ("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation ("org.testcontainers:postgresql")
+    testImplementation ("org.testcontainers:junit-jupiter")
 
 }
 
