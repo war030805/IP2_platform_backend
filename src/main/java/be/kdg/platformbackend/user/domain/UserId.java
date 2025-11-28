@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
@@ -16,6 +17,10 @@ public record UserId(UUID id) {
 
     public static UserId createFromString(String subject) {
         return new UserId(UUID.fromString(subject));
+    }
+
+    public static UserId createFromToken(Jwt token) {
+        return createFromString(token.getTokenValue());
     }
 
     public NotFoundException notFound() {

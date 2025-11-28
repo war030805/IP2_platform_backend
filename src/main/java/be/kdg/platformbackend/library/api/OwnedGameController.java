@@ -4,6 +4,7 @@ import be.kdg.platformbackend.library.api.dto.OwnedGameDto;
 import be.kdg.platformbackend.library.api.dto.OwnedGameViewModel;
 import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.game.Game;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,10 +24,12 @@ import java.util.UUID;
 public class OwnedGameController {
     private final OwnedGameService ownedGameService;
     private final GamesService gamesService;
+    private final RestClient restClient;
 
-    public OwnedGameController(OwnedGameService ownedGameService, GamesService gamesService) {
+    public OwnedGameController(OwnedGameService ownedGameService, GamesService gamesService, RestClient.Builder builder) {
         this.ownedGameService = ownedGameService;
         this.gamesService = gamesService;
+        this.restClient = builder.build();
     }
 
     @GetMapping("/{userId}/{gameId}")
@@ -59,5 +63,16 @@ public class OwnedGameController {
     public ResponseEntity<Void> updateOwnedGame(@RequestBody OwnedGameDto ownedGameDto) {
         this.ownedGameService.update(UUID.fromString(ownedGameDto.userId()), UUID.fromString( ownedGameDto.gameId()), ownedGameDto.hoursPlayed());
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{gameId}/start")
+    public ResponseEntity<String> startGame(
+            @PathVariable UUID gameId
+    ) {
+        var game=gamesService.findGameById(new GameId(gameId));
+
+        restClient.post()
+                .uri(game.getUrlToGame()+"/api/games/create")
+                .body()
     }
 }

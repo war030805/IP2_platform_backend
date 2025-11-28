@@ -8,7 +8,6 @@ import be.kdg.platformbackend.shop.domain.game.UserFavorite;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.domain.identifiers.UserFavoriteId;
 
-import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -64,7 +63,7 @@ public class GamesController {
             @AuthenticationPrincipal Jwt token,
             @PathVariable UUID gameId
     ) {
-        Game game = gamesService.startGame(new GameId(gameId), UserId.createFromString(token.getSubject()));
+        Game game = gamesService.createLobby(new GameId(gameId), UserId.createFromString(token.getSubject()));
         return ResponseEntity.ok(GameUrlDto.fromDomain(game));
     }
 }
