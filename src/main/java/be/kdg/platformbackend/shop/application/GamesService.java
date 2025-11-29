@@ -47,6 +47,10 @@ public class GamesService {
     }
 
 
+    public void create(Game game) {
+        this.games.create(game);
+    }
+
     public List<Game> getAllGames() {
         return this.games.findAllGames();
     }
@@ -93,7 +97,7 @@ public class GamesService {
 
         purchases.makePurchase(purchaseId, user.getId(), games);
 
-        notifications.sendPurchaseConfirmation("axelwillems50@gmail.com", games);
+        notifications.sendPurchaseConfirmation(customerEmail, games);
     }
 
     public Game createLobby(GameId gameId, UserId userId) {

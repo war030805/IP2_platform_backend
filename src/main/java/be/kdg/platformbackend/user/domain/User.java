@@ -5,6 +5,7 @@ import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -25,6 +26,15 @@ public class User {
         this.email = email;
         this.bio = bio;
         this.userAchievements = userAchievements;
+    }
+
+    public User(UserId id, String username, String displayName, String email, String bio) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.bio = bio;
+        this.userAchievements = new ArrayList<>();
     }
 
     public void configureUsername(String username) {

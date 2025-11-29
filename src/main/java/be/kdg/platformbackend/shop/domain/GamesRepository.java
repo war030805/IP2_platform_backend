@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface GamesRepository {
+    void create(Game game);
     List<Game> findAllGames();
-
     Optional<Game> findById(UUID gameId);
 }
