@@ -165,3 +165,20 @@ VALUES ('508f2de4-4743-42b2-9a31-e2d259d0856b',
         'a8207180-13fa-410e-8def-8583f394e5bf',
         'PLAYING'
         );
+
+
+INSERT INTO achievements (max_progress, points, game_id, id, description, name)
+VALUES (100,10,'12db2244-9995-46e8-8ddb-32f692e7777c',
+    'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'des','loop'),
+    (30, 10, '12db2244-9995-46e8-8ddb-32f692e7777c',
+     'a35941f4-3e66-46a3-8c83-cbe95e5adb8f','des2', 'sprint');
+
+INSERT INTO owned_games (hours_played, game_id, id, user_id)
+VALUES (0, '12db2244-9995-46e8-8ddb-32f692e7777c','3049cbba-f251-4c46-aff4-9ae9cdf46fe5',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e');
+
+INSERT INTO user_achievements (current_progress, max_progress, achievement_id, user_id)
+VALUES (50, 100, 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e'),
+    (17, 30, 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f',
+     'a8befecd-694e-4748-b00c-a80fbf7b909e');

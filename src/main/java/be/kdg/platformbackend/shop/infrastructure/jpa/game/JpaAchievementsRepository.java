@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.UUID;
 
-public interface JpaAchievementsRepository extends JpaRepository<JpaAchievementEntity, Integer> {
+public interface JpaAchievementsRepository extends JpaRepository<JpaAchievementEntity, UUID> {
     @Query("""
             SELECT a
             FROM JpaAchievementEntity a

@@ -2,6 +2,8 @@ package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.api.dto.GameUrlDto;
+import be.kdg.platformbackend.shop.api.dto.UserAchievementDto;
+import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.UserFavorite;
@@ -21,9 +23,11 @@ import java.util.UUID;
 @RequestMapping("/api/games")
 public class GamesController {
     private final GamesService gamesService;
+    private final AchievementService achievementService;
 
-    public GamesController(GamesService gamesService) {
+    public GamesController(GamesService gamesService, AchievementService achievementService) {
         this.gamesService = gamesService;
+        this.achievementService = achievementService;
     }
 
     @GetMapping
@@ -66,4 +70,20 @@ public class GamesController {
         Game game = gamesService.createLobby(new GameId(gameId), UserId.createFromString(token.getSubject()));
         return ResponseEntity.ok(GameUrlDto.fromDomain(game));
     }
+    @GetMapping("/{gameId}/userAchievements")
+    public ResponseEntity<List<UserAchievementDto>> getAllAchievementsByGameAndUser(
+            @PathVariable UUID gameId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        UserId userId= UserId.fromToken(token);
+        GameId gamIdObj= new GameId(gameId);
+
+        gamesService.findGameById(gamIdObj);//om te kijken dat de game wel bestaat
+
+        List<UserAchievementDto> userAchievementDtos=
+                achievementService.getAllAchievementsByGameAndUser(userId, gamIdObj);
+
+        return ResponseEntity.ok(userAchievementDtos);
+    }
+
 }

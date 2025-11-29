@@ -5,16 +5,23 @@ import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
+import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
+import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsRepository;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
+import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
+import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementId;
+import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
@@ -37,6 +44,12 @@ public class TestHelper {
 
     @Autowired
     private JpaLobbyRepository jpaLobbyRepository;
+
+    @Autowired
+    private JpaAchievementsRepository jpaAchievementsRepository;
+
+    @Autowired
+    private JpaUserAchievementRepository jpaUserAchievementRepository;
 
 
     public RequestPostProcessor getKeySecured(UserId userId) {
@@ -69,12 +82,16 @@ public class TestHelper {
     }
 
     public User createUser() {
+        return createUser("username", "dis", "email","bio");
+    }
+
+    public User createUser(String username, String displayname, String email, String bio) {
         var user= new JpaUserEntity(
                 UUID.randomUUID(),
-                "username",
-                "dis",
-                "email",
-                "bio",
+                username,
+                displayname,
+                email,
+                bio,
                 List.of()
         );
 
@@ -96,8 +113,37 @@ public class TestHelper {
     }
 
     public void cleanUp() {
+        jpaUserAchievementRepository.deleteAll();
+        jpaAchievementsRepository.deleteAll();
         jpaGameRepository.deleteAll();
         jpaUserRepository.deleteAll();
         jpaLobbyRepository.deleteAll();
+    }
+
+    public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {
+        var jpaGame= jpaGameRepository.findById(game.getId().id())
+                .orElseThrow(() -> game.getId().notFound());
+        var achievement = new JpaAchievementEntity(
+                UUID.randomUUID(),
+                name,
+                description,
+                maxProgress,
+                points,
+                jpaGame
+        );
+        jpaAchievementsRepository.save(achievement);
+        return achievement.toDomain();
+    }
+
+    public UserAchievement createUserAchievement(User user, Achievement achievement, int currentProgress) {
+        var userAchievement = new JpaUserAchievementEntity(
+                new JpaUserAchievementId(user.getId(), achievement.getId()),
+                achievement.getMaxProgress(),
+                currentProgress
+        );
+
+        jpaUserAchievementRepository.save(userAchievement);
+
+        return userAchievement.toDomain();
     }
 }

@@ -2,11 +2,13 @@ package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import org.springframework.security.oauth2.jwt.Jwt;
+import be.kdg.platformbackend.shared.domain.NotFoundThrower;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
 
-public record UserId(UUID id) {
+public record UserId(UUID id) implements NotFoundThrower {
     public UserId{
         Assert.notNull(id, "User id must not be null");
     }
@@ -23,7 +25,8 @@ public record UserId(UUID id) {
         return createFromString(token.getSubject());
     }
 
-    public NotFoundException notFound() {
-        return new NotFoundException("User with id [ "+ id +" ]  not found");
+    @Override
+    public String notFoundMessage() {
+        return "User with id [ "+ id +" ]  not found";
     }
 }
