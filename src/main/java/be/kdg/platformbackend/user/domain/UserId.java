@@ -25,6 +25,10 @@ public record UserId(UUID id) implements NotFoundThrower {
         return createFromString(token.getSubject());
     }
 
+    public static UserId fromToken(Jwt token) {
+        return createFromToken(token);
+    }
+
     @Override
     public String notFoundMessage() {
         return "User with id [ "+ id +" ]  not found";
