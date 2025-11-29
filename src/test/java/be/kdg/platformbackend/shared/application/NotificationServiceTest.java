@@ -33,7 +33,7 @@ class NotificationServiceTest {
     @Test
     void sendPurchaseConfirmation_ShouldSendEmail() throws Exception {
         String email = "test@example.com";
-        Game game = new Game(new GameId(UUID.randomUUID()), "Test Game", "desc", "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)),null);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Test Game", "desc", "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)),null,"");
         MimeMessage message = mock(MimeMessage.class);
 
         when(mailSender.createMimeMessage()).thenReturn(message);
