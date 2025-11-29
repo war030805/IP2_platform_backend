@@ -5,6 +5,8 @@ import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +17,11 @@ import java.util.UUID;
 @Transactional
 public class UserService {
     private final UserRepository users;
+    private final UserAchievementRepository userAchievementRepository;
 
-    public UserService(UserRepository users) {
+    public UserService(UserRepository users, UserAchievementRepository userAchievementRepository) {
         this.users = users;
+        this.userAchievementRepository = userAchievementRepository;
     }
 
     public void create(User user){
@@ -43,5 +47,10 @@ public class UserService {
         user.AchievementProgress(achievementId, progress);
 
         users.update(user);
+    }
+
+    public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
+        return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
+                .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
     }
 }

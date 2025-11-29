@@ -9,12 +9,12 @@ import org.testcontainers.utility.DockerImageName;
 @Configuration
 class TestContainersConfig {
 
-    @Bean
-    @ServiceConnection
-    PostgreSQLContainer<?> postgreSQLContainer() {
-        return new PostgreSQLContainer<>(
-                DockerImageName.parse("postgres:17.6-alpine")
-        );
-
-    }
+//    @Bean
+//    @ServiceConnection
+//    PostgreSQLContainer<?> postgreSQLContainer() {
+//        return new PostgreSQLContainer<>(
+//                DockerImageName.parse("postgres:17.6-alpine")
+//        );
+//
+//    }
 }
