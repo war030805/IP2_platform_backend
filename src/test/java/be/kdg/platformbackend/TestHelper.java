@@ -1,5 +1,10 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyRepository;
+import be.kdg.platformbackend.lobby.domain.LobbyStatus;
+import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
+import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
@@ -10,6 +15,7 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
@@ -35,6 +41,9 @@ public class TestHelper {
 
     @Autowired
     private JpaUserRepository jpaUserRepository;
+
+    @Autowired
+    private JpaLobbyRepository jpaLobbyRepository;
 
     @Autowired
     private JpaAchievementsRepository jpaAchievementsRepository;
@@ -65,7 +74,7 @@ public class TestHelper {
                 GameStatus.AVAILABLE,
                 Money.of(10).amount(),
                 Money.ZERO.amount(),
-                List.of()
+                "url"
         );
         jpaGameRepository.save(game);
 
@@ -91,12 +100,24 @@ public class TestHelper {
         return user.toDomain();
     }
 
+    public Lobby createLobby(User user, Game game) {
+        var lobby= new JpaLobbyEntity(
+                UUID.randomUUID(),
+                game.getId().id(),
+                user.getId().id(),
+                null,
+                LobbyStatus.AWAITING_PLAYERS
+        );
+        jpaLobbyRepository.save(lobby);
+        return lobby.toDomain();
+    }
 
     public void cleanUp() {
         jpaUserAchievementRepository.deleteAll();
         jpaAchievementsRepository.deleteAll();
         jpaGameRepository.deleteAll();
         jpaUserRepository.deleteAll();
+        jpaLobbyRepository.deleteAll();
     }
 
     public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {

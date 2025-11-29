@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shared.config.messaging;
 
+import org.springframework.amqp.core.*;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
@@ -40,6 +41,16 @@ public class RabbitMQTopology {
     @Bean
     Queue achievementProgressQueue() {
         return new Queue(messagingProperties.getAchievementProgress().getQueue(), true);
+    }
+
+    @Bean
+    TopicExchange exchange() {
+        return new TopicExchange(messagingProperties.getExchange());
+    }
+
+    @Bean
+    Binding foodOrderconfirmationToOrderExchangeBinding() {
+        return BindingBuilder.bind(achievementProgressQueue()).to(exchange()).with(messagingProperties.getAchievementProgress().getKey());
     }
 
     @Bean

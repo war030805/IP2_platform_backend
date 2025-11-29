@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.shop.application;
 
 import be.kdg.platformbackend.library.application.OwnedGameService;
+import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -31,6 +32,8 @@ class GamesServiceTest {
     private PurchaseService purchaseService;
     private OwnedGameService ownedGameService;
     private NotificationService notificationService;
+    private LobbyService lobbyService;
+
 
     private GamesService gamesService;
 
@@ -44,6 +47,8 @@ class GamesServiceTest {
         purchaseService = mock(PurchaseService.class);
         ownedGameService = mock(OwnedGameService.class);
         notificationService = mock(NotificationService.class);
+        lobbyService = mock(LobbyService.class);
+
 
         gamesService = new GamesService(
                 gamesRepository,
@@ -51,7 +56,8 @@ class GamesServiceTest {
                 userService,
                 purchaseService,
                 ownedGameService,
-                notificationService
+                notificationService,
+                lobbyService
         );
         genres = List.of(GameGenre.values());
 
@@ -60,8 +66,8 @@ class GamesServiceTest {
     // Get All Games
     @Test
     void getAllGames_ShouldReturnAllGames() {
-        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null);
-        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)));
+        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "");
+        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"");
         when(gamesRepository.findAllGames()).thenReturn(List.of(game1, game2));
 
         List<Game> result = gamesService.getAllGames();
@@ -75,7 +81,7 @@ class GamesServiceTest {
     @Test
     void findGameById_ShouldReturnGame_WhenFound() {
         UUID gameId = UUID.randomUUID();
-        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
 
         Game result = gamesService.findGameById(new GameId(gameId));
@@ -162,7 +168,7 @@ class GamesServiceTest {
 
         User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person", null);
 
-        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
 
         when(userService.findByUserEmail(email)).thenReturn(Optional.of(user));
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
