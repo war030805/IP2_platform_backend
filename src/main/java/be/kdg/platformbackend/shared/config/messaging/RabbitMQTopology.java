@@ -49,11 +49,6 @@ public class RabbitMQTopology {
     }
 
     @Bean
-    public Queue achievementProgressQueue() {
-        return QueueBuilder.durable(messagingProperties.getAchievementProgress().getQueue()).build();
-    }
-
-    @Bean
     Binding foodOrderconfirmationToOrderExchangeBinding() {
         return BindingBuilder.bind(achievementProgressQueue()).to(exchange()).with(messagingProperties.getAchievementProgress().getKey());
     }
