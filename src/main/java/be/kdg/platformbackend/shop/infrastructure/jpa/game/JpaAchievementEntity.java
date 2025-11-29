@@ -28,6 +28,15 @@ public class JpaAchievementEntity {
     public JpaAchievementEntity() {
     }
 
+    public JpaAchievementEntity(UUID id, String name, String description, int maxProgress, int points, JpaGameEntity game) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.maxProgress = maxProgress;
+        this.points = points;
+        this.game = game;
+    }
+
     public Achievement toDomain() {
         return new Achievement(
                 new AchievementId(id),
@@ -38,4 +47,6 @@ public class JpaAchievementEntity {
                 points
         );
     }
+
+
 }
