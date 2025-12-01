@@ -7,6 +7,7 @@ import org.jmolecules.ddd.annotation.Identity;
 
 import java.util.List;
 
+@Getter
 @AggregateRoot
 public class Game {
     @Identity
@@ -37,7 +38,10 @@ public class Game {
     @Getter
     private Money reducedPrice;
 
-    public Game(GameId id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, Money price, Money reducedPrice) {
+    private String urlToGame;
+
+    public Game(GameId id, String name, String description, String image, List<GameGenre> genres, int rating,
+                GameStatus status, Money price, Money reducedPrice, String urlToGame) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -47,5 +51,6 @@ public class Game {
         this.status = status;
         this.price = price;
         this.reducedPrice = reducedPrice;
+        this.urlToGame = urlToGame;
     }
 }

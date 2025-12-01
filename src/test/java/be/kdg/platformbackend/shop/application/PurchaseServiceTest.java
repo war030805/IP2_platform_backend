@@ -41,8 +41,8 @@ class PurchaseServiceTest {
         UUID purchaseId = UUID.randomUUID();
         UserId userId = new UserId(UUID.randomUUID());
 
-        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null);
-        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)));
+        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
+        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"");
 
 
         ArgumentCaptor<Purchase> purchaseCaptor = ArgumentCaptor.forClass(Purchase.class);

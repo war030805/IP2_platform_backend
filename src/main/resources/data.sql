@@ -128,3 +128,57 @@ insert into game_genres(game_id, genre) values ('23aa1111-0005-46e8-8ddb-32f692e
 
 insert into owned_games(id, user_id, game_id, hours_played)
 values ('33bb2222-0005-46e8-8ddb-32f692e70005', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0005-46e8-8ddb-32f692e70005', 12);
+
+
+INSERT INTO users (id, bio, displayname, email, username)
+VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio','testUser','warre@hotmail.com','testUser1'),
+       ('a8207180-13fa-410e-8def-8583f394e5bf','bio','testUser','warre@hotmail.com','testUser2');
+
+INSERT INTO games (price, rating, reduced_price, id, description, image, name, status, url_to_game)
+VALUES (
+        '10',
+        5,
+        0,
+        '508f2de4-4743-42b2-9a31-e2d259d0856b',
+        'tic tac toe',
+        'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJd6tIrqyz0C3Quc9ohvlqK6DhvTXO2gJKQA&s',
+        'tic tac toe',
+        'AVAILABLE',
+        'http://localhost:8081/api/games/create'
+       );
+
+INSERT INTO owned_games (hours_played, game_id, id, user_id)
+VALUES (0,
+        '508f2de4-4743-42b2-9a31-e2d259d0856b',
+        '346a0b4d-4381-4cae-9384-ed7dbaf62fea',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e'),
+    (0,
+     '508f2de4-4743-42b2-9a31-e2d259d0856b',
+     '59e23c86-781e-4209-ab0e-738734d550bb',
+     'a8207180-13fa-410e-8def-8583f394e5bf'
+     );
+
+INSERT INTO lobbies (game_id, host, id, player_two, status)
+VALUES ('508f2de4-4743-42b2-9a31-e2d259d0856b',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e',
+        '27269471-3dd7-4447-8bf3-9c9a41f53d48',
+        'a8207180-13fa-410e-8def-8583f394e5bf',
+        'PLAYING'
+        );
+
+
+INSERT INTO achievements (max_progress, points, game_id, id, description, name)
+VALUES (100,10,'12db2244-9995-46e8-8ddb-32f692e7777c',
+    'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'des','loop'),
+    (30, 10, '12db2244-9995-46e8-8ddb-32f692e7777c',
+     'a35941f4-3e66-46a3-8c83-cbe95e5adb8f','des2', 'sprint');
+
+INSERT INTO owned_games (hours_played, game_id, id, user_id)
+VALUES (0, '12db2244-9995-46e8-8ddb-32f692e7777c','3049cbba-f251-4c46-aff4-9ae9cdf46fe5',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e');
+
+INSERT INTO user_achievements (current_progress, max_progress, achievement_id, user_id)
+VALUES (50, 100, 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e'),
+    (17, 30, 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f',
+     'a8befecd-694e-4748-b00c-a80fbf7b909e');

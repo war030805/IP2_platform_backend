@@ -10,6 +10,10 @@ public record GameId(UUID id) {
         Assert.notNull(id, "GameId must not be null");
     }
 
+    public static GameId random() {
+        return new GameId(UUID.randomUUID());
+    }
+
     public NotFoundException notFound() {
         return new NotFoundException("Game with id [ "+ id +" ]  not found");
     }
