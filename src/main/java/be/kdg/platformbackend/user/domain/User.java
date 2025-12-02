@@ -15,7 +15,7 @@ public class User {
     private String displayName;
     private String email;
     private String bio;
-    // todo: add friends & library attributes
+    // todo: add library attributes
 
     private final List<UserAchievement> userAchievements;
 
