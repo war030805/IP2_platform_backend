@@ -1,0 +1,30 @@
+package be.kdg.platformbackend.friends.infrastructure;
+
+import be.kdg.platformbackend.friends.domain.Friendship;
+import be.kdg.platformbackend.friends.domain.FriendshipRepository;
+import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
+import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public class DbFriendshipRepository implements FriendshipRepository {
+    private final JpaFriendshipRepository jpaFriendshipRepository;
+
+    public DbFriendshipRepository(JpaFriendshipRepository jpaFriendshipRepository) {
+        this.jpaFriendshipRepository = jpaFriendshipRepository;
+    }
+
+    @Override
+    public List<Friendship> getFriendshipByUserId(UUID userId) {
+        return jpaFriendshipRepository.findByUserAIdOrUserBId(userId, userId)
+                .stream()
+                .map(JpaFriendshipEntity::toDomain)
+                .toList();
+    };
+}
