@@ -1,15 +1,14 @@
 package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Getter
 public class User {
@@ -20,11 +19,12 @@ public class User {
     private String bio;
     // todo: add friends & library attributes
 
+    private final Set<GameId> favouriteGames;
     private final List<UserAchievement> userAchievements;
     private final List<OwnedGame> ownedGames;
 
     public User(UserId id, String username, String displayName, String email, String bio,
-                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames) {
+                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
@@ -32,6 +32,7 @@ public class User {
         this.bio = bio;
         this.userAchievements = new ArrayList<>(userAchievements);
         this.ownedGames = new ArrayList<>(ownedGames);
+        this.favouriteGames = favouriteGames;
     }
 
     public User(UserId id, String username, String displayName, String email, String bio) {
@@ -42,6 +43,7 @@ public class User {
         this.bio = bio;
         this.userAchievements = new ArrayList<>();
         this.ownedGames = new ArrayList<>();
+        this.favouriteGames = new HashSet<>();
     }
 
     public void configureUsername(String username) {
@@ -91,5 +93,19 @@ public class User {
 
     public void addOwnedGames(List<UUID> gameIds) {
         gameIds.forEach(i -> addOwnedGame(new GameId(i)));
+    }
+
+    public void addFavoriteGame(GameId gameId) {
+        if (favouriteGames.contains(gameId)) {
+            throw new DuplicateValuesException(gameId.toString());
+        }
+        favouriteGames.add(gameId);
+    }
+
+    public void unFavoriteGame(GameId gameId) {
+        var removed=favouriteGames.remove(gameId);
+        if (!removed) {
+            throw gameId.notFound();
+        }
     }
 }

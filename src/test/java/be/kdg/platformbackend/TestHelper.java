@@ -91,6 +91,7 @@ public class TestHelper {
                 email,
                 bio,
                 List.of(),
+                List.of(),
                 List.of()
         );
 

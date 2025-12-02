@@ -3,6 +3,7 @@ package be.kdg.platformbackend.user.application;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -11,6 +12,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,8 +31,9 @@ public class UserService {
         this.users.create(user);
     }
 
-    public User findById(UUID userId){
-        return this.users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+    public User findById(UserId userId) {
+        return this.users.findById(userId)
+                .orElseThrow(userId::notFound);
     }
 
     public void update(User user){
@@ -42,12 +45,12 @@ public class UserService {
     }
 
     public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
-        User user= users.findById(userId.id())
+        User user= users.findById(userId)
                 .orElseThrow(userId::notFound);
 
         user.AchievementProgress(achievementId, progress);
 
-        users.update(user);
+        users.save(user);
     }
 
     public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
@@ -56,7 +59,7 @@ public class UserService {
     }
 
     public void updateOwnedGame(UserId userId, GameId gameId, int hoursPlayed) {
-        User user = users.findById(userId.id())
+        User user = users.findById(userId)
                 .orElseThrow(userId::notFound);
 
         user.updateOwnedGame(gameId, hoursPlayed);
@@ -64,6 +67,22 @@ public class UserService {
     }
 
     public void save(User user) {
+        users.save(user);
+    }
+
+    public void addFavoriteGame(UserId userId, GameId gameId) {
+        User user = users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        user.addFavoriteGame(gameId);
+        users.save(user);
+    }
+
+    public void unFavoriteGame(UserId userId, GameId gameId) {
+        var user = users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        user.unFavoriteGame(gameId);
         users.save(user);
     }
 }

@@ -2,14 +2,13 @@ package be.kdg.platformbackend.shop.application;
 
 import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
-import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
-import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
-import be.kdg.platformbackend.shop.domain.UserFavoriteRepository;
-import be.kdg.platformbackend.shop.domain.game.*;
+import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.shop.domain.game.GameGenre;
+import be.kdg.platformbackend.shop.domain.game.GameStatus;
+import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.shop.domain.identifiers.UserFavoriteId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -17,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,7 +25,6 @@ import static org.mockito.Mockito.*;
 
 class GamesServiceTest {
     private GamesRepository gamesRepository;
-    private UserFavoriteRepository userFavoriteRepository;
     private UserService userService;
     private PurchaseService purchaseService;
     private NotificationService notificationService;
@@ -41,7 +38,6 @@ class GamesServiceTest {
     @BeforeEach
     void setUp() {
         gamesRepository = mock(GamesRepository.class);
-        userFavoriteRepository = mock(UserFavoriteRepository.class);
         userService = mock(UserService.class);
         purchaseService = mock(PurchaseService.class);
         notificationService = mock(NotificationService.class);
@@ -50,7 +46,6 @@ class GamesServiceTest {
 
         gamesService = new GamesService(
                 gamesRepository,
-                userFavoriteRepository,
                 userService,
                 purchaseService,
                 notificationService,
@@ -94,68 +89,6 @@ class GamesServiceTest {
         assertThrows(NotFoundException.class, () -> gamesService.findGameById(new GameId(gameId)));
     }
 
-    //add userFavorite
-    @Test
-    void addUserFavorite_ShouldAddFavorite_WhenNotDuplicate() {
-        UserId userId = new UserId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-        UserFavorite favorite = new UserFavorite(new UserFavoriteId(UUID.randomUUID()),gameId, userId);
-
-        when(userFavoriteRepository.findAllFavoritesFromUser(userId)).thenReturn(List.of());
-
-        gamesService.addUserFavorite(favorite);
-
-        verify(userFavoriteRepository).save(favorite);
-    }
-
-    @Test
-    void addUserFavorite_ShouldThrowDuplicate_WhenAlreadyFavorited() {
-        UserId userId = new UserId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-        UserFavorite favorite = new UserFavorite(new UserFavoriteId(UUID.randomUUID()),gameId, userId);
-
-        when(userFavoriteRepository.findAllFavoritesFromUser(userId))
-                .thenReturn(List.of(favorite));
-
-        assertThrows(DuplicateValuesException.class, () -> gamesService.addUserFavorite(favorite));
-    }
-
-    //unfavorite a game
-    @Test
-    void unFavoriteGame_ShouldRemoveFavorite_WhenUserMatches() {
-        UserId userId = new UserId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-        UserFavorite favorite = new UserFavorite(new UserFavoriteId(UUID.randomUUID()),gameId, userId);
-
-        when(userFavoriteRepository.findByGameId(userId, gameId)).thenReturn(Optional.of(favorite));
-
-        gamesService.unFavoriteGame(userId, gameId);
-
-        verify(userFavoriteRepository).deleteUserFavorite(favorite);
-    }
-
-    @Test
-    void unFavoriteGame_ShouldThrowNotFound_WhenFavoriteNotFound() {
-        UserId userId = new UserId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-
-        when(userFavoriteRepository.findByGameId(userId, gameId)).thenReturn(Optional.empty());
-
-        assertThrows(NotFoundException.class, () -> gamesService.unFavoriteGame(userId, gameId));
-    }
-
-    @Test
-    void unFavoriteGame_ShouldThrowUnauthorized_WhenUserDoesNotMatch() {
-        UserId userId = new UserId(UUID.randomUUID());
-        UserId otherUserId = new UserId(UUID.randomUUID());
-        GameId gameId = new GameId(UUID.randomUUID());
-        UserFavorite favorite = new UserFavorite(new UserFavoriteId(UUID.randomUUID()),gameId, otherUserId);
-
-        when(userFavoriteRepository.findByGameId(userId, gameId)).thenReturn(Optional.of(favorite));
-
-        assertThrows(UnauthorizedAccessToUserProfile.class, () -> gamesService.unFavoriteGame(userId, gameId));
-    }
-
     //complete a purchase
     @Test
     void completePurchase_ShouldCompletePurchaseSuccessfully() {
@@ -163,7 +96,7 @@ class GamesServiceTest {
         String email = "test@example.com";
         UUID gameId = UUID.randomUUID();
 
-        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person", null,new LinkedList<>());
+        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person");
 
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
 

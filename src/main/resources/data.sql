@@ -48,7 +48,7 @@ values (
        );
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'ACTION');
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'RPG');
-insert into owned_games(id, user_id, game_id, hours_played)values ('13db2244-9995-46e8-8ddb-42f692e7777c', '12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0);
+insert into owned_games(user_id, game_id, hours_played)values ('12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0);
 
 insert into games(id, name, description,image,status,price,rating)
 values (
@@ -62,8 +62,8 @@ values (
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0001-46e8-8ddb-32f692e70001', 'ADVENTURE');
 
-insert into owned_games(id, user_id, game_id, hours_played)
-values ('33bb2222-0001-46e8-8ddb-32f692e70001', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0001-46e8-8ddb-32f692e70001', 30);
+insert into owned_games(user_id, game_id, hours_played)
+values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0001-46e8-8ddb-32f692e70001', 30);
 
 
 insert into games(id, name, description,image,status,price,rating)
@@ -78,8 +78,8 @@ values (
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0002-46e8-8ddb-32f692e70002', 'RACING');
 
-insert into owned_games(id, user_id, game_id, hours_played)
-values ('33bb2222-0002-46e8-8ddb-32f692e70002', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0002-46e8-8ddb-32f692e70002', 18);
+insert into owned_games(user_id, game_id, hours_played)
+values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0002-46e8-8ddb-32f692e70002', 18);
 
 
 insert into games(id, name, description,image,status,price,rating)
@@ -94,8 +94,8 @@ values (
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0003-46e8-8ddb-32f692e70003', 'FIGHTING');
 
-insert into owned_games(id, user_id, game_id, hours_played)
-values ('33bb2222-0003-46e8-8ddb-32f692e70003', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0003-46e8-8ddb-32f692e70003', 55);
+insert into owned_games(user_id, game_id, hours_played)
+values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0003-46e8-8ddb-32f692e70003', 55);
 
 
 insert into games(id, name, description,image,status,price,rating)
@@ -111,8 +111,8 @@ values (
 insert into game_genres(game_id, genre) values ('23aa1111-0004-46e8-8ddb-32f692e70004', 'SCIFI');
 insert into game_genres(game_id, genre) values ('23aa1111-0004-46e8-8ddb-32f692e70004', 'RPG');
 
-insert into owned_games(id, user_id, game_id, hours_played)
-values ('33bb2222-0004-46e8-8ddb-32f692e70004', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0004-46e8-8ddb-32f692e70004', 37);
+insert into owned_games(user_id, game_id, hours_played)
+values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0004-46e8-8ddb-32f692e70004', 37);
 
 insert into games(id, name, description,image,status,price,rating)
 values (
@@ -126,8 +126,8 @@ values (
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0005-46e8-8ddb-32f692e70005', 'PUZZLE');
 
-insert into owned_games(id, user_id, game_id, hours_played)
-values ('33bb2222-0005-46e8-8ddb-32f692e70005', '12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0005-46e8-8ddb-32f692e70005', 12);
+insert into owned_games(user_id, game_id, hours_played)
+values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0005-46e8-8ddb-32f692e70005', 12);
 
 
 INSERT INTO users (id, bio, displayname, email, username)
@@ -147,14 +147,12 @@ VALUES (
         'http://localhost:8081/api/games/create'
        );
 
-INSERT INTO owned_games (hours_played, game_id, id, user_id)
+INSERT INTO owned_games (hours_played, game_id, user_id)
 VALUES (0,
         '508f2de4-4743-42b2-9a31-e2d259d0856b',
-        '346a0b4d-4381-4cae-9384-ed7dbaf62fea',
         'a8befecd-694e-4748-b00c-a80fbf7b909e'),
     (0,
      '508f2de4-4743-42b2-9a31-e2d259d0856b',
-     '59e23c86-781e-4209-ab0e-738734d550bb',
      'a8207180-13fa-410e-8def-8583f394e5bf'
      );
 
@@ -173,8 +171,8 @@ VALUES (100,10,'12db2244-9995-46e8-8ddb-32f692e7777c',
     (30, 10, '12db2244-9995-46e8-8ddb-32f692e7777c',
      'a35941f4-3e66-46a3-8c83-cbe95e5adb8f','des2', 'sprint');
 
-INSERT INTO owned_games (hours_played, game_id, id, user_id)
-VALUES (0, '12db2244-9995-46e8-8ddb-32f692e7777c','3049cbba-f251-4c46-aff4-9ae9cdf46fe5',
+INSERT INTO owned_games (hours_played, game_id, user_id)
+VALUES (0, '12db2244-9995-46e8-8ddb-32f692e7777c',
         'a8befecd-694e-4748-b00c-a80fbf7b909e');
 
 INSERT INTO user_achievements (current_progress, max_progress, achievement_id, user_id)

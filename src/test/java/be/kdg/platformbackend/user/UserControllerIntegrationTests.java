@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,19 +41,20 @@ class UserControllerIntegrationTests {
 
     @Test
     void addUser_shouldReturnOkAndPersistUser() throws Exception {
-        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null, List.of());
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JohnDoe", "John Doe", "john@test.com", "Bio");
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(user)))
                 .andExpect(status().isOk());
 
-        assertThat(userRepository.findById(user.getId().id())).isPresent();
+        assertThat(userRepository.findById(user.getId())).isPresent();
     }
 
     @Test
     void getUserById_shouldReturnUser() throws Exception {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null, List.of());
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio");
         userRepository.create(user);
 
         mockMvc.perform(get("/api/users/" + user.getId().id()))

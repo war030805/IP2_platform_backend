@@ -24,7 +24,7 @@ public class OwnedGameListener {
     @EventListener
     @Transactional
     public void handleGamePurchased(GamePurchaseEvent gamePurchaseEvent) {
-        var user=userRepository.findById(gamePurchaseEvent.getGameId().id())
+        var user=userRepository.findById(gamePurchaseEvent.getUserId())
                 .orElseThrow(gamePurchaseEvent.getUserId()::notFound);
 
         user.addOwnedGame(gamePurchaseEvent.getGameId());

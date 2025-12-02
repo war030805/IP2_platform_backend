@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
@@ -9,6 +10,7 @@ import lombok.Getter;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
@@ -33,10 +35,14 @@ public class JpaUserEntity {
     @JoinColumn(name = "user_id")
     private List<JpaOwnedGameEntity> ownedGames;
 
+    @ElementCollection
+    private List<UUID> favouriteGames;
+
     protected JpaUserEntity() {}
 
     public JpaUserEntity(UUID id, String username, String displayname, String email, String bio,
-                         List<JpaUserAchievementEntity> userAchievements,  List<JpaOwnedGameEntity> ownedGames) {
+                         List<JpaUserAchievementEntity> userAchievements,  List<JpaOwnedGameEntity> ownedGames,
+                         List<UUID> favouriteGames) {
         this.id = id;
         this.username = username;
         this.displayname = displayname;
@@ -44,6 +50,7 @@ public class JpaUserEntity {
         this.bio = bio;
         this.userAchievements = userAchievements;
         this.ownedGames = ownedGames;
+        this.favouriteGames= favouriteGames;
     }
 
     public User toDomain() {
@@ -58,7 +65,10 @@ public class JpaUserEntity {
                         .toList(),
                 ownedGames.stream()
                         .map(JpaOwnedGameEntity::toDomain)
-                        .toList()
+                        .toList(),
+                favouriteGames.stream()
+                        .map(GameId::new)
+                        .collect(Collectors.toSet())
         );
     }
 
@@ -74,6 +84,9 @@ public class JpaUserEntity {
                         .toList(),
                 user.getOwnedGames().stream()
                         .map(ownedGame -> JpaOwnedGameEntity.fromDomain(ownedGame, user))
+                        .toList(),
+                user.getFavouriteGames().stream()
+                        .map(GameId::id)
                         .toList()
         );
     }
