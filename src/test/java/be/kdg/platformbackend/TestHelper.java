@@ -1,5 +1,6 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
@@ -48,6 +49,9 @@ public class TestHelper {
 
     @Autowired
     private JpaUserAchievementRepository jpaUserAchievementRepository;
+
+    @Autowired
+    private JpaOwnedGameRepository jpaOwnedGameRepository;
 
 
     public RequestPostProcessor getKeySecured(UserId userId) {
@@ -113,6 +117,7 @@ public class TestHelper {
     }
 
     public void cleanUp() {
+        jpaOwnedGameRepository.deleteAll();
         jpaUserAchievementRepository.deleteAll();
         jpaAchievementsRepository.deleteAll();
         jpaGameRepository.deleteAll();
