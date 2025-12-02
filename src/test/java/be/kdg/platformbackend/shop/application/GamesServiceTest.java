@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.shop.application;
 
-import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,7 +30,6 @@ class GamesServiceTest {
     private UserFavoriteRepository userFavoriteRepository;
     private UserService userService;
     private PurchaseService purchaseService;
-    private OwnedGameService ownedGameService;
     private NotificationService notificationService;
     private LobbyService lobbyService;
 
@@ -45,7 +44,6 @@ class GamesServiceTest {
         userFavoriteRepository = mock(UserFavoriteRepository.class);
         userService = mock(UserService.class);
         purchaseService = mock(PurchaseService.class);
-        ownedGameService = mock(OwnedGameService.class);
         notificationService = mock(NotificationService.class);
         lobbyService = mock(LobbyService.class);
 
@@ -55,7 +53,6 @@ class GamesServiceTest {
                 userFavoriteRepository,
                 userService,
                 purchaseService,
-                ownedGameService,
                 notificationService,
                 lobbyService
         );
@@ -166,7 +163,7 @@ class GamesServiceTest {
         String email = "test@example.com";
         UUID gameId = UUID.randomUUID();
 
-        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person", null);
+        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person", null,new LinkedList<>());
 
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
 
@@ -175,7 +172,7 @@ class GamesServiceTest {
 
         gamesService.completePurchase(purchaseId, email, List.of(gameId));
 
-        verify(ownedGameService).addGamesToLibrary(user.getId(), List.of(game));
+
         verify(purchaseService).makePurchase(purchaseId, user.getId(), List.of(game));
         verify(notificationService).sendPurchaseConfirmation(email, List.of(game));
     }

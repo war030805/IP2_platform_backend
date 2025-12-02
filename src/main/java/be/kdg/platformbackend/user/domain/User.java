@@ -1,12 +1,15 @@
 package be.kdg.platformbackend.user.domain;
 
+import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 public class User {
@@ -18,14 +21,17 @@ public class User {
     // todo: add friends & library attributes
 
     private final List<UserAchievement> userAchievements;
+    private final List<OwnedGame> ownedGames;
 
-    public User(UserId id, String username, String displayName, String email, String bio, List<UserAchievement> userAchievements) {
+    public User(UserId id, String username, String displayName, String email, String bio,
+                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
-        this.userAchievements = userAchievements;
+        this.userAchievements = new ArrayList<>(userAchievements);
+        this.ownedGames = new ArrayList<>(ownedGames);
     }
 
     public User(UserId id, String username, String displayName, String email, String bio) {
@@ -35,6 +41,7 @@ public class User {
         this.email = email;
         this.bio = bio;
         this.userAchievements = new ArrayList<>();
+        this.ownedGames = new ArrayList<>();
     }
 
     public void configureUsername(String username) {
@@ -67,5 +74,22 @@ public class User {
                 .orElseThrow(achievementId::notFound);
 
         achievement.updateProgress(progress);
+    }
+
+    public void addOwnedGame(GameId gameId) {
+        ownedGames.add(new OwnedGame(gameId,0));
+    }
+
+    public void updateOwnedGame(GameId gameId, int hoursPlayed) {
+        var game=ownedGames.stream()
+                .filter(g -> g.getGameId().equals(gameId))
+                .findFirst()
+                .orElseThrow(gameId::notFound);
+
+        game.updateHoursUserPlayedGame(hoursPlayed);
+    }
+
+    public void addOwnedGames(List<UUID> gameIds) {
+        gameIds.forEach(i -> addOwnedGame(new GameId(i)));
     }
 }

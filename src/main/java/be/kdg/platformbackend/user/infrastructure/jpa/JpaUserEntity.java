@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
+import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
@@ -28,16 +29,21 @@ public class JpaUserEntity {
     @JoinColumn(name = "user_id")
     private List<JpaUserAchievementEntity> userAchievements;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "user_id")
+    private List<JpaOwnedGameEntity> ownedGames;
+
     protected JpaUserEntity() {}
 
     public JpaUserEntity(UUID id, String username, String displayname, String email, String bio,
-                         List<JpaUserAchievementEntity> userAchievements) {
+                         List<JpaUserAchievementEntity> userAchievements,  List<JpaOwnedGameEntity> ownedGames) {
         this.id = id;
         this.username = username;
         this.displayname = displayname;
         this.email = email;
         this.bio = bio;
         this.userAchievements = userAchievements;
+        this.ownedGames = ownedGames;
     }
 
     public User toDomain() {
@@ -49,6 +55,9 @@ public class JpaUserEntity {
                 this.bio,
                 userAchievements.stream()
                         .map(JpaUserAchievementEntity::toDomain)
+                        .toList(),
+                ownedGames.stream()
+                        .map(JpaOwnedGameEntity::toDomain)
                         .toList()
         );
     }
@@ -62,6 +71,9 @@ public class JpaUserEntity {
                 user.getBio(),
                 user.getUserAchievements().stream()
                         .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
+                        .toList(),
+                user.getOwnedGames().stream()
+                        .map(ownedGame -> JpaOwnedGameEntity.fromDomain(ownedGame, user))
                         .toList()
         );
     }

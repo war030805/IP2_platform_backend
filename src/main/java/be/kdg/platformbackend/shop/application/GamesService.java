@@ -28,20 +28,18 @@ public class GamesService {
     private final UserService users;
 
     private final PurchaseService purchases;
-    private final OwnedGameService ownedGames;
 
     private final NotificationService notifications;
 
     private final LobbyService lobbyService;
 
     public GamesService(GamesRepository games, UserFavoriteRepository userFavorites, UserService users,
-                        PurchaseService purchases, OwnedGameService ownedGames, NotificationService notifications,
+                        PurchaseService purchases, NotificationService notifications,
                         LobbyService lobbyService) {
         this.games = games;
         this.userFavorites = userFavorites;
         this.users = users;
         this.purchases = purchases;
-        this.ownedGames = ownedGames;
         this.notifications = notifications;
         this.lobbyService = lobbyService;
     }
@@ -93,11 +91,13 @@ public class GamesService {
 
         var games = findGamesById(gameIds);
 
-        ownedGames.addGamesToLibrary(user.getId(), games);
+        user.addOwnedGames(gameIds);
 
         purchases.makePurchase(purchaseId, user.getId(), games);
 
         notifications.sendPurchaseConfirmation(customerEmail, games);
+
+        users.save(user);
     }
 
     public Game createLobby(GameId gameId, UserId userId) {

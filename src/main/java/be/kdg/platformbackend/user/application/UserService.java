@@ -2,6 +2,7 @@ package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -52,5 +53,17 @@ public class UserService {
     public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
         return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
                 .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
+    }
+
+    public void updateOwnedGame(UserId userId, GameId gameId, int hoursPlayed) {
+        User user = users.findById(userId.id())
+                .orElseThrow(userId::notFound);
+
+        user.updateOwnedGame(gameId, hoursPlayed);
+        users.save(user);
+    }
+
+    public void save(User user) {
+        users.save(user);
     }
 }

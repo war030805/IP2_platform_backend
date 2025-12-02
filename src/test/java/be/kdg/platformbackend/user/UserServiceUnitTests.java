@@ -9,6 +9,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,7 +28,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldCreateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null, List.of());
 
         sut.create(user);
 
@@ -38,7 +39,7 @@ class UserServiceUnitTests {
     void shouldReturnUserWhenFound() {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
-        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio", null);
+        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio", null, List.of());
 
         when(userRepository.findById(userId.id())).thenReturn(Optional.of(user));
 
@@ -61,7 +62,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldUpdateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null, List.of());
 
         sut.update(user);
 
@@ -70,7 +71,7 @@ class UserServiceUnitTests {
 
     @Test
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null, List.of());
 
         doThrow(new RuntimeException("DB error")).when(userRepository).update(user);
 
