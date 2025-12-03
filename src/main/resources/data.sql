@@ -131,8 +131,8 @@ values ('33bb2222-0005-46e8-8ddb-32f692e70005', '12db7349-9995-46e8-8ddb-32f692e
 
 
 INSERT INTO users (id, bio, displayname, email, username)
-VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio','testUser','warre@hotmail.com','testUser1'),
-       ('a8207180-13fa-410e-8def-8583f394e5bf','bio','testUser','warre@hotmail.com','testUser2');
+VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio','testUser1','warre@hotmail.com','testUser1'),
+       ('a8207180-13fa-410e-8def-8583f394e5bf','bio','testUser2','warre@hotmail.com','testUser2');
 
 INSERT INTO games (price, rating, reduced_price, id, description, image, name, status, url_to_game)
 VALUES (
