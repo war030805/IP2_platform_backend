@@ -5,4 +5,6 @@ import java.util.UUID;
 
 public interface FriendshipRepository {
     List<Friendship> getFriendshipByUserId(UUID userId);
+
+    void addFriendship(Friendship friendship);
 }

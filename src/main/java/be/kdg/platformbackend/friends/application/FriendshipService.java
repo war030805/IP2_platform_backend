@@ -3,15 +3,19 @@ package be.kdg.platformbackend.friends.application;
 import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
+import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
+import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -72,6 +76,26 @@ public class FriendshipService {
 
         friendIds1.retainAll(friendIds2);
         return friendIds1.size();
+    }
+
+    public FriendshipDto acceptRequest(FriendRequestId friendRequestId, UserId userId) {
+        var request = friendRequestRepository.findById(friendRequestId) .orElseThrow(() -> new NotFoundException("Request not found"));
+
+        if(request.getReceiver().equals(userId)) {
+            friendRequestRepository.deleteRequest(request.getId());
+            var friend = new Friendship(new FriendshipId(UUID.randomUUID()), new UserId(request.getReceiver().id()), new UserId(request.getSender().id()), LocalDateTime.now());
+            friendshipRepository.addFriendship(friend);
+
+            var sender = userRepository.findById(request.getSender().id())
+                    .orElseThrow(() -> new NotFoundException("User not found"));
+            var receiver = userRepository.findById(request.getReceiver().id())
+                    .orElseThrow(() -> new NotFoundException("User not found"));
+
+            return FriendshipDto.from(friend, sender, receiver);
+        } else {
+            //todo: throw juiste exception
+            throw new NotFoundException("User is not receiver of message.");
+        }
     }
 
     public void cancelRequest(FriendRequestId friendRequestId, UserId userId) {
