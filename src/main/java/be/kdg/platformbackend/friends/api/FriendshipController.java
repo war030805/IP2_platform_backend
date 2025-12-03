@@ -34,6 +34,14 @@ public class FriendshipController {
         return ResponseEntity.ok(friendshipService.getReceivedFriendRequests(userId));
     }
 
+    @PostMapping("/sendFriendRequest/{receiverUserId}")
+    public ResponseEntity<FriendRequestDto> sendFriendRequest(@AuthenticationPrincipal Jwt token,@PathVariable("receiverUserId") UUID receiverUserId) {
+        var senderUserId = new UserId(UUID.fromString(token.getSubject()));
+        var request = friendshipService.sendFriendRequest(senderUserId, new UserId(receiverUserId));
+
+        return ResponseEntity.ok(request);
+    }
+
     @PostMapping("/acceptRequest/{friendRequestId}")
     public ResponseEntity<FriendshipDto> acceptFriendRequest(@AuthenticationPrincipal Jwt token,@PathVariable("friendRequestId") UUID friendRequestId) {
         var userId = new UserId(UUID.fromString(token.getSubject()));

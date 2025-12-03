@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.shared.api;
 
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
+import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,11 @@ public class ErrorHandling {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
+    @ExceptionHandler(FriendRequestAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleFriendRequestAlreadyExistsException(final FriendRequestAlreadyExistsException ex) {
+        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
+    }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(final Exception ex){
         ErrorResponse errorResponse = new ErrorResponse("Internal server error");

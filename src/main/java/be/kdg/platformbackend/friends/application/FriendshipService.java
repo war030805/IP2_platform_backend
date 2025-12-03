@@ -2,11 +2,13 @@ package be.kdg.platformbackend.friends.application;
 
 import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
+import be.kdg.platformbackend.friends.domain.FriendRequest;
 import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -62,6 +64,26 @@ public class FriendshipService {
                 .toList();
     }
 
+    public FriendRequestDto sendFriendRequest(UserId senderUserId, UserId receiverUserId) {
+        boolean exists = friendRequestRepository.existsBySenderAndReceiver(senderUserId,receiverUserId);
+        if (exists) {
+            throw new FriendRequestAlreadyExistsException("Friend request already sent");
+        }
+
+        var request = new FriendRequest(new FriendRequestId(UUID.randomUUID()), senderUserId, receiverUserId, LocalDateTime.now());
+
+        var sender = userRepository.findById(request.getSender().id())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        var receiver = userRepository.findById(request.getReceiver().id())
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        friendRequestRepository.addRequest(request);
+
+        //todo: notification
+
+        return FriendRequestDto.from(request, sender, receiver, calculateMutualFriends(senderUserId, receiverUserId));
+    }
+
     private int calculateMutualFriends(UserId user1, UserId user2) {
         var friendsOfUser1 = friendshipRepository.getFriendshipByUserId(user1.id());
         var friendsOfUser2 = friendshipRepository.getFriendshipByUserId(user2.id());
@@ -110,4 +132,6 @@ public class FriendshipService {
             throw new NotFoundException("User is not receiver of message.");
         }
     }
+
+
 }
