@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.friends.infrastructure.jpa;
 
 import be.kdg.platformbackend.friends.domain.FriendRequest;
+import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.*;
 
@@ -32,6 +33,7 @@ public class JpaFriendRequestEntity {
 
     public static FriendRequest toDomain(JpaFriendRequestEntity jpaFriendRequestEntity) {
         return new FriendRequest(
+                new FriendRequestId(jpaFriendRequestEntity.id),
                 new UserId(jpaFriendRequestEntity.sender),
                 new UserId(jpaFriendRequestEntity.receiver),
                 jpaFriendRequestEntity.createdAt
