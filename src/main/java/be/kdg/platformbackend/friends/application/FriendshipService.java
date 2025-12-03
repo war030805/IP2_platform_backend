@@ -1,9 +1,11 @@
 package be.kdg.platformbackend.friends.application;
 
+import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,18 +15,25 @@ import java.util.List;
 @Transactional
 public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
+    private final UserRepository userRepository;
 
-    public FriendshipService(FriendshipRepository friendshipRepository) {
+    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
         this.friendshipRepository = friendshipRepository;
+        this.userRepository = userRepository;
     }
 
-    public List<Friendship> getFriendshipFromUser(UserId userId) {
+    public List<FriendshipDto> getFriendshipFromUser(UserId userId) {
         var friendships = friendshipRepository.getFriendshipByUserId(userId.id());
 
-        if (friendships.isEmpty()) {
-            throw new NotFoundException("No friendship found for user " + userId.id());
-        } else{
-            return friendships ;
-        }
+        return friendships.stream()
+                .map(f -> {
+                    var userA = userRepository.findById(f.getUserA().id())
+                            .orElseThrow();
+                    var userB = userRepository.findById(f.getUserB().id())
+                            .orElseThrow();
+
+                    return FriendshipDto.from(f, userA, userB);
+                })
+                .toList();
     }
 }
