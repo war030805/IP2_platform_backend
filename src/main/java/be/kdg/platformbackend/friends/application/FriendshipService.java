@@ -91,6 +91,8 @@ public class FriendshipService {
             var receiver = userRepository.findById(request.getReceiver().id())
                     .orElseThrow(() -> new NotFoundException("User not found"));
 
+            //todo: notificatie naar sender en receiver.
+
             return FriendshipDto.from(friend, sender, receiver);
         } else {
             //todo: throw juiste exception
