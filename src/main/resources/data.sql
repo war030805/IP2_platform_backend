@@ -184,4 +184,7 @@ VALUES (50, 100, 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63',
      'a8befecd-694e-4748-b00c-a80fbf7b909e');
 
 insert into friendships (id, user_a_id, user_b_id, created_at)
-values ('a8befecd-694e-4748-b00c-32f692e7000c','a8befecd-694e-4748-b00c-a80fbf7b909e','12db7349-9995-46e8-8ddb-32f692e7000c', '2-12-2025 22:01')
+values ('a8befecd-694e-4748-b00c-32f692e7000c','a8befecd-694e-4748-b00c-a80fbf7b909e','12db7349-9995-46e8-8ddb-32f692e7000c', '2-12-2025 22:01');
+
+insert into friend_requests(id, sender, receiver, created_at)
+values ('a8befecd-694e-4748-b00c-32f692e7000c','a8207180-13fa-410e-8def-8583f394e5bf','12db7349-9995-46e8-8ddb-32f692e7000c', '2-12-2025 22:01');

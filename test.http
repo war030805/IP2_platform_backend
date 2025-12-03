@@ -55,3 +55,10 @@ GET http://localhost:8080/api/friendship
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer {{access_token}}
+
+### Get friendrequests of active user
+
+GET http://localhost:8080/api/friendship/receivedRequests
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}

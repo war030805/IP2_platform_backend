@@ -14,5 +14,4 @@ public record FriendshipDto (UserDto userA, UserDto userB, LocalDateTime created
                 friendship.getCreatedAt()
         );
     }
-
 }
