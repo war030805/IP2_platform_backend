@@ -24,11 +24,7 @@ public class FriendshipController {
 
     @GetMapping
     public ResponseEntity<List<FriendshipDto>> getFriendships(@AuthenticationPrincipal Jwt token) {
-        var friendships = friendshipService.getFriendshipFromUser(new UserId(UUID.fromString(token.getSubject())));
-
-        var friendshipDtos = friendships.stream()
-                .map(FriendshipDto::from)
-                .toList();
-        return ResponseEntity.ok(friendshipDtos);
+        var userId = new UserId(UUID.fromString(token.getSubject()));
+        return ResponseEntity.ok(friendshipService.getFriendshipFromUser(userId));
     }
 }

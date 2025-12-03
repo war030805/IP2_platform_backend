@@ -7,4 +7,7 @@ public record UserDto (UserId id, String username, String displayName, String em
     public User toDomain(){
         return new User(id, username, displayName, email, bio);
     }
+    public static UserDto from(User user){
+        return new UserDto(user.getId(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getBio());
+    }
 }
