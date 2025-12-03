@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.friends.domain;
 
+import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -12,23 +13,19 @@ import java.util.Objects;
 @Getter
 @Entity
 public class FriendRequest {
+    private final FriendRequestId id;
     private final UserId sender;
     private final UserId receiver;
     private final LocalDateTime createdAt;
 
-    public FriendRequest(UserId sender, UserId receiver, LocalDateTime createdAt) {
-        this.sender = sender;
-        this.receiver = receiver;
-        this.createdAt = createdAt;
-    }
-
-    public FriendRequest(UserId sender, UserId receiver) {
+    public FriendRequest(FriendRequestId id, UserId sender, UserId receiver, LocalDateTime createdAt) {
+        this.id = id;
         if (sender.equals(receiver)) {
             throw new DuplicateValuesException("A user cannot send a friend request to themselves."); //todo: different exception
         }
         this.sender = sender;
         this.receiver = receiver;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     @Override

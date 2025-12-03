@@ -4,6 +4,7 @@ import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
+import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -71,5 +72,16 @@ public class FriendshipService {
 
         friendIds1.retainAll(friendIds2);
         return friendIds1.size();
+    }
+
+    public void cancelRequest(FriendRequestId friendRequestId, UserId userId) {
+        var request = friendRequestRepository.findById(friendRequestId) .orElseThrow(() -> new NotFoundException("Request not found"));
+
+        if(request.getReceiver().equals(userId)) {
+            friendRequestRepository.deleteRequest(request.getId());
+        } else {
+            //todo: throw juiste exception
+            throw new NotFoundException("User is not receiver of message.");
+        }
     }
 }

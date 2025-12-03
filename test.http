@@ -62,3 +62,10 @@ GET http://localhost:8080/api/friendship/receivedRequests
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer {{access_token}}
+
+### remove friendRequest
+
+DELETE http://localhost:8080/api/friendship/deleteRequest/a8befecd-694e-4748-b00c-32f692e7000c
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}

@@ -3,13 +3,12 @@ package be.kdg.platformbackend.friends.api;
 import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.application.FriendshipService;
+import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,5 +32,12 @@ public class FriendshipController {
     public ResponseEntity<List<FriendRequestDto>> getReceivedFriendRequests(@AuthenticationPrincipal Jwt token) {
         var userId = new UserId(UUID.fromString(token.getSubject()));
         return ResponseEntity.ok(friendshipService.getReceivedFriendRequests(userId));
+    }
+
+    @DeleteMapping("/deleteRequest/{friendRequestId}")
+    public ResponseEntity<Void> deleteFriendRequest(@AuthenticationPrincipal Jwt token,@PathVariable("friendRequestId") UUID friendRequestId) {
+        var userId = new UserId(UUID.fromString(token.getSubject()));
+        friendshipService.cancelRequest(new FriendRequestId(friendRequestId), userId);
+        return ResponseEntity.ok().build();
     }
 }
