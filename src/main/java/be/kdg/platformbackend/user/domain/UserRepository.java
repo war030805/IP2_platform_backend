@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.domain;
 
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,4 +14,6 @@ public interface UserRepository {
 
     void save(User user);
     void deleteAll();
+
+    List<User> findAll();
 }

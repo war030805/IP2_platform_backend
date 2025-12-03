@@ -7,6 +7,7 @@ import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -40,6 +41,11 @@ public class DbUserRepository implements UserRepository {
     @Override
     public void deleteAll() {
         jpaUserRepository.deleteAll();
+    }
+
+    @Override
+    public List<User> findAll() {
+        return jpaUserRepository.findAll().stream().map(JpaUserEntity::toDomain).toList();
     }
 
     @Override

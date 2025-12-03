@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -37,6 +38,12 @@ public class UserController {
         if (authenticateAccessingUser(token, user))
             throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<UserDto>> getAllUsers() {
+        var users = userService.findAllUsers();
+        return ResponseEntity.ok(users.stream().map(UserDto::from).toList());
     }
 
     private boolean authenticateAccessingUser(Jwt token, UserDto user) {

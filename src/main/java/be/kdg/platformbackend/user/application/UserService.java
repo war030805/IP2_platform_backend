@@ -10,6 +10,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -52,5 +53,9 @@ public class UserService {
     public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
         return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
                 .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
+    }
+
+    public List<User> findAllUsers() {
+        return this.users.findAll();
     }
 }
