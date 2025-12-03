@@ -34,4 +34,15 @@ public class DbFriendRequestRepository implements FriendRequestRepository {
     public void deleteRequest(FriendRequestId friendRequestId) {
         jpaFriendRequestRepository.deleteById(friendRequestId.id());
     }
+
+    @Override
+    public void addRequest(FriendRequest request) {
+        var jpaRequest = JpaFriendRequestEntity.fromDomain(request);
+        jpaFriendRequestRepository.save(jpaRequest);
+    }
+
+    @Override
+    public boolean existsBySenderAndReceiver(UserId senderUserId, UserId receiverUserId) {
+        return jpaFriendRequestRepository.existsBySenderAndReceiver(senderUserId.id(), receiverUserId.id());
+    }
 }

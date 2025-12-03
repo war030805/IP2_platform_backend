@@ -12,4 +12,8 @@ public interface FriendRequestRepository {
     Optional<FriendRequest> findById(FriendRequestId friendRequestId);
 
     void deleteRequest(FriendRequestId friendRequestId);
+
+    void addRequest(FriendRequest request);
+
+    boolean existsBySenderAndReceiver(UserId senderUserId, UserId receiverUserId);
 }

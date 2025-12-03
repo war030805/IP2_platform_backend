@@ -17,7 +17,6 @@ import java.util.UUID;
 )
 public class JpaFriendRequestEntity {
     @Id
-    @GeneratedValue
     private UUID id;
 
     @Column(nullable = false)
@@ -31,12 +30,28 @@ public class JpaFriendRequestEntity {
 
     public JpaFriendRequestEntity() {} //For JPA
 
+    public JpaFriendRequestEntity(UUID id, UUID sender, UUID receiver, LocalDateTime createdAt) {
+        this.id = id;
+        this.sender = sender;
+        this.receiver = receiver;
+        this.createdAt = createdAt;
+    }
+
     public static FriendRequest toDomain(JpaFriendRequestEntity jpaFriendRequestEntity) {
         return new FriendRequest(
                 new FriendRequestId(jpaFriendRequestEntity.id),
                 new UserId(jpaFriendRequestEntity.sender),
                 new UserId(jpaFriendRequestEntity.receiver),
                 jpaFriendRequestEntity.createdAt
+        );
+    }
+
+    public static JpaFriendRequestEntity fromDomain(FriendRequest request) {
+        return new JpaFriendRequestEntity(
+                request.getId().id(),
+                request.getSender().id(),
+                request.getReceiver().id(),
+                request.getCreatedAt()
         );
     }
 }
