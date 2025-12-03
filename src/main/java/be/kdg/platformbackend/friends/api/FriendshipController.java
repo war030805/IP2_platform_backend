@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.friends.api;
 
+import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.application.FriendshipService;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -26,5 +27,11 @@ public class FriendshipController {
     public ResponseEntity<List<FriendshipDto>> getFriendships(@AuthenticationPrincipal Jwt token) {
         var userId = new UserId(UUID.fromString(token.getSubject()));
         return ResponseEntity.ok(friendshipService.getFriendshipFromUser(userId));
+    }
+
+    @GetMapping("/receivedRequests")
+    public ResponseEntity<List<FriendRequestDto>> getReceivedFriendRequests(@AuthenticationPrincipal Jwt token) {
+        var userId = new UserId(UUID.fromString(token.getSubject()));
+        return ResponseEntity.ok(friendshipService.getReceivedFriendRequests(userId));
     }
 }

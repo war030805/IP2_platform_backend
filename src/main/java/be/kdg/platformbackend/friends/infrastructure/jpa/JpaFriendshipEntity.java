@@ -28,6 +28,8 @@ public class JpaFriendshipEntity {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    public JpaFriendshipEntity() {} //For JPA
+
     public static Friendship toDomain(JpaFriendshipEntity jpaFriendshipEntity) {
         return new Friendship(
             new UserId(jpaFriendshipEntity.userAId),

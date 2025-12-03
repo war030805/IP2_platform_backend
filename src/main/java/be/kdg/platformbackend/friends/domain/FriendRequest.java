@@ -2,6 +2,7 @@ package be.kdg.platformbackend.friends.domain;
 
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
 
@@ -11,11 +12,17 @@ import java.util.Objects;
 @Getter
 @Entity
 public class FriendRequest {
-    private final User sender;
-    private final User receiver;
+    private final UserId sender;
+    private final UserId receiver;
     private final LocalDateTime createdAt;
 
-    public FriendRequest(User sender, User receiver) {
+    public FriendRequest(UserId sender, UserId receiver, LocalDateTime createdAt) {
+        this.sender = sender;
+        this.receiver = receiver;
+        this.createdAt = createdAt;
+    }
+
+    public FriendRequest(UserId sender, UserId receiver) {
         if (sender.equals(receiver)) {
             throw new DuplicateValuesException("A user cannot send a friend request to themselves."); //todo: different exception
         }

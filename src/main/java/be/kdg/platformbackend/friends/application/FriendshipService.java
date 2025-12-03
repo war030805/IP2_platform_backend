@@ -1,7 +1,8 @@
 package be.kdg.platformbackend.friends.application;
 
+import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
-import be.kdg.platformbackend.friends.domain.Friendship;
+import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -10,15 +11,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
 public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
+    private final FriendRequestRepository friendRequestRepository;
     private final UserRepository userRepository;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, UserRepository userRepository) {
+    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, UserRepository userRepository) {
         this.friendshipRepository = friendshipRepository;
+        this.friendRequestRepository = friendRequestRepository;
         this.userRepository = userRepository;
     }
 
@@ -28,12 +32,44 @@ public class FriendshipService {
         return friendships.stream()
                 .map(f -> {
                     var userA = userRepository.findById(f.getUserA().id())
-                            .orElseThrow();
+                            .orElseThrow(() -> new NotFoundException("User not found"));
                     var userB = userRepository.findById(f.getUserB().id())
-                            .orElseThrow();
+                            .orElseThrow(() -> new NotFoundException("User not found"));
 
                     return FriendshipDto.from(f, userA, userB);
                 })
                 .toList();
+    }
+
+    public List<FriendRequestDto> getReceivedFriendRequests(UserId userId) {
+        var requests = friendRequestRepository.getReceivedFriendRequestsByUserId(userId);
+
+        return requests.stream()
+                .map(friendRequest ->{
+                    var sender = userRepository.findById(friendRequest.getSender().id())
+                            .orElseThrow(() -> new NotFoundException("User not found"));
+                    var receiver = userRepository.findById(friendRequest.getReceiver().id())
+                            .orElseThrow(() -> new NotFoundException("User not found"));
+
+                    var mutualFriends = calculateMutualFriends(sender.getId(), receiver.getId());
+                    return FriendRequestDto.from(friendRequest, sender, receiver, mutualFriends);
+                })
+                .toList();
+    }
+
+    private int calculateMutualFriends(UserId user1, UserId user2) {
+        var friendsOfUser1 = friendshipRepository.getFriendshipByUserId(user1.id());
+        var friendsOfUser2 = friendshipRepository.getFriendshipByUserId(user2.id());
+
+        var friendIds1 = friendsOfUser1.stream()
+                .map(f -> f.getUserA().equals(user1) ? f.getUserB() : f.getUserA())
+                .collect(Collectors.toSet());
+
+        var friendIds2 = friendsOfUser2.stream()
+                .map(f -> f.getUserA().equals(user2) ? f.getUserB() : f.getUserA())
+                .collect(Collectors.toSet());
+
+        friendIds1.retainAll(friendIds2);
+        return friendIds1.size();
     }
 }
