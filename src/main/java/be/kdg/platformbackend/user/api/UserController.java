@@ -50,6 +50,12 @@ public class UserController {
     }
 
 
+    @GetMapping
+    public ResponseEntity<List<UserDto>> getAllUsers() {
+        var users = userService.findAllUsers();
+        return ResponseEntity.ok(users.stream().map(UserDto::from).toList());
+    }
+
     private boolean authenticateAccessingUser(Jwt token, UserDto user) {
         return user.id().id() == UUID.fromString(token.getSubject());
     }

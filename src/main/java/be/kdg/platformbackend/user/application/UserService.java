@@ -12,6 +12,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -90,5 +91,9 @@ public class UserService {
 
         user.updateProfileVisibilitySettings(statistics, achievements, progress);
         users.save(user);
+    }
+
+    public List<User> findAllUsers() {
+        return this.users.findAll();
     }
 }
