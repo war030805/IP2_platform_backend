@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.friends.infrastructure.jpa;
 
 import be.kdg.platformbackend.friends.domain.Friendship;
+import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.*;
 
@@ -17,8 +18,6 @@ import java.util.UUID;
 )
 public class JpaFriendshipEntity {
     @Id
-    @GeneratedValue(generator = "UUID")
-    @Column(updatable = false, nullable = false)
     private UUID id;
     @Column(name = "user_a_id", nullable = false)
     private UUID userAId;
@@ -30,11 +29,28 @@ public class JpaFriendshipEntity {
 
     public JpaFriendshipEntity() {} //For JPA
 
+    public JpaFriendshipEntity(UUID id, UUID userAId, UUID userBId, LocalDateTime createdAt) {
+        this.id = id;
+        this.userAId = userAId;
+        this.userBId = userBId;
+        this.createdAt = createdAt;
+    }
+
     public static Friendship toDomain(JpaFriendshipEntity jpaFriendshipEntity) {
         return new Friendship(
+            new FriendshipId(jpaFriendshipEntity.id),
             new UserId(jpaFriendshipEntity.userAId),
             new UserId(jpaFriendshipEntity.userBId),
             jpaFriendshipEntity.createdAt
+        );
+    }
+
+    public static JpaFriendshipEntity fromDomain(Friendship friendship) {
+        return new JpaFriendshipEntity(
+                friendship.getId().id(),
+                friendship.getUserA().id(),
+                friendship.getUserB().id(),
+                friendship.getCreatedAt()
         );
     }
 }

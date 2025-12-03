@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.friends.domain.id;
 
-import be.kdg.platformbackend.shared.domain.NotFoundThrower;
 import org.springframework.util.Assert;
 
 import java.util.UUID;

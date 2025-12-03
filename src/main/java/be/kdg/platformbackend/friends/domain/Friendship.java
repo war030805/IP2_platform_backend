@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.friends.domain;
 
+import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
@@ -11,11 +12,13 @@ import java.util.Objects;
 @Getter
 @Entity
 public class Friendship {
+    private final FriendshipId id;
     private final UserId userA;
     private final UserId userB;
     private final LocalDateTime createdAt;
 
-    public Friendship(UserId userA, UserId userB, LocalDateTime createdAt) {
+    public Friendship(FriendshipId id,UserId userA, UserId userB, LocalDateTime createdAt) {
+        this.id = id;
         if (userA.equals(userB)) {
             throw new DuplicateValuesException("A user cannot be friends with themselves."); //todo: andere exception.
         }
@@ -28,7 +31,7 @@ public class Friendship {
             this.userB = userA;
         }
 
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     @Override

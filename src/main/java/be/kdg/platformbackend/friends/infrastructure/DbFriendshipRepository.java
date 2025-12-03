@@ -26,5 +26,12 @@ public class DbFriendshipRepository implements FriendshipRepository {
                 .stream()
                 .map(JpaFriendshipEntity::toDomain)
                 .toList();
-    };
+    }
+
+    @Override
+    public void addFriendship(Friendship friendship) {
+        var entity = JpaFriendshipEntity.fromDomain(friendship);
+
+        jpaFriendshipRepository.save(entity);
+    }
 }
