@@ -13,6 +13,6 @@ public record LobbyId(UUID id) implements NotFoundThrower {
 
     @Override
     public String notFoundMessage() {
-        return NotFoundException.createNotFoundMessageFromClassAndId(this, id);
+        return NotFoundException.createNotFoundMessageFromNameAndId("lobby", id);
     }
 }

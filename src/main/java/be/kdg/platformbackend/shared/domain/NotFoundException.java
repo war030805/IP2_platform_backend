@@ -14,8 +14,7 @@ public class NotFoundException extends RuntimeException {
         return new NotFoundException(key1Message+" "+key2Message);
     }
 
-    public static String createNotFoundMessageFromClassAndId(NotFoundThrower notFoundThrower, UUID id) {
-        var name= notFoundThrower.getClass().getName();
+    public static String createNotFoundMessageFromNameAndId(String name, UUID id) {
         return String.format("%s with id [%s] not found", name, id);
     }
 }

@@ -44,4 +44,9 @@ public class DbLobbyRepository implements LobbyRepository {
         return jpaLobbyRepository.findById(lobbyId.id())
                 .map(JpaLobbyEntity::toDomain);
     }
+
+    @Override
+    public void save(Lobby lobby) {
+        jpaLobbyRepository.save(JpaLobbyEntity.fromDomain(lobby));
+    }
 }

@@ -80,4 +80,8 @@ public class GamesService {
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {
         return games.findByAllIds(gamesIds);
     }
+
+    public Game startGame(UserId fromToken, GameId gameId) {
+
+    }
 }

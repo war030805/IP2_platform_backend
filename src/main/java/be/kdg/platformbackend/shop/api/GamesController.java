@@ -43,12 +43,12 @@ public class GamesController {
 
 
 
-    @GetMapping("{gameId}/startGame")
+    @GetMapping("/{gameId}/startGame")
     public ResponseEntity<GameUrlDto> startGame(
             @AuthenticationPrincipal Jwt token,
             @PathVariable UUID gameId
     ) {
-        Game game = gamesService.createLobby(new GameId(gameId), UserId.createFromString(token.getSubject()));
+        Game game = gamesService.startGame(UserId.createFromToken(token), new GameId(gameId));
         return ResponseEntity.ok(GameUrlDto.fromDomain(game));
     }
     @GetMapping("/{gameId}/userAchievements")
