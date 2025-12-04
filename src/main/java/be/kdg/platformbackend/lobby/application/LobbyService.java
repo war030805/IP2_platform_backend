@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.lobby.domain.*;
+import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -41,5 +42,10 @@ public class LobbyService {
 
     public void update(Lobby lobby) {
         this.lobbies.update(lobby);
+    }
+
+    public void joinLobby(UserId userId, LobbyId lobbyId) {
+        var lobby=lobbies.findById(lobbyId)
+                .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(userId, lobbyId))
     }
 }

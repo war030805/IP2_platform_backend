@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.lobby.infrastructure;
 
 import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
@@ -36,5 +37,11 @@ public class DbLobbyRepository implements LobbyRepository {
         lobbyEntity.update(lobby);
 
         this.jpaLobbyRepository.save(lobbyEntity);
+    }
+
+    @Override
+    public Optional<Lobby> findById(LobbyId lobbyId) {
+        return jpaLobbyRepository.findById(lobbyId.id())
+                .map(JpaLobbyEntity::toDomain);
     }
 }
