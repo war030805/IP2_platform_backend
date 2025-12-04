@@ -1,12 +1,9 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.lobby.domain.*;
-import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
-import jakarta.persistence.Lob;
-import org.hibernate.loader.ast.internal.CollectionElementLoaderByIndex;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +21,7 @@ public class LobbyService {
     }
 
     public void create(GameId gameId, UserId host) {
-        userService.findById(host.id()); //gewoon om te kijken dat die al bestaat of niet
+        userService.findById(host); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
         Lobby lobby = new Lobby(

@@ -1,4 +1,5 @@
 package be.kdg.platformbackend.user;
+
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -27,7 +28,9 @@ class UserServiceUnitTests {
 
     @Test
     void shouldCreateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null);
+        User user = new User(
+                new UserId(UUID.randomUUID()),
+                "JohnDoe", "John Doe", "john@test.com", "Bio");
 
         sut.create(user);
 
@@ -38,14 +41,14 @@ class UserServiceUnitTests {
     void shouldReturnUserWhenFound() {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
-        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio", null);
+        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio");
 
-        when(userRepository.findById(userId.id())).thenReturn(Optional.of(user));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        User result = sut.findById(userId.id());
+        User result = sut.findById(userId);
 
         assertThat(result).isEqualTo(user);
-        verify(userRepository, times(1)).findById(userId.id());
+        verify(userRepository, times(1)).findById(userId);
     }
 
     @Test
@@ -53,15 +56,16 @@ class UserServiceUnitTests {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
 
-        when(userRepository.findById(userId.id())).thenReturn(Optional.empty());
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
-        assertThrows(RuntimeException.class, () -> sut.findById(userId.id())); // NotFoundException
-        verify(userRepository, times(1)).findById(userId.id());
+        assertThrows(RuntimeException.class, () -> sut.findById(userId)); // NotFoundException
+        verify(userRepository, times(1)).findById(userId);
     }
 
     @Test
     void shouldUpdateUser() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
+                "jane@test.com", "Bio");
 
         sut.update(user);
 
@@ -70,7 +74,8 @@ class UserServiceUnitTests {
 
     @Test
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
+                "jane@test.com", "Bio");
 
         doThrow(new RuntimeException("DB error")).when(userRepository).update(user);
 

@@ -2,11 +2,10 @@ package be.kdg.platformbackend.user.domain;
 
 
 import java.util.Optional;
-import java.util.UUID;
 
 public interface UserRepository {
     void create(User user);
-    Optional<User> findById(UUID userId);
+    Optional<User> findById(UserId userId);
     void update(User user);
 
     Optional<User> findByUserEmail(String customerEmail);

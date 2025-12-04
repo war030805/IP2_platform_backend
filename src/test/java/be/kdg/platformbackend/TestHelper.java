@@ -1,7 +1,7 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
-import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
@@ -15,7 +15,6 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
@@ -50,6 +49,9 @@ public class TestHelper {
 
     @Autowired
     private JpaUserAchievementRepository jpaUserAchievementRepository;
+
+    @Autowired
+    private JpaOwnedGameRepository jpaOwnedGameRepository;
 
 
     public RequestPostProcessor getKeySecured(UserId userId) {
@@ -92,6 +94,8 @@ public class TestHelper {
                 displayname,
                 email,
                 bio,
+                List.of(),
+                List.of(),
                 List.of()
         );
 
@@ -113,6 +117,7 @@ public class TestHelper {
     }
 
     public void cleanUp() {
+        jpaOwnedGameRepository.deleteAll();
         jpaUserAchievementRepository.deleteAll();
         jpaAchievementsRepository.deleteAll();
         jpaGameRepository.deleteAll();

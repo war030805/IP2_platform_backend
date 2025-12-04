@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.user.api;
+package be.kdg.platformbackend.user.api.dto;
 
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;

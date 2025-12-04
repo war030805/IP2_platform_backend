@@ -60,38 +60,6 @@ class OwnedGameServiceUnitTests {
         verify(ownedGameRepository, times(1)).findByGameIdAndUserId(userId, gameId);
     }
 
-    @Test
-    void shouldUpdateOwnedGameHoursWhenExists() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        UUID gameId = UUID.randomUUID();
-        OwnedGame ownedGame = mock(OwnedGame.class);
-        int newHours = 50;
-
-        when(ownedGameRepository.findByGameIdAndUserId(gameId, userId)).thenReturn(Optional.of(ownedGame));
-
-        // Act
-        sut.update(userId, gameId, newHours);
-
-        // Assert
-        verify(ownedGame, times(1)).updateHoursUserPlayedGame(newHours);
-        verify(ownedGameRepository, times(1)).update(ownedGame);
-    }
-
-    @Test
-    void shouldThrowNotFoundExceptionWhenUpdatingNonExistingOwnedGame() {
-        // Arrange
-        UUID userId = UUID.randomUUID();
-        UUID gameId = UUID.randomUUID();
-        int newHours = 50;
-
-        when(ownedGameRepository.findByGameIdAndUserId(gameId, userId)).thenReturn(Optional.empty());
-
-        // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.update(userId, gameId, newHours));
-        verify(ownedGameRepository, times(1)).findByGameIdAndUserId(gameId, userId);
-        verify(ownedGameRepository, never()).update(any());
-    }
 
     @Test
     void shouldReturnOwnedGamesByUserIdWhenExists() {

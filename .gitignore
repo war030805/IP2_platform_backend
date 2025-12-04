@@ -39,3 +39,6 @@ out/
 /infrastructure/postgresql/
 /infrastructure/rabbitmq/
 /infrastructure/.env
+
+### Mac OS ###
+.DS_Store
