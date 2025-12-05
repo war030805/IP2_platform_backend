@@ -7,6 +7,15 @@ values(
           'user'
       );
 
+insert into users(id, bio, displayname, email, username)
+values(
+          '12db7349-9995-46e8-8ddb-32f692e7000c',
+          'Just a test user :D',
+          'TestUser6',
+          'user@example.com',
+          'testUser'
+      );
+
 insert into games(id, name, description,image,status,price,rating)
 values (
            '12db2244-9995-46e8-8ddb-32f692e7777c',
@@ -48,7 +57,7 @@ values (
        );
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'ACTION');
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'RPG');
-insert into owned_games(user_id, game_id, hours_played)values ('12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0);
+insert into owned_games(user_id, Game_id, hours_played)values ('12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0);
 
 insert into games(id, name, description,image,status,price,rating)
 values (
