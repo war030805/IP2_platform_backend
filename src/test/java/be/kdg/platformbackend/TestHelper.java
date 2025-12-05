@@ -129,6 +129,7 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
+                null
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -146,6 +147,7 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
+                null
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
