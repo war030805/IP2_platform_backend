@@ -26,6 +26,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -151,5 +152,12 @@ public class TestHelper {
         jpaUserAchievementRepository.save(userAchievement);
 
         return userAchievement.toDomain();
+    }
+
+    @Transactional
+    public User getUser(UserId userId) {
+        var jpaUser= jpaUserRepository.findById(userId.id())
+                .orElseThrow(userId::notFound);
+        return jpaUser.toDomain();
     }
 }

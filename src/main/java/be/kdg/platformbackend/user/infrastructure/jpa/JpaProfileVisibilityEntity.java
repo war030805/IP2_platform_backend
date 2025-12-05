@@ -57,4 +57,10 @@ public class JpaProfileVisibilityEntity {
                 progress
         );
     }
+
+    public void updateFromDomain(ProfileVisibilitySettings settings) {
+        this.statistics = settings.getStatistics();
+        this.achievements = settings.getAchievements();
+        this.progress = settings.getProgress();
+    }
 }

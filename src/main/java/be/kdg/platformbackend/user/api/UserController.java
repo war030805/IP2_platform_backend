@@ -82,7 +82,7 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}/visibility")
-    public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, ProfileVisibilityDto visibilityDto) {
+    public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, @RequestBody ProfileVisibilityDto visibilityDto) {
         var accessingUserId = UserId.fromToken(token);
         if (!accessingUserId.id().equals(userId)) {
             throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");

@@ -5,10 +5,7 @@ import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
-import be.kdg.platformbackend.user.domain.User;
-import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.*;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +31,6 @@ public class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
-
 
     @Test
     public void shouldUpDateProgressWhenCurrentProgressIsValid() {
