@@ -2,6 +2,7 @@ package be.kdg.platformbackend.friends.domain;
 
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
+import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
@@ -21,7 +22,7 @@ public class FriendRequest {
     public FriendRequest(FriendRequestId id, UserId sender, UserId receiver, LocalDateTime createdAt) {
         this.id = id;
         if (sender.equals(receiver)) {
-            throw new DuplicateValuesException("A user cannot send a friend request to themselves."); //todo: different exception
+            throw new UnauthorizedRequestException("A user cannot send a friend request to themselves.");
         }
         this.sender = sender;
         this.receiver = receiver;

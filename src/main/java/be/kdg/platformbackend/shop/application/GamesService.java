@@ -89,7 +89,7 @@ public class GamesService {
     }
 
     public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
-        var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
+        var user = users.findByUserEmail(customerEmail);
 
         var games = findGamesById(gameIds);
 

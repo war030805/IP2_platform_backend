@@ -1,6 +1,8 @@
 package be.kdg.platformbackend.shared.application;
 
 import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.user.domain.User;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import jakarta.mail.MessagingException;
@@ -17,6 +19,9 @@ import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTota
 public class NotificationService {
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+
+    @Value("${frontend.port}")
+    private String frontendUrl;
 
     public NotificationService(JavaMailSender mailSender, TemplateEngine templateEngine) {
         this.mailSender = mailSender;
@@ -46,6 +51,55 @@ public class NotificationService {
             mailSender.send(message);
 
         } catch (MessagingException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void sendFriendRequest(User sender, User receiver) {
+        try{
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(receiver.getEmail());
+            helper.setSubject(sender.getDisplayName() + "sent you a friend request!");
+
+            Context context = new Context();
+            context.setVariable("friendName", sender.getDisplayName());
+            var friendPageUrl = frontendUrl+"/friends";
+            context.setVariable("friendsPageUrl", friendPageUrl);
+
+            String htmlContent = templateEngine.process("sent-friend-request", context);
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+
+        } catch (MessagingException e){
+            e.printStackTrace();
+        }
+    }
+
+
+    public void acceptedFriendship(User sender, User receiver) {
+        try{
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(sender.getEmail());
+            helper.setSubject(receiver.getDisplayName() + "accepted your friend request!");
+
+            Context context = new Context();
+            context.setVariable("friendName", receiver.getDisplayName());
+            var userPageUrl = frontendUrl; //todo: juiste id meegeven ofzo?
+            context.setVariable("userPageUrl", userPageUrl);
+
+            String htmlContent = templateEngine.process("accepted-friend-request", context);
+
+            helper.setText(htmlContent, true);
+
+            mailSender.send(message);
+
+        } catch (MessagingException e){
             e.printStackTrace();
         }
     }
