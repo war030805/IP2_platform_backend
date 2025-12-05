@@ -6,8 +6,10 @@ import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -48,5 +50,12 @@ public class DbLobbyRepository implements LobbyRepository {
     @Override
     public void save(Lobby lobby) {
         jpaLobbyRepository.save(JpaLobbyEntity.fromDomain(lobby));
+    }
+
+    @Override
+    public List<Lobby> findByGameId(GameId gameId) {
+        return jpaLobbyRepository.findByGameId(gameId.id()).stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
     }
 }

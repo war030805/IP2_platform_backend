@@ -25,16 +25,13 @@ public class GamesService {
 
     private final NotificationService notifications;
 
-    private final LobbyService lobbyService;
 
     public GamesService(GamesRepository games, UserService users,
-                        PurchaseService purchases, NotificationService notifications,
-                        LobbyService lobbyService) {
+                        PurchaseService purchases, NotificationService notifications) {
         this.games = games;
         this.users = users;
         this.purchases = purchases;
         this.notifications = notifications;
-        this.lobbyService = lobbyService;
     }
 
 
@@ -70,18 +67,9 @@ public class GamesService {
         users.save(user);
     }
 
-    public Game createLobby(GameId gameId, UserId userId) {
-        lobbyService.create(gameId, userId);
 
-        return games.findById(gameId.id())
-                .orElseThrow(gameId::notFound);
-    }
 
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {
         return games.findByAllIds(gamesIds);
-    }
-
-    public Game startGame(UserId fromToken, GameId gameId) {
-
     }
 }

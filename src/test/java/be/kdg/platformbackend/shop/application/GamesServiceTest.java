@@ -48,8 +48,7 @@ class GamesServiceTest {
                 gamesRepository,
                 userService,
                 purchaseService,
-                notificationService,
-                lobbyService
+                notificationService
         );
         genres = List.of(GameGenre.values());
 
@@ -58,8 +57,10 @@ class GamesServiceTest {
     // Get All Games
     @Test
     void getAllGames_ShouldReturnAllGames() {
-        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "");
-        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"");
+        Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres,
+                5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "", 10, 5);
+        Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2,
+                GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"", 10, 2);
         when(gamesRepository.findAllGames()).thenReturn(List.of(game1, game2));
 
         List<Game> result = gamesService.getAllGames();
@@ -73,7 +74,9 @@ class GamesServiceTest {
     @Test
     void findGameById_ShouldReturnGame_WhenFound() {
         UUID gameId = UUID.randomUUID();
-        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
+                "blablabla", "", genres, 5, GameStatus.AVAILABLE,
+                new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
 
         Game result = gamesService.findGameById(new GameId(gameId));
@@ -98,7 +101,9 @@ class GamesServiceTest {
 
         User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person");
 
-        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres, 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null,"");
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
+                "blablabla", "", genres, 5, GameStatus.AVAILABLE,
+                new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
 
         when(userService.findByUserEmail(email)).thenReturn(Optional.of(user));
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));

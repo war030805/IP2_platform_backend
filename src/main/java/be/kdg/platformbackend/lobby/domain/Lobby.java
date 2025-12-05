@@ -10,7 +10,7 @@ import java.util.Set;
 public class Lobby {
     private final LobbyId id;
     private final GameId gameId;
-    private final UserId Host; // player who makes lobby will always be playerOne
+    private final UserId host; // player who makes lobby will always be playerOne
     private LobbyStatus status;
     private final int maxPlayers;
     private final int minPlayers;
@@ -20,7 +20,7 @@ public class Lobby {
     public Lobby(LobbyId id, GameId gameId, UserId Host, LobbyStatus status, int maxPlayers, int minPlayers, Set<UserId> members) {
         this.id = id;
         this.gameId = gameId;
-        this.Host = Host;
+        this.host = Host;
         this.status = status;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
@@ -28,9 +28,22 @@ public class Lobby {
     }
 
     public void join(UserId userId) {
-        if (members.contains(userId)) {
+        //de plus 1 voor de host
+        if (members.size()+1==maxPlayers) {
+            throw new LobbyException("Lobby is full");
+        }
+        if (members.contains(userId) || this.host.equals(userId)) {
             throw new LobbyException("member is already in lobby");
         }
         members.add(userId);
+    }
+
+    public void startGame() {
+        if (members.size()+1<minPlayers) {
+            throw new LobbyException("Lobby not enough members");
+        }
+        if (!status.equals(LobbyStatus.AWAITING_PLAYERS)) {
+            throw new LobbyException("lobby already started");
+        }
     }
 }
