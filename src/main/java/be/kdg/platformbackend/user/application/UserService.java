@@ -39,8 +39,8 @@ public class UserService {
         this.users.update(user);
     }
 
-    public Optional<User> findByUserEmail(String customerEmail) {
-        return this.users.findByUserEmail(customerEmail);
+    public User findByUserEmail(String customerEmail) {
+        return this.users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
     }
 
     public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {

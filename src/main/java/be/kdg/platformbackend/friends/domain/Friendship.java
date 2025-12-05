@@ -2,6 +2,7 @@ package be.kdg.platformbackend.friends.domain;
 
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
+import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;
@@ -20,7 +21,7 @@ public class Friendship {
     public Friendship(FriendshipId id,UserId userA, UserId userB, LocalDateTime createdAt) {
         this.id = id;
         if (userA.equals(userB)) {
-            throw new DuplicateValuesException("A user cannot be friends with themselves."); //todo: andere exception.
+            throw new UnauthorizedRequestException("A user cannot be friends with themselves.");
         }
 
         if (userA.toString().compareTo(userB.toString()) < 0) {

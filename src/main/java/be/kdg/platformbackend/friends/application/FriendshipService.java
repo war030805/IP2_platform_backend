@@ -8,10 +8,12 @@ import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
+import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +27,14 @@ import java.util.stream.Collectors;
 public class FriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final FriendRequestRepository friendRequestRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
+    private final NotificationService notificationService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, UserRepository userRepository) {
+    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, UserService userService, NotificationService notificationService) {
         this.friendshipRepository = friendshipRepository;
         this.friendRequestRepository = friendRequestRepository;
-        this.userRepository = userRepository;
+        this.userService = userService;
+        this.notificationService = notificationService;
     }
 
     public List<FriendshipDto> getFriendshipFromUser(UserId userId) {
@@ -38,10 +42,8 @@ public class FriendshipService {
 
         return friendships.stream()
                 .map(f -> {
-                    var userA = userRepository.findById(f.getUserA().id())
-                            .orElseThrow(() -> new NotFoundException("User not found"));
-                    var userB = userRepository.findById(f.getUserB().id())
-                            .orElseThrow(() -> new NotFoundException("User not found"));
+                    var userA = userService.findById(f.getUserA().id());
+                    var userB = userService.findById(f.getUserB().id());
 
                     return FriendshipDto.from(f, userA, userB);
                 })
@@ -53,11 +55,8 @@ public class FriendshipService {
 
         return requests.stream()
                 .map(friendRequest ->{
-                    var sender = userRepository.findById(friendRequest.getSender().id())
-                            .orElseThrow(() -> new NotFoundException("User not found"));
-                    var receiver = userRepository.findById(friendRequest.getReceiver().id())
-                            .orElseThrow(() -> new NotFoundException("User not found"));
-
+                    var sender = userService.findById(friendRequest.getSender().id());
+                    var receiver = userService.findById(friendRequest.getReceiver().id());
                     var mutualFriends = calculateMutualFriends(sender.getId(), receiver.getId());
                     return FriendRequestDto.from(friendRequest, sender, receiver, mutualFriends);
                 })
@@ -72,14 +71,13 @@ public class FriendshipService {
 
         var request = new FriendRequest(new FriendRequestId(UUID.randomUUID()), senderUserId, receiverUserId, LocalDateTime.now());
 
-        var sender = userRepository.findById(request.getSender().id())
-                .orElseThrow(() -> new NotFoundException("User not found"));
-        var receiver = userRepository.findById(request.getReceiver().id())
-                .orElseThrow(() -> new NotFoundException("User not found"));
+        var sender = userService.findById(request.getSender().id());
+        var receiver = userService.findById(request.getReceiver().id());
 
         friendRequestRepository.addRequest(request);
 
-        //todo: notification
+        notificationService.sendFriendRequest(sender, receiver);
+
 
         return FriendRequestDto.from(request, sender, receiver, calculateMutualFriends(senderUserId, receiverUserId));
     }
@@ -108,17 +106,14 @@ public class FriendshipService {
             var friend = new Friendship(new FriendshipId(UUID.randomUUID()), new UserId(request.getReceiver().id()), new UserId(request.getSender().id()), LocalDateTime.now());
             friendshipRepository.addFriendship(friend);
 
-            var sender = userRepository.findById(request.getSender().id())
-                    .orElseThrow(() -> new NotFoundException("User not found"));
-            var receiver = userRepository.findById(request.getReceiver().id())
-                    .orElseThrow(() -> new NotFoundException("User not found"));
+            var sender = userService.findById(request.getSender().id());
+            var receiver = userService.findById(request.getReceiver().id());
 
-            //todo: notificatie naar sender en receiver.
+            notificationService.acceptedFriendship(sender, receiver);
 
             return FriendshipDto.from(friend, sender, receiver);
         } else {
-            //todo: throw juiste exception
-            throw new NotFoundException("User is not receiver of message.");
+            throw new UnauthorizedRequestException("User is not receiver of message.");
         }
     }
 
@@ -128,8 +123,7 @@ public class FriendshipService {
         if(request.getReceiver().equals(userId)) {
             friendRequestRepository.deleteRequest(request.getId());
         } else {
-            //todo: throw juiste exception
-            throw new NotFoundException("User is not receiver of message.");
+            throw new UnauthorizedRequestException("User is not receiver of message.");
         }
     }
 

@@ -105,7 +105,7 @@ class GamesServiceTest {
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,
                 new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
 
-        when(userService.findByUserEmail(email)).thenReturn(Optional.of(user));
+        when(userService.findByUserEmail(email)).thenReturn(user);
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
 
         gamesService.completePurchase(purchaseId, email, List.of(gameId));
@@ -121,7 +121,7 @@ class GamesServiceTest {
         String email = "notfound@example.com";
         UUID gameId = UUID.randomUUID();
 
-        when(userService.findByUserEmail(email)).thenReturn(Optional.empty());
+        when(userService.findByUserEmail(email)).thenReturn(null);
 
         assertThrows(NotFoundException.class,
                 () -> gamesService.completePurchase(purchaseId, email, List.of(gameId)));
