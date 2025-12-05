@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,10 +39,8 @@ public class LobbyService {
                 new LobbyId(UUID.randomUUID()),
                 gameId,
                 host,
-                LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
-                game.getMinPlayers(),
-                new HashSet<>()
+                game.getMinPlayers()
         );
 
         this.lobbies.save(lobby);
@@ -72,9 +69,9 @@ public class LobbyService {
             throw new LobbyException("only host can start game");
         }
 
-        lobby.startGame();
+        lobby.canStartGame();
         var game= gamesService.findGameById(lobby.getGameId());
-        return restClient.post()
+        var gameStart= restClient.post()
                 .uri(game.getUrlToGame())
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
@@ -88,11 +85,23 @@ public class LobbyService {
                         null))
                 .retrieve()
                 .body(GameStart.class);
+
+        if (gameStart==null) {
+            throw new LobbyException("could not start game");
+        }
+        lobby.canStartGame(gameStart);
+        lobbies.save(lobby);
+        return gameStart;
     }
 
 
     public List<Lobby> getAllLobbiesFromGameId(GameId gameId, UserId playerId) {
         userService.findById(playerId);
         return lobbies.findByGameId(gameId);
+    }
+
+    public Lobby getLobby(LobbyId lobbyId) {
+        return lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
     }
 }

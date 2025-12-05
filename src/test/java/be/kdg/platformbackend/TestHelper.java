@@ -6,7 +6,6 @@ import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shop.domain.game.*;
-import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsRepository;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
@@ -26,7 +25,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -130,7 +128,7 @@ public class TestHelper {
                 new ArrayList<>(),
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
-                game.getMinPlayers()
+                game.getMinPlayers(),
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -147,7 +145,7 @@ public class TestHelper {
                         .toList(),
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
-                game.getMinPlayers()
+                game.getMinPlayers(),
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();

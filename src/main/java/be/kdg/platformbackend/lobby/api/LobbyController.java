@@ -93,4 +93,14 @@ public class LobbyController {
                 .map(LobbyDto::fromDomain)
                 .toList());
     }
+
+
+    @GetMapping("/{lobbyId}")
+    public ResponseEntity<LobbyDto> getLobbyById(
+            @AuthenticationPrincipal Jwt ignoredToken,
+            @PathVariable UUID lobbyId
+    ){
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobbyService.getLobby(new LobbyId(lobbyId))));
+    }
+
 }

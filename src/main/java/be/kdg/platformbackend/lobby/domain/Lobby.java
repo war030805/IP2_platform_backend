@@ -1,9 +1,11 @@
 package be.kdg.platformbackend.lobby.domain;
 
+import be.kdg.platformbackend.library.api.dto.GameStart;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -17,7 +19,10 @@ public class Lobby {
 
     private final Set<UserId> members;
 
-    public Lobby(LobbyId id, GameId gameId, UserId Host, LobbyStatus status, int maxPlayers, int minPlayers, Set<UserId> members) {
+    private String toGameUrl;
+
+    public Lobby(LobbyId id, GameId gameId, UserId Host, LobbyStatus status, int maxPlayers, int minPlayers,
+                 Set<UserId> members, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
         this.host = Host;
@@ -25,6 +30,17 @@ public class Lobby {
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
         this.members = members;
+        this.toGameUrl = toGameUrl;
+    }
+
+    public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers) {
+        this.id = id;
+        this.gameId = gameId;
+        this.host = host;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.status = LobbyStatus.AWAITING_PLAYERS;
+        this.members = new HashSet<>();
     }
 
     public void join(UserId userId) {
@@ -38,12 +54,18 @@ public class Lobby {
         members.add(userId);
     }
 
-    public void startGame() {
+    public void canStartGame() {
         if (members.size()+1<minPlayers) {
             throw new LobbyException("Lobby not enough members");
         }
         if (!status.equals(LobbyStatus.AWAITING_PLAYERS)) {
             throw new LobbyException("lobby already started");
         }
+    }
+
+    public void canStartGame(GameStart gameStart) {
+        canStartGame();
+        toGameUrl=gameStart.urlFrontEnd();
+        this.status = LobbyStatus.PLAYING;
     }
 }

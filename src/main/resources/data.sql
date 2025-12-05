@@ -178,7 +178,7 @@ INSERT INTO lobbies (game_id, host, id, status, max_players, min_players)
 VALUES ('508f2de4-4743-42b2-9a31-e2d259d0856b',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
         '27269471-3dd7-4447-8bf3-9c9a41f53d48',
-        'PLAYING',
+        'AWAITING_PLAYERS',
         2,
         2
         );

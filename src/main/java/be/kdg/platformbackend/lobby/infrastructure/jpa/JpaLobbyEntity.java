@@ -32,9 +32,12 @@ public class JpaLobbyEntity {
     private int maxPlayers;
     private int minPlayers;
 
+    private String toGameUrl;
+
     protected JpaLobbyEntity() {}
 
-    public JpaLobbyEntity(UUID id, UUID gameId, UUID host, List<UUID> members, LobbyStatus status, int maxPlayers, int minPlayers) {
+    public JpaLobbyEntity(UUID id, UUID gameId, UUID host, List<UUID> members, LobbyStatus status, int maxPlayers,
+                          int minPlayers, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
         this.host = host;
@@ -42,6 +45,7 @@ public class JpaLobbyEntity {
         this.status = status;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
+        this.toGameUrl = toGameUrl;
     }
 
     public Lobby toDomain(){
@@ -54,7 +58,8 @@ public class JpaLobbyEntity {
                 minPlayers,
                 members.stream()
                         .map(UserId::new)
-                        .collect(Collectors.toSet())
+                        .collect(Collectors.toSet()),
+                toGameUrl
         );
     }
 
@@ -66,7 +71,8 @@ public class JpaLobbyEntity {
                 lobby.getMembers().stream().map(UserId::id).toList(),
                 lobby.getStatus(),
                 lobby.getMaxPlayers(),
-                lobby.getMinPlayers()
+                lobby.getMinPlayers(),
+                lobby.getToGameUrl()
         );
     }
 
