@@ -88,20 +88,21 @@ public class TestHelper {
     }
 
     public User createUser(String username, String displayname, String email, String bio) {
-        var user= new JpaUserEntity(
-                UUID.randomUUID(),
+        UserId userId = new UserId(UUID.randomUUID());
+
+        User domainUser = new User(
+                userId,
                 username,
                 displayname,
                 email,
-                bio,
-                List.of(),
-                List.of(),
-                List.of()
+                bio
         );
 
-        jpaUserRepository.save(user);
+        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
 
-        return user.toDomain();
+        jpaUserRepository.save(entity);
+
+        return entity.toDomain();
     }
 
     public Lobby createLobby(User user, Game game) {
