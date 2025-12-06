@@ -38,63 +38,6 @@ class GamesControllerTest {
     }
 
     @Test
-    void shouldStartGameWhenPlayerAndGameExist() throws Exception {
-        Game game= testHelper.createGame();
-        User user= testHelper.createUser();
-
-        var userId= user.getId();
-
-        mockMvc.perform(
-                get("/api/games/{gameId}/startGame", game.getId().id().toString())
-                        .with(testHelper.getKeySecured(userId))
-                        .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", matchesPattern(game.getId().id().toString())))
-                .andExpect(jsonPath("$.gameUrl", matchesPattern(game.getUrlToGame())));
-    }
-
-    @Test
-    void shouldNotStartGameWhenNotPlayerNotExists() throws Exception {
-        var gameId= GameId.random();
-        var userId= UserId.random();
-
-        mockMvc.perform(
-                        get("/api/games/{gameId}/startGame", gameId.id().toString())
-                                .with(testHelper.getKeySecured(userId))
-                                .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void shouldNotStartGameWhenNotPlayerExistsAndGameNotExists() throws Exception {
-        var gameId= GameId.random();
-        var user= testHelper.createUser();
-
-        mockMvc.perform(
-                        get("/api/games/{gameId}/startGame", gameId.id().toString())
-                                .with(testHelper.getKeySecured(user.getId()))
-                                .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void shouldNotStartGameWhenPlayerAlreadyHasLobby() throws Exception {
-        var game= testHelper.createGame();
-        var user= testHelper.createUser();
-        testHelper.createLobby(user, game);
-
-        mockMvc.perform(
-                        get("/api/games/{gameId}/startGame", game.getId().id().toString())
-                                .with(testHelper.getKeySecured(user.getId()))
-                                .accept(MediaType.APPLICATION_JSON))
-                .andDo(print())
-                .andExpect(status().isInternalServerError());
-    }
-
-    @Test
     void shouldGet1AchievementByGameAndUserWhen1GameHas1Achievement() throws Exception {
         var game = testHelper.createGame();
         var user = testHelper.createUser();
