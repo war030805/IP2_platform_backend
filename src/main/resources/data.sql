@@ -16,7 +16,7 @@ values(
           'testUser'
       );
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players,min_players)
 values (
            '12db2244-9995-46e8-8ddb-32f692e7777c',
            'Elden Quest',
@@ -24,13 +24,15 @@ values (
            'https://www.historyhit.com/app/uploads/2021/10/Stronghold-750px.jpg',
            'AVAILABLE',
            39.99,
-           4
+           4,
+        10,
+        5
        );
 
 insert into game_genres(game_id, genre) values ('12db2244-9995-46e8-8ddb-32f692e7777c', 'STRATEGY');
 insert into game_genres(game_id, genre) values ('12db2244-9995-46e8-8ddb-32f692e7777c', 'RPG');
 
-insert into games(id, name, description,image,status,price, reduced_price,rating)
+insert into games(id, name, description,image,status,price, reduced_price,rating, max_players, min_players)
 values (
            '15ac7349-9995-46e8-8ddb-32f692e6666c',
            'Star Arena',
@@ -39,13 +41,15 @@ values (
            'AVAILABLE',
            '24.99',
            '21',
-           '3'
+           '3',
+           10,
+           5
        );
 
 insert into game_genres(game_id, genre) values ('15ac7349-9995-46e8-8ddb-32f692e6666c', 'SCIFI');
 insert into game_genres(game_id, genre) values ('15ac7349-9995-46e8-8ddb-32f692e6666c', 'STRATEGY');
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players, min_players)
 values (
            '13db2244-9995-46e8-8ddb-32f692e7777c',
            'Cyber Legends',
@@ -53,13 +57,15 @@ values (
            'https://eu-images.contentstack.com/v3/assets/bltabaa95ef14172c61/blt04906700859246e0/672b24c1a6e7a862c7fba77d/future-ready-cities-promo.jpg?width=1280&auto=webp&quality=80&format=jpg&disable=upscale',
            'AVAILABLE',
            45.99,
+           5,
+           10,
            5
        );
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'ACTION');
 insert into game_genres(game_id, genre) values ('13db2244-9995-46e8-8ddb-32f692e7777c', 'RPG');
 insert into owned_games(user_id, Game_id, hours_played)values ('12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0);
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players, min_players)
 values (
            '23aa1111-0001-46e8-8ddb-32f692e70001',
            'Mystic Quest',
@@ -67,7 +73,9 @@ values (
            'https://images.stockcake.com/public/b/e/9/be9d8e2c-8ed5-42f7-851e-a12211e56529_large/enchanted-forest-scene-stockcake.jpg',
            'AVAILABLE',
            45.99,
-           4.5
+           4.5,
+           10,
+           5
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0001-46e8-8ddb-32f692e70001', 'ADVENTURE');
 
@@ -75,7 +83,7 @@ insert into owned_games(user_id, game_id, hours_played)
 values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0001-46e8-8ddb-32f692e70001', 30);
 
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players, min_players)
 values (
            '23aa1111-0002-46e8-8ddb-32f692e70002',
            'Racing Rivals',
@@ -83,7 +91,9 @@ values (
            'https://c4.wallpaperflare.com/wallpaper/193/556/883/car-neon-chevrolet-corvette-race-cars-hd-wallpaper-preview.jpg',
            'AVAILABLE',
            45.99,
-           4.2
+           4.2,
+           10,
+           5
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0002-46e8-8ddb-32f692e70002', 'RACING');
 
@@ -91,7 +101,7 @@ insert into owned_games(user_id, game_id, hours_played)
 values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0002-46e8-8ddb-32f692e70002', 18);
 
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players, min_players)
 values (
            '23aa1111-0003-46e8-8ddb-32f692e70003',
            'Battle Arena',
@@ -99,7 +109,9 @@ values (
            'https://t3.ftcdn.net/jpg/05/88/22/84/360_F_588228457_koKzaFeEinbH01aFSQeS4NjPdHnebgVY.jpg',
            'AVAILABLE',
            45.99,
-           4.9
+           4.9,
+           10,
+           5
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0003-46e8-8ddb-32f692e70003', 'FIGHTING');
 
@@ -107,7 +119,7 @@ insert into owned_games(user_id, game_id, hours_played)
 values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0003-46e8-8ddb-32f692e70003', 55);
 
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players,min_players)
 values (
            '23aa1111-0004-46e8-8ddb-32f692e70004',
            'Space Odyssey',
@@ -115,7 +127,9 @@ values (
            'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzBFidf0FuY7p9H9cOzYdn2LjMEF0LnudEhw&s',
            'AVAILABLE',
            45.99,
-           4.6
+           4.6,
+           10,
+           5
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0004-46e8-8ddb-32f692e70004', 'SCIFI');
 insert into game_genres(game_id, genre) values ('23aa1111-0004-46e8-8ddb-32f692e70004', 'RPG');
@@ -123,7 +137,7 @@ insert into game_genres(game_id, genre) values ('23aa1111-0004-46e8-8ddb-32f692e
 insert into owned_games(user_id, game_id, hours_played)
 values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0004-46e8-8ddb-32f692e70004', 37);
 
-insert into games(id, name, description,image,status,price,rating)
+insert into games(id, name, description,image,status,price,rating, max_players, min_players)
 values (
            '23aa1111-0005-46e8-8ddb-32f692e70005',
            'Puzzle Master',
@@ -131,7 +145,9 @@ values (
            'https://images5.alphacoders.com/372/372113.jpg',
            'AVAILABLE',
            45.99,
-           4.3
+           4.3,
+           10,
+           5
        );
 insert into game_genres(game_id, genre) values ('23aa1111-0005-46e8-8ddb-32f692e70005', 'PUZZLE');
 
@@ -143,7 +159,7 @@ INSERT INTO users (id, bio, displayname, email, username)
 VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio','testUser','warre@hotmail.com','testUser1'),
        ('a8207180-13fa-410e-8def-8583f394e5bf','bio','testUser','warre@hotmail.com','testUser2');
 
-INSERT INTO games (price, rating, reduced_price, id, description, image, name, status, url_to_game)
+INSERT INTO games (price, rating, reduced_price, id, description, image, name, status, url_to_game, max_players, min_players)
 VALUES (
         '10',
         5,
@@ -153,7 +169,9 @@ VALUES (
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJd6tIrqyz0C3Quc9ohvlqK6DhvTXO2gJKQA&s',
         'tic tac toe',
         'AVAILABLE',
-        'http://localhost:8081/api/games/create'
+        'http://localhost:8081/api/games/create',
+        2,
+        2
        );
 
 INSERT INTO owned_games (hours_played, game_id, user_id)
@@ -165,12 +183,13 @@ VALUES (0,
      'a8207180-13fa-410e-8def-8583f394e5bf'
      );
 
-INSERT INTO lobbies (game_id, host, id, player_two, status)
+INSERT INTO lobbies (game_id, host, id, status, max_players, min_players)
 VALUES ('508f2de4-4743-42b2-9a31-e2d259d0856b',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
         '27269471-3dd7-4447-8bf3-9c9a41f53d48',
-        'a8207180-13fa-410e-8def-8583f394e5bf',
-        'PLAYING'
+        'AWAITING_PLAYERS',
+        2,
+        2
         );
 
 
