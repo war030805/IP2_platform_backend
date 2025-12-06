@@ -36,10 +36,6 @@ public class LobbyController {
     public ResponseEntity<LobbyViewModel> getLobbyByGameIdAndHost(@PathVariable String host, @PathVariable String gameId) {
         Lobby lobby = lobbyService.findByGameIdAndHost(new GameId(UUID.fromString(gameId)), new UserId(UUID.fromString(host)));
 
-        if (lobby == null) {
-            return ResponseEntity.notFound().build();
-        }
-
         LobbyViewModel lobbyViewModel = new LobbyViewModel(
                 lobby.getGameId().id().toString(),
                 lobby.getHost().id().toString(),
