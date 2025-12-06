@@ -69,9 +69,6 @@ public class LobbyController {
 
         GameStart gameStart = lobbyService.startGame(gameIdObject, playerId, token);
 
-        if (gameStart == null) {
-            return ResponseEntity.badRequest().build();
-        }
         return ResponseEntity.ok(gameStart.urlFrontEnd());
     }
 
