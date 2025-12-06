@@ -189,3 +189,17 @@ VALUES (50, 100, 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63',
         'a8befecd-694e-4748-b00c-a80fbf7b909e'),
     (17, 30, 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f',
      'a8befecd-694e-4748-b00c-a80fbf7b909e');
+
+INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
+VALUES
+('54e08c70-5948-4ace-a686-8f7c0f991e6a',
+ 'PUBLIC', 'PUBLIC', 'PUBLIC'),
+
+('12db7349-9995-46e8-8ddb-32f692e7000c',
+ 'PUBLIC', 'PRIVATE', 'PRIVATE'),
+
+('a8befecd-694e-4748-b00c-a80fbf7b909e',
+ 'PUBLIC', 'PUBLIC', 'PRIVATE'),
+
+('a8207180-13fa-410e-8def-8583f394e5bf',
+ 'PRIVATE', 'PUBLIC', 'PUBLIC');

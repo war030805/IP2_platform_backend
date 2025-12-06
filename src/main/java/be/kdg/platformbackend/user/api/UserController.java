@@ -82,6 +82,7 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}/visibility")
+    @PreAuthorize("hasAuthority('user')")
     public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, @RequestBody ProfileVisibilityDto visibilityDto) {
         var accessingUserId = UserId.fromToken(token);
         if (!accessingUserId.id().equals(userId)) {
