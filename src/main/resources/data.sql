@@ -1,6 +1,6 @@
 insert into users(id, bio, displayname, email, username)
 values(
-          '54e08c70-5948-4ace-a686-8f7c0f991e6a',
+          '12db7349-9995-46e8-8ddb-32f692e7000c',
           'Just a test user :D',
           'TestUser67',
           'user@example.com',

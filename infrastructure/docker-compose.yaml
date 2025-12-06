@@ -1,80 +1,91 @@
-name: integration_j3
+name: integration-j3
 
 services:
 
-  app_postgres:
+  appPostgres:
     image: postgres:17.6-alpine
-    environment:
-      POSTGRES_USER: 'user'
-      POSTGRES_PASSWORD: 'password'
-      POSTGRES_DB: 'postgres'
-      PGDATA: /var/lib/postgresql/data/pgdata
-    ports:
-      - '5663:5432'
-    networks:
-      - backend
-    volumes:
-      - ./postgresql/data:/var/lib/postgresql
-      - ./init-scripts/sql:/docker-entrypoint-initdb.d/
-
-
-  app_rabbitmq:
-    image: rabbitmq:3.13.7-management
-    environment:
-      RABBITMQ_DEFAULT_USER: 'user'
-      RABBITMQ_DEFAULT_PASS: 'password'
-    ports:
-      - "5672:5672" #AMQP
-      - "15673:15672" #MGMT
-    networks:
-      - backend
-    volumes:
-      - ./rabbitmq/data/:/var/lib/rabbitmq/
-      - ./rabbitmq/log/:/var/log/rabbitmq/
-
-  idp_mysql:
-    image: mysql:9.0.1
-    volumes:
-      - ./idp_mysql_data:/var/lib/mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: 'root'
-      MYSQL_DATABASE: 'keycloak'
-      MYSQL_USER: 'keycloak'
-      MYSQL_PASSWORD: 'password'
-    ports:
-      - '3307:3306'
-    networks:
-      - kc
-
-  idp_keycloak:
-    image: quay.io/keycloak/keycloak:26.3
-    environment:
-      KEYCLOAK_ADMIN: 'admin'
-      KEYCLOAK_ADMIN_PASSWORD: 'admin'
-      KC_DB: 'mysql'
-      KC_DB_URL_HOST: 'idp_mysql'
-      KC_DB_URL_DATABASE: 'keycloak'
-      KC_DB_USERNAME: 'keycloak'
-      KC_DB_PASSWORD: 'password'
-    command: start-dev --import-realm
-    ports:
-      - "8181:8080"
-    depends_on:
-      - idp_mysql
-    networks:
-      - kc
-    volumes:
-      - ./keycloak-themes:/opt/keycloak/themes
-      - ./keycloak-realm:/opt/keycloak/data/import:ro
-
-  stripe_cli:
-    image: stripe/stripe-cli:latest
-    container_name: stripe_cli
-    command: listen --forward-to http://host.docker.internal:8080/api/payments/paid
+    container_name: appPostgres
     env_file:
       - .env
     environment:
-      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - '${POSTGRES_PORT}:5432'
+    networks:
+      - backend
+    volumes:
+      - ${POSTGRES_DATA_DIR}:/var/lib/postgresql
+      - ${POSTGRES_INIT_SCRIPTS}:/docker-entrypoint-initdb.d/
+
+  appRabbitmq:
+    image: rabbitmq:3.13.7-management
+    container_name: appRabbitmq
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_AMQP_PORT}:5672"
+      - "${RABBITMQ_MGMT_PORT}:15672"
+    networks:
+      - backend
+    volumes:
+      - ${RABBITMQ_DATA_DIR}:/var/lib/rabbitmq/
+      - ${RABBITMQ_LOG_DIR}:/var/log/rabbitmq/
+
+  idpMysql:
+    image: mysql:9.0.1
+    container_name: idpMysql
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - '${MYSQL_PORT}:3306'
+    networks:
+      - kc
+    volumes:
+      - ${MYSQL_DATA_DIR}:/var/lib/mysql
+
+  idpKeycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    container_name: idpKeycloak
+    env_file:
+      - .env
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: ${KEYCLOAK_DB}
+      KC_DB_URL_HOST: idpMysql
+      KC_DB_URL_DATABASE: ${MYSQL_DATABASE}
+      KC_DB_USERNAME: ${MYSQL_USER}
+      KC_DB_PASSWORD: ${MYSQL_PASSWORD}
+    command: start-dev --import-realm
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    depends_on:
+      - idpMysql
+    networks:
+      - kc
+    volumes:
+      - ${KEYCLOAK_THEMES_DIR}:/opt/keycloak/themes
+      - ${KEYCLOAK_REALM_DIR}:/opt/keycloak/data/import:ro
+
+  stripeCli:
+    image: stripe/stripe-cli:latest
+    container_name: stripeCli
+    command: listen --forward-to http://host.docker.internal:${BACKEND_PORT}/api/payments/paid
+    env_file:
+      - .env
+    environment:
+      STRIPE_API_KEY: ${STRIPE_API_KEY}
     networks:
       - backend
     tty: true
