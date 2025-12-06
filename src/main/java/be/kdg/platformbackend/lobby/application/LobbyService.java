@@ -24,7 +24,7 @@ public class LobbyService {
     }
 
     public void create(GameId gameId, UserId host) {
-        userService.findById(host.id()); //gewoon om te kijken dat die al bestaat of niet
+        userService.findById(host); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
         Lobby lobby = new Lobby(

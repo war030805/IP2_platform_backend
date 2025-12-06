@@ -35,6 +35,10 @@ public class Friendship {
         this.createdAt = createdAt;
     }
 
+    public boolean isParticipant(UserId userId) {
+        return userA.equals(userId) || userB.equals(userId);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

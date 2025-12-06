@@ -3,6 +3,7 @@ package be.kdg.platformbackend.user.api;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,7 +30,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<User> getUserByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userService.findById(userId));
+        return ResponseEntity.ok(userService.findById(new UserId(userId)));
     }
 
     @PutMapping

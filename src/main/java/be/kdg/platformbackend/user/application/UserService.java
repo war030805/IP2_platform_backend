@@ -29,8 +29,8 @@ public class UserService {
         this.users.create(user);
     }
 
-    public User findById(UUID userId){
-        return this.users.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+    public User findById(UserId userId){
+        return this.users.findById(userId.id()).orElseThrow(() -> new NotFoundException("User not found"));
     }
 
     public void update(User user){
