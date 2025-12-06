@@ -46,10 +46,15 @@ public class JpaGameEntity {
     @OneToMany(mappedBy = "game", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaAchievementEntity> achievements;
 
+    private int minPlayers;
+    private int maxPlayers;
+
     public JpaGameEntity() {
     }
 
-    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice, String urlToGame) {
+    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating,
+                         GameStatus status, BigDecimal price, BigDecimal reducedPrice, String urlToGame,
+                         int maxPlayers, int minPlayers) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -60,9 +65,13 @@ public class JpaGameEntity {
         this.price = price;
         this.reducedPrice = reducedPrice;
         this.urlToGame = urlToGame;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
     }
 
-    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice, List<JpaAchievementEntity> achievements) {
+    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres,
+                         int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice,
+                         List<JpaAchievementEntity> achievements, int minPlayers, int maxPlayers) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -73,10 +82,12 @@ public class JpaGameEntity {
         this.price = price;
         this.reducedPrice = reducedPrice;
         this.achievements = achievements;
+        this.minPlayers = minPlayers;
+        this.maxPlayers = maxPlayers;
     }
 
     public static Game toDomain(JpaGameEntity jpaGameEntity) {
-        Game gameDomainEntity = new Game(
+        return new Game(
                 new GameId(jpaGameEntity.id),
                 jpaGameEntity.name,
                 jpaGameEntity.description,
@@ -86,10 +97,10 @@ public class JpaGameEntity {
                 jpaGameEntity.status,
                 new Money(jpaGameEntity.price),
                 new Money(jpaGameEntity.reducedPrice),
-                jpaGameEntity.urlToGame
+                jpaGameEntity.urlToGame,
+                jpaGameEntity.maxPlayers,
+                jpaGameEntity.minPlayers
         );
-
-        return gameDomainEntity;
     };
 
     public static JpaGameEntity fromDomain(Game game) {
@@ -103,7 +114,9 @@ public class JpaGameEntity {
                 game.getStatus(),
                 game.getPrice().amount(),
                 game.getReducedPrice().amount(),
-                new ArrayList<>()
+                new ArrayList<>(),
+                game.getMaxPlayers(),
+                game.getMinPlayers()
         );
     }
 }

@@ -1,8 +1,8 @@
 package be.kdg.platformbackend.lobby.domain;
 
-import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
-import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,4 +10,10 @@ public interface LobbyRepository {
     void create (Lobby lobby);
     Optional<Lobby> findByGameIdPlayerOne(UUID gameId,UUID playerOne);
     void update(Lobby lobby);
+
+    Optional<Lobby> findById(LobbyId lobbyId);
+
+    void save(Lobby lobby);
+
+    List<Lobby> findByGameId(GameId gameId);
 }
