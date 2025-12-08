@@ -7,10 +7,12 @@ import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.util.*;
 
 @Getter
+@AggregateRoot
 public class User {
     private final UserId id;
     private String username;
