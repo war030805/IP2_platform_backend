@@ -17,49 +17,54 @@ public class User {
     private String displayName;
     private String email;
     private String bio;
+    private double level;
     private UserStatus status;
     private LocalDateTime lastSeen;
     private final List<UserAchievement> userAchievements;
 
-    public User(UserId id, String username, String displayName, String email, String bio, List<UserAchievement> userAchievements) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, List<UserAchievement> userAchievements) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.level = level;
         this.userAchievements = userAchievements;
         this.status = UserStatus.OFFLINE;
         this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.level = level;
         this.status = status;
         this.lastSeen = lastSeen;
         this.userAchievements = userAchievements;
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.level = level;
         this.userAchievements = new ArrayList<>();
         this.status = UserStatus.OFFLINE;
         this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, UserStatus userStatus, LocalDateTime localDateTime) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus userStatus, LocalDateTime localDateTime) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.level = level;
         this.userAchievements = new ArrayList<>();
         this.status = userStatus;
         this.lastSeen = localDateTime;
