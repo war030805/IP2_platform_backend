@@ -6,6 +6,8 @@ import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.matchesPattern;
+
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.matchesPattern;
@@ -63,7 +68,7 @@ class GamesControllerTest {
     void shouldGet1AchievementByGameAndUserWhen1GameHas1AchievementAndThereAre2Users() throws Exception {
         var game = testHelper.createGame();
         var user = testHelper.createUser();
-        var user2 = testHelper.createUser("user2", "user2 name", "mail2","bio");
+        var user2 = testHelper.createUser("user2", "user2 name", "mail2","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
 
         Achievement achievement = testHelper.createAchievement(game, "name1", "des1", 100,10);
 

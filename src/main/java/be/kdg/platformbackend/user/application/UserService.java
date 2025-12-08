@@ -7,11 +7,14 @@ import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -94,5 +97,31 @@ public class UserService {
 
     public List<User> findAllUsers() {
         return this.users.findAll();
+    }
+
+    public void setStatusFromUser(UserId userId, UserStatus status) {
+        var user = findById(userId);
+
+        if(status==UserStatus.ONLINE){
+            user.heartbeat();
+        } else if(status==UserStatus.OFFLINE) {
+            user.setOffline();
+        } else {
+            throw new NotFoundException("Status is Not FOUND");
+        }
+
+        users.save(user);
+    }
+
+    @Scheduled(fixedRate = 30000)
+    public void checkOfflineUsers() {
+        System.out.println("Dit is de scheduled");
+        LocalDateTime threshold = LocalDateTime.now().minusMinutes(5);
+        List<User> usersToOffline = users.findAllByLastSeenBefore(threshold);
+
+        for (User user : usersToOffline) {
+            user.setOffline();
+            users.save(user);
+        }
     }
 }

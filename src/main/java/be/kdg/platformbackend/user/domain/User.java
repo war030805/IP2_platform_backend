@@ -5,10 +5,14 @@ import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.*;
 
 @Getter
@@ -19,8 +23,8 @@ public class User {
     private String displayName;
     private String email;
     private String bio;
-    // todo: add library attributes
-
+    private UserStatus status;
+    private LocalDateTime lastSeen;
     private final Set<GameId> favouriteGames;
     private final List<UserAchievement> userAchievements;
     private final List<OwnedGame> ownedGames;
@@ -34,12 +38,25 @@ public class User {
         this.email = email;
         this.bio = bio;
         this.userAchievements = new ArrayList<>(userAchievements);
+        this.status = UserStatus.OFFLINE;
+        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
         this.ownedGames = new ArrayList<>(ownedGames);
         this.favouriteGames = favouriteGames;
         this.profileVisibilitySettings =
                 profileVisibilitySettings != null
                         ? profileVisibilitySettings
                         : new ProfileVisibilitySettings(id);
+    }
+
+    public User(UserId id, String username, String displayName, String email, String bio, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.bio = bio;
+        this.status = status;
+        this.lastSeen = lastSeen;
+        this.userAchievements = userAchievements;
     }
 
     public User(UserId id, String username, String displayName, String email, String bio) {
@@ -52,6 +69,8 @@ public class User {
         this.ownedGames = new ArrayList<>();
         this.favouriteGames = new HashSet<>();
         this.profileVisibilitySettings = new ProfileVisibilitySettings(id);
+        this.status = UserStatus.OFFLINE;
+        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
     }
 
     public void configureUsername(String username) {
@@ -68,6 +87,14 @@ public class User {
 
     public void configureBio(String bio) {
         this.bio = bio;
+    }
+
+    private void setOnline(){this.status = UserStatus.ONLINE;}
+    public void setOffline(){this.status = UserStatus.OFFLINE;}
+
+    public void heartbeat() {
+        setOnline();
+        this.lastSeen = LocalDateTime.now();
     }
 
     public void addUserAchievement(List<Achievement> achievements) {

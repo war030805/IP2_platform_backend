@@ -9,6 +9,7 @@ import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -54,6 +55,13 @@ public class UserController {
     public ResponseEntity<List<UserDto>> getAllUsers() {
         var users = userService.findAllUsers();
         return ResponseEntity.ok(users.stream().map(UserDto::from).toList());
+    }
+
+    @PutMapping("/{status}")
+    public ResponseEntity<Void> updateStatusUser(@AuthenticationPrincipal Jwt token,  @PathVariable UserStatus status) {
+        var userId = new UserId(UUID.fromString(token.getSubject()));
+        userService.setStatusFromUser(userId, status);
+        return ResponseEntity.ok().build();
     }
 
     private boolean authenticateAccessingUser(Jwt token, UserDto user) {
