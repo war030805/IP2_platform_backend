@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.shared.application.BcUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class UserService {
+public class UserService implements BcUserService {
     private final UserRepository users;
     private final UserAchievementRepository userAchievementRepository;
 
@@ -31,6 +32,7 @@ public class UserService {
         this.users.create(user);
     }
 
+    @Override
     public User findById(UserId userId) {
         return this.users.findById(userId)
                 .orElseThrow(userId::notFound);
@@ -40,6 +42,7 @@ public class UserService {
         this.users.update(user);
     }
 
+    @Override
     public Optional<User> findByUserEmail(String customerEmail) {
         return this.users.findByUserEmail(customerEmail);
     }
@@ -53,11 +56,13 @@ public class UserService {
         users.save(user);
     }
 
+    @Override
     public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
         return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
                 .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
     }
 
+    @Override
     public void updateOwnedGame(UserId userId, GameId gameId, int hoursPlayed) {
         User user = users.findById(userId)
                 .orElseThrow(userId::notFound);
@@ -66,6 +71,7 @@ public class UserService {
         users.save(user);
     }
 
+    @Override
     public void save(User user) {
         users.save(user);
     }

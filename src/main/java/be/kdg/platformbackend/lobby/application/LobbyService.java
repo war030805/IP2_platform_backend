@@ -1,10 +1,13 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.library.api.dto.GameStart;
-import be.kdg.platformbackend.lobby.domain.*;
-import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyException;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
+import be.kdg.platformbackend.lobby.domain.LobbyRepository;
+import be.kdg.platformbackend.shared.application.BcGamesService;
+import be.kdg.platformbackend.shared.application.BcUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -19,11 +22,11 @@ import java.util.UUID;
 @Transactional
 public class LobbyService {
     private final LobbyRepository lobbies;
-    private final UserService userService;
-    private final GamesService gamesService;
+    private final BcUserService userService;
+    private final BcGamesService gamesService;
     private final RestClient restClient;
 
-    public LobbyService(LobbyRepository lobbies, UserService userService, GamesService gamesService, RestClient.Builder builder) {
+    public LobbyService(LobbyRepository lobbies, BcUserService userService, BcGamesService gamesService, RestClient.Builder builder) {
         this.lobbies = lobbies;
         this.userService = userService;
         this.gamesService = gamesService;

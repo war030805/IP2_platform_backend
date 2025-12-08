@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.shared.application.BcUserService;
 import be.kdg.platformbackend.shop.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
@@ -17,10 +18,10 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class AchievementService {
-    private final UserService userService;
+    private final BcUserService userService;
     private final AchievementsRepository achievementsRepository;
 
-    public AchievementService(UserService userService, AchievementsRepository achievementsRepository) {
+    public AchievementService(BcUserService userService, AchievementsRepository achievementsRepository) {
         this.userService = userService;
         this.achievementsRepository = achievementsRepository;
     }
