@@ -1,13 +1,12 @@
 package be.kdg.platformbackend.shop.application;
 
-import be.kdg.platformbackend.lobby.application.LobbyService;
+import be.kdg.platformbackend.shared.application.BcGamesService;
+import be.kdg.platformbackend.shared.application.BcUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.application.UserService;
-import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,16 +16,16 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class GamesService {
+public class GamesService implements BcGamesService {
     private final GamesRepository games;
-    private final UserService users;
+    private final BcUserService users;
 
     private final PurchaseService purchases;
 
     private final NotificationService notifications;
 
 
-    public GamesService(GamesRepository games, UserService users,
+    public GamesService(GamesRepository games, BcUserService users,
                         PurchaseService purchases, NotificationService notifications) {
         this.games = games;
         this.users = users;
@@ -43,6 +42,7 @@ public class GamesService {
         return this.games.findAllGames();
     }
 
+    @Override
     public Game findGameById(GameId gameId) {
         return this.games.findById(gameId.id()).orElseThrow(() -> new NotFoundException("game not found"));
     }
