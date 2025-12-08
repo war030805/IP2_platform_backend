@@ -26,10 +26,12 @@ public class JpaUserEntity {
     private String username;
     @Column
     private String displayname;
-    @Column
+    @Column(nullable = false)
     private String email;
-    @Column
+    @Column(nullable = false)
     private String bio;
+    @Column(nullable = false)
+    private double level;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private UserStatus status=UserStatus.OFFLINE;
@@ -63,6 +65,7 @@ public class JpaUserEntity {
         this.displayname = displayname;
         this.email = email;
         this.bio = bio;
+        this.level = level;
         this.status = status != null ? status : UserStatus.OFFLINE;
         this.lastSeen = lastSeen != null ? lastSeen :  LocalDateTime.of(1970, 1, 1, 0, 0);
         this.userAchievements = userAchievements;
@@ -78,6 +81,7 @@ public class JpaUserEntity {
                 this.displayname,
                 this.email,
                 this.bio,
+                this.level,
                 this.status,
                 this.lastSeen,
                 userAchievements.stream()
@@ -102,6 +106,7 @@ public class JpaUserEntity {
                 user.getDisplayName(),
                 user.getEmail(),
                 user.getBio(),
+                user.getLevel(),
                 user.getStatus() != null ? user.getStatus() : UserStatus.OFFLINE,
                 user.getLastSeen() != null ? user.getLastSeen() :  LocalDateTime.of(1970, 1, 1, 0, 0),
                 user.getUserAchievements().stream()

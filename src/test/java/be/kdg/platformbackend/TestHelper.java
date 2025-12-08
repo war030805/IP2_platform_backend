@@ -12,7 +12,6 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
@@ -116,7 +115,7 @@ public class TestHelper {
                 username,
                 displayname,
                 email,
-                bio,
+                bio, ,
                 status,
                 lastSeen
         );

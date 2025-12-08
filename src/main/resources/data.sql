@@ -1,7 +1,8 @@
-insert into users(id, bio, displayname, email, username, status, last_seen)
+insert into users(id, bio,level, displayname, email, username, status, last_seen)
 values(
           '12db7349-9995-46e8-8ddb-32f692e7000c',
           'Just a test user :D',
+       1,
           'TestUser67',
           'user@example.com',
           'TestUser',
@@ -148,9 +149,9 @@ insert into owned_games(user_id, game_id, hours_played)
 values ('12db7349-9995-46e8-8ddb-32f692e7000c','23aa1111-0005-46e8-8ddb-32f692e70005', 12);
 
 
-INSERT INTO users (id, bio, displayname, email, username, status, last_seen)
-VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio','testUser1','warre@hotmail.com','testUser1','OFFLINE','0001-01-01 00:00:00'),
-       ('a8207180-13fa-410e-8def-8583f394e5bf','bio','testUser2','warre@hotmail.com','testUser2','OFFLINE','0001-01-01 00:00:00');
+INSERT INTO users (id, bio,level, displayname, email, username, status, last_seen)
+VALUES ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio',3,'testUser1','warre@hotmail.com','testUser1','OFFLINE','0001-01-01 00:00:00'),
+       ('a8207180-13fa-410e-8def-8583f394e5bf','bio',2,'testUser2','warre@hotmail.com','testUser2','OFFLINE','0001-01-01 00:00:00');
 
 INSERT INTO games (price, rating, reduced_price, id, description, image, name, status, url_to_game, max_players, min_players)
 VALUES (
