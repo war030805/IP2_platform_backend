@@ -2,9 +2,11 @@ package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,8 +17,8 @@ public class User {
     private String displayName;
     private String email;
     private String bio;
-    // todo: add library attributes
-
+    private UserStatus status;
+    private LocalDateTime lastSeen;
     private final List<UserAchievement> userAchievements;
 
     public User(UserId id, String username, String displayName, String email, String bio, List<UserAchievement> userAchievements) {
@@ -25,6 +27,19 @@ public class User {
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
+        this.userAchievements = userAchievements;
+        this.status = UserStatus.OFFLINE;
+        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
+    }
+
+    public User(UserId id, String username, String displayName, String email, String bio, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.bio = bio;
+        this.status = status;
+        this.lastSeen = lastSeen;
         this.userAchievements = userAchievements;
     }
 
@@ -35,6 +50,8 @@ public class User {
         this.email = email;
         this.bio = bio;
         this.userAchievements = new ArrayList<>();
+        this.status = UserStatus.OFFLINE;
+        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
     }
 
     public void configureUsername(String username) {
@@ -51,6 +68,14 @@ public class User {
 
     public void configureBio(String bio) {
         this.bio = bio;
+    }
+
+    private void setOnline(){this.status = UserStatus.ONLINE;}
+    public void setOffline(){this.status = UserStatus.OFFLINE;}
+
+    public void heartbeat() {
+        setOnline();
+        this.lastSeen = LocalDateTime.now();
     }
 
     public void addUserAchievement(List<Achievement> achievements) {

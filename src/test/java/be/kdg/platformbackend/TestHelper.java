@@ -16,6 +16,7 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
@@ -28,6 +29,7 @@ import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -82,16 +84,18 @@ public class TestHelper {
     }
 
     public User createUser() {
-        return createUser("username", "dis", "email","bio");
+        return createUser("username", "dis", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
     }
 
-    public User createUser(String username, String displayname, String email, String bio) {
+    public User createUser(String username, String displayname, String email, String bio, UserStatus status, LocalDateTime lastSeen) {
         var user= new JpaUserEntity(
                 UUID.randomUUID(),
                 username,
                 displayname,
                 email,
                 bio,
+                status,
+                lastSeen,
                 List.of()
         );
 
