@@ -5,8 +5,8 @@ import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
-import be.kdg.platformbackend.shared.application.BcGamesService;
-import be.kdg.platformbackend.shared.application.BcUserService;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.MediaType;
@@ -22,11 +22,11 @@ import java.util.UUID;
 @Transactional
 public class LobbyService {
     private final LobbyRepository lobbies;
-    private final BcUserService userService;
-    private final BcGamesService gamesService;
+    private final FacadeUserService userService;
+    private final FacadeGamesService gamesService;
     private final RestClient restClient;
 
-    public LobbyService(LobbyRepository lobbies, BcUserService userService, BcGamesService gamesService, RestClient.Builder builder) {
+    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder) {
         this.lobbies = lobbies;
         this.userService = userService;
         this.gamesService = gamesService;

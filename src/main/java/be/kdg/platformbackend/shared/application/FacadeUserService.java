@@ -6,16 +6,17 @@ import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface BcUserService {
+public interface FacadeUserService {
     void updateOwnedGame(UserId fromString, GameId fromString1, int i);
 
     User findById(UserId host);
 
     Optional<User> findByUserEmail(String customerEmail);
 
-    void save(User user);
-
     UserAchievement getAllUserAchievementsByGameAndUser(AchievementId id, UserId userId);
+
+    void addOwnedGames(UserId id, List<GameId> gameIds);
 }

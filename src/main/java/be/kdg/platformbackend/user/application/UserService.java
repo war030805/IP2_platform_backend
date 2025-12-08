@@ -1,10 +1,9 @@
 package be.kdg.platformbackend.user.application;
 
-import be.kdg.platformbackend.shared.application.BcUserService;
+import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -19,7 +18,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class UserService implements BcUserService {
+public class UserService implements FacadeUserService {
     private final UserRepository users;
     private final UserAchievementRepository userAchievementRepository;
 
@@ -63,6 +62,15 @@ public class UserService implements BcUserService {
     }
 
     @Override
+    public void addOwnedGames(UserId id, List<GameId> gameIds) {
+        var user= findById(id);
+
+        user.addOwnedGames(gameIds);
+
+        users.save(user);
+    }
+
+    @Override
     public void updateOwnedGame(UserId userId, GameId gameId, int hoursPlayed) {
         User user = users.findById(userId)
                 .orElseThrow(userId::notFound);
@@ -71,7 +79,7 @@ public class UserService implements BcUserService {
         users.save(user);
     }
 
-    @Override
+
     public void save(User user) {
         users.save(user);
     }
