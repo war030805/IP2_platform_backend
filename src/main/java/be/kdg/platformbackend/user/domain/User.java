@@ -54,6 +54,17 @@ public class User {
         this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
     }
 
+    public User(UserId id, String username, String displayName, String email, String bio, UserStatus userStatus, LocalDateTime localDateTime) {
+        this.id = id;
+        this.username = username;
+        this.displayName = displayName;
+        this.email = email;
+        this.bio = bio;
+        this.userAchievements = new ArrayList<>();
+        this.status = userStatus;
+        this.lastSeen = localDateTime;
+    }
+
     public void configureUsername(String username) {
         this.username = username;
     }

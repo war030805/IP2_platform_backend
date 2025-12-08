@@ -2,12 +2,15 @@ package be.kdg.platformbackend.user.api;
 
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 
-public record UserDto (UserId id, String username, String displayName, String email, String bio) {
+import java.time.LocalDateTime;
+
+public record UserDto (UserId id, String username, String displayName, String email, String bio, UserStatus status, LocalDateTime lastSeen) {
     public User toDomain(){
-        return new User(id, username, displayName, email, bio);
+        return new User(id, username, displayName, email, bio, status != null ? status : UserStatus.OFFLINE,lastSeen != null ? lastSeen : LocalDateTime.of(1970,1,1,0,0));
     }
     public static UserDto from(User user){
-        return new UserDto(user.getId(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getBio());
+        return new UserDto(user.getId(), user.getUsername(), user.getDisplayName(), user.getEmail(), user.getBio(), user.getStatus(), user.getLastSeen());
     }
 }
