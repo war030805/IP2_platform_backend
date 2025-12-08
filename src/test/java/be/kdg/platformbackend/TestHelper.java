@@ -23,6 +23,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
 import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,20 +105,21 @@ public class TestHelper {
     }
 
     public User createUser(String username, String displayname, String email, String bio) {
-        var user= new JpaUserEntity(
-                UUID.randomUUID(),
+        UserId userId = new UserId(UUID.randomUUID());
+
+        User domainUser = new User(
+                userId,
                 username,
                 displayname,
                 email,
-                bio,
-                List.of(),
-                List.of(),
-                List.of()
+                bio
         );
 
-        jpaUserRepository.save(user);
+        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
 
-        return user.toDomain();
+        jpaUserRepository.save(entity);
+
+        return entity.toDomain();
     }
 
     public Lobby createLobby(User user, Game game) {
@@ -189,5 +191,12 @@ public class TestHelper {
         jpaUserAchievementRepository.save(userAchievement);
 
         return userAchievement.toDomain();
+    }
+
+    @Transactional
+    public User getUser(UserId userId) {
+        var jpaUser= jpaUserRepository.findById(userId.id())
+                .orElseThrow(userId::notFound);
+        return jpaUser.toDomain();
     }
 }

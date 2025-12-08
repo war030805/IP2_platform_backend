@@ -3,6 +3,7 @@ package be.kdg.platformbackend.user.api;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
 import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.application.UserService;
@@ -78,5 +79,15 @@ public class UserController {
     @DeleteMapping("/{gameId}/favorites")
     public void unFavoriteGame(@AuthenticationPrincipal Jwt token, @PathVariable UUID gameId) {
         userService.unFavoriteGame(UserId.createFromToken(token), new GameId(gameId));
+    }
+
+    @PatchMapping("/{userId}/visibility")
+    @PreAuthorize("hasAuthority('user')")
+    public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, @RequestBody ProfileVisibilityDto visibilityDto) {
+        var accessingUserId = UserId.fromToken(token);
+        if (!accessingUserId.id().equals(userId)) {
+            throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
+        }
+        userService.updateProfileVisibilitySettings(new UserId(userId), visibilityDto.statistics(), visibilityDto.achievements(), visibilityDto.progress());
     }
 }

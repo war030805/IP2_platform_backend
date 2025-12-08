@@ -3,7 +3,7 @@ package be.kdg.platformbackend.user.application;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
+import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -12,9 +12,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -83,6 +81,14 @@ public class UserService {
                 .orElseThrow(userId::notFound);
 
         user.unFavoriteGame(gameId);
+        users.save(user);
+    }
+
+    public void updateProfileVisibilitySettings(UserId userId, ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progress) {
+        User user = users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        user.updateProfileVisibilitySettings(statistics, achievements, progress);
         users.save(user);
     }
 }
