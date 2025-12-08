@@ -7,7 +7,9 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.*;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "lobbies")
@@ -18,19 +20,32 @@ public class JpaLobbyEntity {
     private UUID gameId;
     @Column(nullable = false)
     private UUID host;
-    private UUID playerTwo;
+
+    @ElementCollection
+    private List<UUID> members;
+
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private LobbyStatus status;
 
+
+    private int maxPlayers;
+    private int minPlayers;
+
+    private String toGameUrl;
+
     protected JpaLobbyEntity() {}
 
-    public JpaLobbyEntity(UUID id, UUID gameId, UUID host, UUID playerTwo, LobbyStatus status) {
+    public JpaLobbyEntity(UUID id, UUID gameId, UUID host, List<UUID> members, LobbyStatus status, int maxPlayers,
+                          int minPlayers, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
         this.host = host;
-        this.playerTwo = playerTwo;
+        this.members = members;
         this.status = status;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.toGameUrl = toGameUrl;
     }
 
     public Lobby toDomain(){
@@ -38,8 +53,13 @@ public class JpaLobbyEntity {
                 new LobbyId(this.id),
                 new GameId(this.gameId),
                 new UserId(this.host),
-                this.playerTwo != null ? new UserId(this.playerTwo) : null,
-                this.status
+                this.status,
+                maxPlayers,
+                minPlayers,
+                members.stream()
+                        .map(UserId::new)
+                        .collect(Collectors.toSet()),
+                toGameUrl
         );
     }
 
@@ -48,13 +68,15 @@ public class JpaLobbyEntity {
                 lobby.getId().id(),
                 lobby.getGameId().id(),
                 lobby.getHost().id(),
-                lobby.getPlayerTwo() != null ? lobby.getPlayerTwo().id() : null,
-                lobby.getStatus()
+                lobby.getMembers().stream().map(UserId::id).toList(),
+                lobby.getStatus(),
+                lobby.getMaxPlayers(),
+                lobby.getMinPlayers(),
+                lobby.getToGameUrl()
         );
     }
 
     public void update(Lobby lobby){
-        this.playerTwo = lobby.getPlayerTwo() != null ? lobby.getPlayerTwo().id() : null;
         this.status = lobby.getStatus();
     }
 }

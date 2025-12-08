@@ -1,10 +1,11 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
-import be.kdg.platformbackend.user.domain.User;
-import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.*;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -12,12 +13,16 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
@@ -26,7 +31,6 @@ public class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
-
 
     @Test
     public void shouldUpDateProgressWhenCurrentProgressIsValid() {
@@ -48,10 +52,13 @@ public class UserServiceTest {
                 displayName,
                 email,
                 bio,
-                List.of(userAchievement)
+                List.of(userAchievement),
+                new ArrayList<>(),
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
-        given(userRepository.findById(userId.id())).willReturn(Optional.of(user));
+        given(userRepository.findById(userId)).willReturn(Optional.of(user));
 
         int changeProgress = 10;
         // Act
@@ -66,7 +73,10 @@ public class UserServiceTest {
                 displayName,
                 email,
                 bio,
-                List.of(assertUserAchievement)
+                List.of(assertUserAchievement),
+                new ArrayList<>(),
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
         assertThat(user)
@@ -80,7 +90,7 @@ public class UserServiceTest {
         AchievementId achievementId = AchievementId.random();
         UserId userId= UserId.random();
 
-        given(userRepository.findById(userId.id())).willReturn(Optional.empty());
+        given(userRepository.findById(userId)).willReturn(Optional.empty());
 
         int changeProgress = 10;
 
@@ -105,11 +115,10 @@ public class UserServiceTest {
                 username,
                 displayName,
                 email,
-                bio,
-                List.of()
+                bio
         );
 
-        given(userRepository.findById(userId.id())).willReturn(Optional.of(user));
+        given(userRepository.findById(userId)).willReturn(Optional.of(user));
 
         int changeProgress = 10;
         // Act & Assert
@@ -136,13 +145,131 @@ public class UserServiceTest {
                 displayName,
                 email,
                 bio,
-                List.of(userAchievement)
+                List.of(userAchievement),
+                new ArrayList<>(),
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
-        given(userRepository.findById(userId.id())).willReturn(Optional.of(user));
+        given(userRepository.findById(userId)).willReturn(Optional.of(user));
 
         int changeProgress = 10000;
         // Act & Assert
         assertThrows(IllegalArgumentException.class, () -> sut.updateAchievementProgress(userId, achievementId, changeProgress));
+    }
+
+
+    @Test
+    void shouldUpdateOwnedGameHoursWhenExists() {
+        // Arrange
+        var userId = UserId.random();
+        var gameId = GameId.random();
+
+
+        OwnedGame ownedGame = new OwnedGame(gameId,10);
+        var user= new User(userId, "test","test", "email", "bio",
+                new ArrayList<>(),
+                List.of(ownedGame),
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
+        );
+        int newHours = 50;
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        sut.updateOwnedGame(userId, gameId, newHours);
+
+        // Assert
+        assertEquals(newHours, ownedGame.getHoursPlayed());
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void shouldThrowNotFoundExceptionWhenUpdatingNonExistingOwnedGame() {
+        // Arrange
+        var userId = UserId.random();
+        var gameId = GameId.random();
+        int newHours = 50;
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(NotFoundException.class, () -> sut.updateOwnedGame(userId, gameId, newHours));
+        verify(userRepository, times(1)).findById(userId);
+    }
+
+    //add userFavorite
+    @Test
+    void addUserFavorite_ShouldAddFavorite_WhenNotDuplicate() {
+        UserId userId = UserId.random();
+        GameId gameId = GameId.random();
+
+        var user= new User(userId, "test","test", "email", "bio");
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        sut.addFavoriteGame(userId, gameId);
+
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void addUserFavorite_ShouldThrowDuplicate_WhenAlreadyFavorited() {
+        UserId userId = UserId.random();
+        GameId gameId = GameId.random();
+
+        var user= new User(userId, "test","test", "email", "bio",
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new HashSet<>(List.of(gameId)),
+                new ProfileVisibilitySettings(userId)
+        );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        assertThrows(DuplicateValuesException.class, () -> sut.addFavoriteGame(userId, gameId));
+    }
+
+//    //unfavorite a game
+    @Test
+    void unFavoriteGame_ShouldRemoveFavorite_WhenUserMatches() {
+        UserId userId = UserId.random();
+        GameId gameId = GameId.random();
+
+        var user= new User(userId, "test","test", "email", "bio",
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new HashSet<>(List.of(gameId)),
+                new ProfileVisibilitySettings(userId)
+        );
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        sut.unFavoriteGame(userId, gameId);
+
+        verify(userRepository).save(user);
+    }
+//
+    @Test
+    void unFavoriteGame_ShouldThrowNotFound_WhenFavoriteNotFound() {
+        UserId userId = UserId.random();
+        GameId gameId = GameId.random();
+
+        var user= new User(userId, "test","test", "email", "bio");
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
+    }
+
+    @Test
+    void unFavoriteGame_ShouldThrowNOtFound_WhenUserDoesNotMatch() {
+        UserId userId = UserId.random();
+        GameId gameId = GameId.random();
+
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
     }
 }

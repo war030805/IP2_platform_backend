@@ -41,19 +41,20 @@ class UserControllerIntegrationTests {
 
     @Test
     void addUser_shouldReturnOkAndPersistUser() throws Exception {
-        User user = new User(new UserId(UUID.randomUUID()), "JohnDoe", "John Doe", "john@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JohnDoe", "John Doe", "john@test.com", "Bio");
 
         mockMvc.perform(post("/api/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(user)))
                 .andExpect(status().isOk());
 
-        assertThat(userRepository.findById(user.getId().id())).isPresent();
+        assertThat(userRepository.findById(user.getId())).isPresent();
     }
 
     @Test
     void getUserById_shouldReturnUser() throws Exception {
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio", null);
+        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio");
         userRepository.create(user);
 
         mockMvc.perform(get("/api/users/" + user.getId().id()))

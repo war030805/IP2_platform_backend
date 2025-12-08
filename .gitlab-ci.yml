@@ -1,10 +1,13 @@
 stages:
   - build
   - test
+  - package
 
 variables:
   DEFAULT_IMAGE: eclipse-temurin:21-jdk-alpine
   AST_ENABLE_MR_PIPELINES: "true"
+  DOCKER_DRIVER: overlay2
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
 build:
   stage: build
@@ -35,3 +38,19 @@ test:
 
 include:
   - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+
+package:
+  stage: package
+  image: docker:20
+  services:
+    - docker:20-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -t $IMAGE_TAG .
+    - docker tag $IMAGE_TAG $CI_REGISTRY_IMAGE:latest
+    - docker push $IMAGE_TAG
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - main
+    - develop

@@ -1,23 +1,33 @@
 package be.kdg.platformbackend.user.api;
 
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
+import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
+import be.kdg.platformbackend.user.api.dto.UserDto;
+import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+    private final GamesService gamesService;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService, GamesService gamesService) {
         this.userService = userService;
+        this.gamesService = gamesService;
     }
 
     @PostMapping
@@ -28,7 +38,7 @@ public class UserController {
 
     @GetMapping("/{userId}")
     public ResponseEntity<User> getUserByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userService.findById(userId));
+        return ResponseEntity.ok(userService.findById(new UserId(userId)));
     }
 
     @PutMapping
@@ -39,7 +49,45 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
+
     private boolean authenticateAccessingUser(Jwt token, UserDto user) {
         return user.id().id() == UUID.fromString(token.getSubject());
+    }
+
+    @GetMapping("/favorites")
+    public ResponseEntity<List<UserFavoriteDto>> getAllUserFavorites(@AuthenticationPrincipal Jwt token) {
+        var userId= UserId.fromToken(token);
+        User user= userService.findById(userId);
+
+        Set<GameId> gamesIds=user.getFavouriteGames();
+
+
+        return ResponseEntity.ok(gamesIds.stream()
+                .map(gameId -> UserFavoriteDto.fromDomain(gameId, userId))
+                .toList()
+        );
+    }
+
+    @PostMapping("/{gameId}/favorites")
+    public void addUserFavorite(@AuthenticationPrincipal Jwt token, @PathVariable UUID gameId) {
+        var gameIdo=new GameId(gameId);
+        gamesService.findGameById(gameIdo); //om te checken dat die wel bestaat
+        userService.addFavoriteGame(UserId.createFromToken(token), gameIdo);
+
+    }
+
+    @DeleteMapping("/{gameId}/favorites")
+    public void unFavoriteGame(@AuthenticationPrincipal Jwt token, @PathVariable UUID gameId) {
+        userService.unFavoriteGame(UserId.createFromToken(token), new GameId(gameId));
+    }
+
+    @PatchMapping("/{userId}/visibility")
+    @PreAuthorize("hasAuthority('user')")
+    public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, @RequestBody ProfileVisibilityDto visibilityDto) {
+        var accessingUserId = UserId.fromToken(token);
+        if (!accessingUserId.id().equals(userId)) {
+            throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
+        }
+        userService.updateProfileVisibilitySettings(new UserId(userId), visibilityDto.statistics(), visibilityDto.achievements(), visibilityDto.progress());
     }
 }

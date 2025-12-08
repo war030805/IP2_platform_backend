@@ -1,13 +1,18 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
+import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
@@ -28,16 +33,33 @@ public class JpaUserEntity {
     @JoinColumn(name = "user_id")
     private List<JpaUserAchievementEntity> userAchievements;
 
-    protected JpaUserEntity() {}
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "user_id")
+    private List<JpaOwnedGameEntity> ownedGames;
+
+    @ElementCollection
+    private List<UUID> favouriteGames;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Getter
+    @Setter
+    private JpaProfileVisibilityEntity userSettings;
+
+    protected JpaUserEntity() {
+    }
 
     public JpaUserEntity(UUID id, String username, String displayname, String email, String bio,
-                         List<JpaUserAchievementEntity> userAchievements) {
+                         List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames,
+                         List<UUID> favouriteGames, JpaProfileVisibilityEntity userSettings) {
         this.id = id;
         this.username = username;
         this.displayname = displayname;
         this.email = email;
         this.bio = bio;
         this.userAchievements = userAchievements;
+        this.ownedGames = ownedGames;
+        this.favouriteGames = favouriteGames;
+        this.userSettings = userSettings;
     }
 
     public User toDomain() {
@@ -49,21 +71,43 @@ public class JpaUserEntity {
                 this.bio,
                 userAchievements.stream()
                         .map(JpaUserAchievementEntity::toDomain)
-                        .toList()
+                        .toList(),
+                ownedGames.stream()
+                        .map(JpaOwnedGameEntity::toDomain)
+                        .toList(),
+                favouriteGames.stream()
+                        .map(GameId::new)
+                        .collect(Collectors.toSet()),
+                userSettings != null
+                        ? userSettings.toDomain()
+                        : ProfileVisibilitySettings.defaultSettings(new UserId(this.id))
         );
     }
 
-    public static JpaUserEntity fromDomain(User user){
-        return new JpaUserEntity(
+    public static JpaUserEntity fromDomain(User user) {
+        JpaUserEntity entity = new JpaUserEntity(
                 user.getId().id(),
                 user.getUsername(),
                 user.getDisplayName(),
                 user.getEmail(),
                 user.getBio(),
                 user.getUserAchievements().stream()
-                        .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
-                        .toList()
+                        .map(ua -> JpaUserAchievementEntity.fromDomain(ua, user))
+                        .toList(),
+                user.getOwnedGames().stream()
+                        .map(og -> JpaOwnedGameEntity.fromDomain(og, user))
+                        .toList(),
+                user.getFavouriteGames().stream()
+                        .map(GameId::id)
+                        .toList(),
+                null
         );
+
+        entity.setUserSettings(
+                JpaProfileVisibilityEntity.fromDomain(entity, user.getProfileVisibilitySettings())
+        );
+
+        return entity;
     }
 
     public void update(User user) {
@@ -71,8 +115,13 @@ public class JpaUserEntity {
         this.displayname = user.getDisplayName();
         this.email = user.getEmail();
         this.bio = user.getBio();
-        this.userAchievements=user.getUserAchievements().stream()
-                .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
-                .toList();
+        this.userAchievements.addAll(
+                user.getUserAchievements().stream()
+                        .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
+                        .toList()
+        );
+        if (this.userSettings != null) {
+            this.userSettings.updateFromDomain(user.getProfileVisibilitySettings());
+        }
     }
 }

@@ -2,13 +2,13 @@ package be.kdg.platformbackend.user.infrastructure;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public class DbUserRepository implements UserRepository {
@@ -26,8 +26,8 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public Optional<User> findById(UUID userId) {
-        return jpaUserRepository.findById(userId).map(JpaUserEntity::toDomain);
+    public Optional<User> findById(UserId userId) {
+        return jpaUserRepository.findById(userId.id()).map(JpaUserEntity::toDomain);
     }
 
     @Override
@@ -49,6 +49,15 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void save(User user) {
-        jpaUserRepository.save(JpaUserEntity.fromDomain(user));
+        Optional<JpaUserEntity> existingEntity = jpaUserRepository.findById(user.getId().id());
+
+        if (existingEntity.isPresent()) {
+            JpaUserEntity entityToUpdate = existingEntity.get();
+            entityToUpdate.update(user);
+            jpaUserRepository.save(entityToUpdate);
+        } else {
+            JpaUserEntity newEntity = JpaUserEntity.fromDomain(user);
+            jpaUserRepository.save(newEntity);
+        }
     }
 }

@@ -4,6 +4,7 @@ import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.PaymentResponse;
 import be.kdg.platformbackend.user.application.UserService;
+import be.kdg.platformbackend.user.domain.UserId;
 import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
@@ -50,7 +51,7 @@ public class PaymentController {
             @RequestBody List<String> gameIds
     ) throws StripeException {
 
-        var user = userService.findById(UUID.fromString(token.getSubject()));
+        var user = userService.findById(UserId.createFromToken(token));
 
         var games = gamesService.findGamesById(
                 gameIds.stream().map(UUID::fromString).toList()

@@ -14,6 +14,10 @@ public record GameId(UUID id) {
         return new GameId(UUID.randomUUID());
     }
 
+    public static GameId createFromString(String s) {
+        return new GameId(UUID.fromString(s));
+    }
+
     public NotFoundException notFound() {
         return new NotFoundException("Game with id [ "+ id +" ]  not found");
     }

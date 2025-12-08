@@ -1,14 +1,18 @@
 package be.kdg.platformbackend.user.domain;
 
+import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.AggregateRoot;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Getter
+@AggregateRoot
 public class User {
     private final UserId id;
     private String username;
@@ -17,15 +21,25 @@ public class User {
     private String bio;
     // todo: add friends & library attributes
 
+    private final Set<GameId> favouriteGames;
     private final List<UserAchievement> userAchievements;
+    private final List<OwnedGame> ownedGames;
+    private final ProfileVisibilitySettings profileVisibilitySettings;
 
-    public User(UserId id, String username, String displayName, String email, String bio, List<UserAchievement> userAchievements) {
+    public User(UserId id, String username, String displayName, String email, String bio,
+                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
-        this.userAchievements = userAchievements;
+        this.userAchievements = new ArrayList<>(userAchievements);
+        this.ownedGames = new ArrayList<>(ownedGames);
+        this.favouriteGames = favouriteGames;
+        this.profileVisibilitySettings =
+                profileVisibilitySettings != null
+                        ? profileVisibilitySettings
+                        : new ProfileVisibilitySettings(id);
     }
 
     public User(UserId id, String username, String displayName, String email, String bio) {
@@ -35,6 +49,9 @@ public class User {
         this.email = email;
         this.bio = bio;
         this.userAchievements = new ArrayList<>();
+        this.ownedGames = new ArrayList<>();
+        this.favouriteGames = new HashSet<>();
+        this.profileVisibilitySettings = new ProfileVisibilitySettings(id);
     }
 
     public void configureUsername(String username) {
@@ -67,5 +84,40 @@ public class User {
                 .orElseThrow(achievementId::notFound);
 
         achievement.updateProgress(progress);
+    }
+
+    public void addOwnedGame(GameId gameId) {
+        ownedGames.add(new OwnedGame(gameId,0));
+    }
+
+    public void updateOwnedGame(GameId gameId, int hoursPlayed) {
+        var game=ownedGames.stream()
+                .filter(g -> g.getGameId().equals(gameId))
+                .findFirst()
+                .orElseThrow(gameId::notFound);
+
+        game.updateHoursUserPlayedGame(hoursPlayed);
+    }
+
+    public void addOwnedGames(List<UUID> gameIds) {
+        gameIds.forEach(i -> addOwnedGame(new GameId(i)));
+    }
+
+    public void addFavoriteGame(GameId gameId) {
+        if (favouriteGames.contains(gameId)) {
+            throw new DuplicateValuesException(gameId.toString());
+        }
+        favouriteGames.add(gameId);
+    }
+
+    public void unFavoriteGame(GameId gameId) {
+        var removed=favouriteGames.remove(gameId);
+        if (!removed) {
+            throw gameId.notFound();
+        }
+    }
+
+    public void updateProfileVisibilitySettings(ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progress) {
+        this.profileVisibilitySettings.updateSettings(statistics, achievements, progress);
     }
 }
