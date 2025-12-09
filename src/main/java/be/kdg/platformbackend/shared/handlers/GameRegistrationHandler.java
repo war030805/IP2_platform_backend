@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.shared.handlers;
 
-import be.kdg.platformbackend.shared.api.dto.GameRegistrationEvent;
+import be.kdg.platformbackend.shared.api.dto.GameRegistrationEventDto;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.Money;
@@ -20,26 +20,26 @@ public class GameRegistrationHandler {
     }
 
     @RabbitListener(queues = "#{@platformMessagingProperties.gameRegistration.queue}")
-    void onNewGameRegistration(GameRegistrationEvent gameRegistrationEvent) {
-        Optional<Game> existingGame = gamesService.findGameByNameExcludeGameId(gameRegistrationEvent.getName(), new GameId(gameRegistrationEvent.getId()));
+    void onNewGameRegistration(GameRegistrationEventDto gameRegistrationEventDto) {
+        Optional<Game> existingGame = gamesService.findGameByNameExcludeGameId(gameRegistrationEventDto.name(), new GameId(gameRegistrationEventDto.id()));
 
         if (existingGame.isPresent()) {
             return;
         }
 
         Game game = new Game(
-                new GameId(gameRegistrationEvent.getId()),
-                gameRegistrationEvent.getName(),
-                gameRegistrationEvent.getDescription(),
-                gameRegistrationEvent.getImage(),
-                gameRegistrationEvent.getGenre(),
-                gameRegistrationEvent.getRating(),
-                gameRegistrationEvent.getStatus(),
-                new Money(BigDecimal.valueOf(gameRegistrationEvent.getPrice())),
-                new Money(BigDecimal.valueOf(gameRegistrationEvent.getReducedPrice())),
-                gameRegistrationEvent.getLink(),
-                gameRegistrationEvent.getMaxPlayers(),
-                gameRegistrationEvent.getMinPlayers()
+                new GameId(gameRegistrationEventDto.id()),
+                gameRegistrationEventDto.name(),
+                gameRegistrationEventDto.description(),
+                gameRegistrationEventDto.image(),
+                gameRegistrationEventDto.genre(),
+                gameRegistrationEventDto.rating(),
+                gameRegistrationEventDto.status(),
+                new Money(BigDecimal.valueOf(gameRegistrationEventDto.price())),
+                new Money(BigDecimal.valueOf(gameRegistrationEventDto.reducedPrice())),
+                gameRegistrationEventDto.link(),
+                gameRegistrationEventDto.maxPlayers(),
+                gameRegistrationEventDto.minPlayers()
         );
         gamesService.create(game);
     }
