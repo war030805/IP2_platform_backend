@@ -4,6 +4,8 @@ import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
@@ -69,7 +71,7 @@ class LobbyControllerTest {
     @Test
     void shouldNotJoinLobbyLobbyNotExist() throws Exception {
         // Arrange
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
 
         // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join", UUID.randomUUID().toString())
