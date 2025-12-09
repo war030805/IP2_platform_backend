@@ -60,4 +60,15 @@ public class RabbitMQTopology {
                 .with(messagingProperties.getAchievementProgress().getKey());
     }
 
+    @Bean
+    Queue gameRegistrationQueue() {
+        return new Queue(messagingProperties.getGameRegistration().getQueue(), true);
+    }
+
+    @Bean
+    Binding gameRegistrationBinding() {
+        return BindingBuilder.bind(gameRegistrationQueue())
+                .to(platformExchange())
+                .with(messagingProperties.getGameRegistration().getKey());
+    }
 }

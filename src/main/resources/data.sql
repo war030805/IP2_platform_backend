@@ -164,7 +164,7 @@ VALUES (
         '10',
         5,
         0,
-        '508f2de4-4743-42b2-9a31-e2d259d0856b',
+        '04a8b83f-776e-4d8e-9153-bc563b4d5098',
         'tic tac toe',
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJd6tIrqyz0C3Quc9ohvlqK6DhvTXO2gJKQA&s',
         'tic tac toe',

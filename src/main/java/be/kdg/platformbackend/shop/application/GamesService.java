@@ -1,17 +1,16 @@
 package be.kdg.platformbackend.shop.application;
 
-import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
-import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -71,5 +70,9 @@ public class GamesService {
 
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {
         return games.findByAllIds(gamesIds);
+    }
+
+    public Optional<Game> findGameByNameExcludeGameId(String name, GameId excludeGameId) {
+        return games.findByNameExcludeGameId(name, excludeGameId);
     }
 }
