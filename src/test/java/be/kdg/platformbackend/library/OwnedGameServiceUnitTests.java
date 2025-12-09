@@ -6,9 +6,9 @@ import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -26,8 +26,13 @@ class OwnedGameServiceUnitTests {
     @Mock
     private OwnedGameRepository ownedGameRepository;
 
-    @InjectMocks
     private OwnedGameService sut;
+
+    @BeforeEach
+    void setUp() {
+        sut= new OwnedGameService(ownedGameRepository);
+    }
+
 
     @Test
     void shouldReturnOwnedGameWhenExists() {

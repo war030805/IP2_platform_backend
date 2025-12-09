@@ -7,6 +7,7 @@ import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +54,7 @@ public class GamesService implements FacadeGamesService {
                 .collect(Collectors.toList());
     }
 
-    public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
+    public Purchase completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
         var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
 
         var games = findGamesById(gameIds);
@@ -62,9 +63,10 @@ public class GamesService implements FacadeGamesService {
                 .map(GameId::new)
                 .toList());
 
-        purchases.makePurchase(purchaseId, user.getId(), games);
+        var purchase=purchases.makePurchase(purchaseId, user.getId(), games);
 
         notifications.sendPurchaseConfirmation(customerEmail, games);
+        return purchase;
     }
 
 
