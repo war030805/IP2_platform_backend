@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -14,12 +15,14 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Transactional
-public class UserService {
+public class UserService implements FacadeUserService {
     private final UserRepository users;
     private final UserAchievementRepository userAchievementRepository;
 
@@ -32,6 +35,7 @@ public class UserService {
         this.users.create(user);
     }
 
+    @Override
     public User findById(UserId userId) {
         return this.users.findById(userId)
                 .orElseThrow(userId::notFound);
@@ -41,8 +45,9 @@ public class UserService {
         this.users.update(user);
     }
 
-    public User findByUserEmail(String customerEmail) {
-        return this.users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
+    @Override
+    public Optional<User> findByUserEmail(String customerEmail) {
+        return this.users.findByUserEmail(customerEmail);
     }
 
     public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
@@ -54,11 +59,22 @@ public class UserService {
         users.save(user);
     }
 
+    @Override
     public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
         return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
                 .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
     }
 
+    @Override
+    public void addOwnedGames(UserId id, List<GameId> gameIds) {
+        var user= findById(id);
+
+        user.addOwnedGames(gameIds);
+
+        users.save(user);
+    }
+
+    @Override
     public void updateOwnedGame(UserId userId, GameId gameId, int hoursPlayed) {
         User user = users.findById(userId)
                 .orElseThrow(userId::notFound);
@@ -66,6 +82,7 @@ public class UserService {
         user.updateOwnedGame(gameId, hoursPlayed);
         users.save(user);
     }
+
 
     public void save(User user) {
         users.save(user);

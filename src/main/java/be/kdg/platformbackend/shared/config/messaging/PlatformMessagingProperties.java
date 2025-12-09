@@ -14,6 +14,7 @@ public class PlatformMessagingProperties {
     private Achievements achievements; // achievement_key + achievement_queue
     private AchievementProgress achievementProgress;
     private Analytics analytics;
+    private GameRegistration gameRegistration;
 
     @Getter
     @Setter
@@ -39,6 +40,13 @@ public class PlatformMessagingProperties {
     @Getter
     @Setter
     public static class UserActivity{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class GameRegistration{
         private String key;
         private String queue;
     }

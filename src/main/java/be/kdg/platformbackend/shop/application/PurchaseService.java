@@ -23,8 +23,9 @@ public class PurchaseService {
         this.purchases = purchases;
     }
 
-    public void makePurchase(UUID purchaseId, UserId userId, List<Game> games) {
+    public Purchase makePurchase(UUID purchaseId, UserId userId, List<Game> games) {
         Purchase purchase = new Purchase(new PurchaseId(purchaseId), userId, games.stream().map(Game::getId).toList(), LocalDateTime.now(), calculateTotalPrice(games));
         this.purchases.save(purchase);
+        return purchase;
     }
 }

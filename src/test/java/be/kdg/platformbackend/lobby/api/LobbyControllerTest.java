@@ -2,7 +2,6 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
-import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
@@ -41,11 +40,13 @@ class LobbyControllerTest {
 
     @Test
     void shouldJoinLobby() throws Exception {
+        // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
         var user= testHelper.createUser("test12", "test", "email","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game);
 
+        // Act & Assert
         var result=mockMvc.perform(post("/api/lobby/{lobbyId}/join", lobby.getId().id().toString())
                         .with(testHelper.getKeySecured(user.getId()))
                         .accept(MediaType.APPLICATION_JSON))
@@ -67,8 +68,10 @@ class LobbyControllerTest {
 
     @Test
     void shouldNotJoinLobbyLobbyNotExist() throws Exception {
-        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
+        // Arrange
+        var user= testHelper.createUser("test12", "test", "email","bio");
 
+        // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join", UUID.randomUUID().toString())
                         .with(testHelper.getKeySecured(user.getId()))
                         .accept(MediaType.APPLICATION_JSON))
@@ -79,11 +82,13 @@ class LobbyControllerTest {
 
     @Test
     void shouldNotJoinLobbyWhenUserAlreadyIsAMember() throws Exception {
+        // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
         var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
+        // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join",lobby.getId().id().toString())
                         .with(testHelper.getKeySecured(user.getId()))
                         .accept(MediaType.APPLICATION_JSON))
@@ -94,6 +99,7 @@ class LobbyControllerTest {
 
     @Test
     void shouldNotJoinLobbyIsFull() throws Exception {
+        // Arrange
         var game = testHelper.createGame(
                 "name",
                 "des",
@@ -112,6 +118,7 @@ class LobbyControllerTest {
         var user2= testHelper.createUser("test124", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
+        // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join",lobby.getId().id().toString())
                         .with(testHelper.getKeySecured(user2.getId()))
                         .accept(MediaType.APPLICATION_JSON))
