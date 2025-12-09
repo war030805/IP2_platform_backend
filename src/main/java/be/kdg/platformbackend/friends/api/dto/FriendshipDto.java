@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.friends.api.dto;
 
 import be.kdg.platformbackend.friends.domain.Friendship;
-import be.kdg.platformbackend.user.api.UserDto;
+import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.domain.User;
 
 import java.time.LocalDateTime;

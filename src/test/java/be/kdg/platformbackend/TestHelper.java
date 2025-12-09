@@ -115,17 +115,13 @@ public class TestHelper {
                 username,
                 displayname,
                 email,
-                bio, ,
+                bio,
                 status,
                 lastSeen
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
 
-        jpaUserRepository.save(entity);
-
-        return entity.toDomain();
-        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
         jpaUserRepository.save(entity);
 
         return entity.toDomain();

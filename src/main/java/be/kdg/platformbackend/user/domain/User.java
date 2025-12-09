@@ -26,68 +26,38 @@ public class User {
     private double level;
     private UserStatus status;
     private LocalDateTime lastSeen;
-    private final Set<GameId> favouriteGames;
-    private final List<UserAchievement> userAchievements;
-    private final List<OwnedGame> ownedGames;
-    private final ProfileVisibilitySettings profileVisibilitySettings;
+    private Set<GameId> favouriteGames = new HashSet<>();
+    private List<UserAchievement> userAchievements = new ArrayList<>();
+    private List<OwnedGame> ownedGames = new ArrayList<>();
+    private ProfileVisibilitySettings profileVisibilitySettings;
 
-    public User(UserId id, String username, String displayName, String email, String bio,
-                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
-        this.id = id;
+    public User(UserId userId, String username, String displayname, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
+        this.id=userId;
+        this.username = username;
+        this.displayName = displayname;
+        this.email = email;
+        this.bio = bio;
+        this.level = level;
+        this.status=status;
+        this.lastSeen=lastSeen;
+        this.userAchievements=userAchievements;
+        this.ownedGames=ownedGames;
+        this.favouriteGames=favouriteGames;
+        this.profileVisibilitySettings=profileVisibilitySettings;
+    }
+
+    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen) {
+        this.id=id;
         this.username = username;
         this.displayName = displayName;
         this.email = email;
         this.bio = bio;
-        this.level = level;
-        this.userAchievements = userAchievements;
-        this.status = UserStatus.OFFLINE;
-        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
-        this.ownedGames = new ArrayList<>(ownedGames);
-        this.favouriteGames = favouriteGames;
-        this.profileVisibilitySettings =
-                profileVisibilitySettings != null
-                        ? profileVisibilitySettings
-                        : new ProfileVisibilitySettings(id);
+        this.level=level;
+        this.status = status != null ? status : UserStatus.OFFLINE;
+        this.lastSeen = lastSeen != null ? lastSeen :  LocalDateTime.of(1970, 1, 1, 0, 0);
+        this.profileVisibilitySettings=ProfileVisibilitySettings.defaultSettings(this.getId());
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements) {
-        this.id = id;
-        this.username = username;
-        this.displayName = displayName;
-        this.email = email;
-        this.bio = bio;
-        this.level = level;
-        this.status = status;
-        this.lastSeen = lastSeen;
-        this.userAchievements = userAchievements;
-    }
-
-    public User(UserId id, String username, String displayName, String email, String bio, double level) {
-        this.id = id;
-        this.username = username;
-        this.displayName = displayName;
-        this.email = email;
-        this.bio = bio;
-        this.level = level;
-        this.userAchievements = new ArrayList<>();
-        this.ownedGames = new ArrayList<>();
-        this.favouriteGames = new HashSet<>();
-        this.profileVisibilitySettings = new ProfileVisibilitySettings(id);
-        this.status = UserStatus.OFFLINE;
-        this.lastSeen = LocalDateTime.of(1970, 1, 1, 0, 0);;
-    }
-
-    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus userStatus, LocalDateTime localDateTime) {
-        this.id = id;
-        this.username = username;
-        this.displayName = displayName;
-        this.email = email;
-        this.bio = bio;
-        this.level = level;
-        this.userAchievements = new ArrayList<>();
-        this.status = userStatus;
-        this.lastSeen = localDateTime;
-    }
 
     public void configureUsername(String username) {
         this.username = username;

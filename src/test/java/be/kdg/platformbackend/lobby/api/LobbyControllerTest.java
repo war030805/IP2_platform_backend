@@ -5,6 +5,7 @@ import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -15,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,7 +43,7 @@ class LobbyControllerTest {
     void shouldJoinLobby() throws Exception {
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game);
 
         var result=mockMvc.perform(post("/api/lobby/{lobbyId}/join", lobby.getId().id().toString())
@@ -65,7 +67,7 @@ class LobbyControllerTest {
 
     @Test
     void shouldNotJoinLobbyLobbyNotExist() throws Exception {
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
 
         mockMvc.perform(post("/api/lobby/{lobbyId}/join", UUID.randomUUID().toString())
                         .with(testHelper.getKeySecured(user.getId()))
@@ -79,7 +81,7 @@ class LobbyControllerTest {
     void shouldNotJoinLobbyWhenUserAlreadyIsAMember() throws Exception {
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         mockMvc.perform(post("/api/lobby/{lobbyId}/join",lobby.getId().id().toString())
@@ -106,8 +108,8 @@ class LobbyControllerTest {
                 2
         );
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
-        var user2= testHelper.createUser("test124", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user2= testHelper.createUser("test124", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         mockMvc.perform(post("/api/lobby/{lobbyId}/join",lobby.getId().id().toString())
