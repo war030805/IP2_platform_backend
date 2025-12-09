@@ -7,11 +7,13 @@ import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -73,5 +75,9 @@ public class GamesService implements FacadeGamesService {
 
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {
         return games.findByAllIds(gamesIds);
+    }
+
+    public Optional<Game> findGameByNameExcludeGameId(String name, GameId excludeGameId) {
+        return games.findByNameExcludeGameId(name, excludeGameId);
     }
 }

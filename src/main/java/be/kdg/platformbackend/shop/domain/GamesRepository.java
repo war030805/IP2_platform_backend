@@ -14,4 +14,6 @@ public interface GamesRepository {
     Optional<Game> findById(UUID gameId);
 
     List<Game> findByAllIds(List<GameId> gamesIds);
+
+    Optional<Game> findByNameExcludeGameId(String name, GameId excludeGameId);
 }
