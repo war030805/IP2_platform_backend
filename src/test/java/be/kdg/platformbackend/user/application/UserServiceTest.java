@@ -5,11 +5,15 @@ import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.*;
+import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -26,11 +30,18 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
-    @InjectMocks
     private UserService sut;
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private UserAchievementRepository userAchievementRepository;
+
+    @BeforeEach
+    void setUp() {
+        sut= new UserService(userRepository, userAchievementRepository);
+    }
 
     @Test
     public void shouldUpDateProgressWhenCurrentProgressIsValid() {
@@ -202,6 +213,7 @@ public class UserServiceTest {
     //add userFavorite
     @Test
     void addUserFavorite_ShouldAddFavorite_WhenNotDuplicate() {
+        // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
@@ -209,13 +221,16 @@ public class UserServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
+        // Act
         sut.addFavoriteGame(userId, gameId);
 
+        // Assert
         verify(userRepository).save(user);
     }
 
     @Test
     void addUserFavorite_ShouldThrowDuplicate_WhenAlreadyFavorited() {
+        // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
@@ -228,12 +243,14 @@ public class UserServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
+        // Act & Assert
         assertThrows(DuplicateValuesException.class, () -> sut.addFavoriteGame(userId, gameId));
     }
 
 //    //unfavorite a game
     @Test
     void unFavoriteGame_ShouldRemoveFavorite_WhenUserMatches() {
+        // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
@@ -246,13 +263,16 @@ public class UserServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
+        // Act
         sut.unFavoriteGame(userId, gameId);
 
+        // Assert
         verify(userRepository).save(user);
     }
 //
     @Test
     void unFavoriteGame_ShouldThrowNotFound_WhenFavoriteNotFound() {
+        // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
@@ -260,16 +280,19 @@ public class UserServiceTest {
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
+        // Act & Assert
         assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
     }
 
     @Test
     void unFavoriteGame_ShouldThrowNOtFound_WhenUserDoesNotMatch() {
+        // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
     }
 }

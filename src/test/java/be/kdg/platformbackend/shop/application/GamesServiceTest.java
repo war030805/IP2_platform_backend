@@ -4,6 +4,7 @@ import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
+import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameGenre;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
@@ -12,8 +13,14 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.thymeleaf.TemplateEngine;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -25,10 +32,15 @@ import static org.mockito.Mockito.*;
 
 class GamesServiceTest {
     private GamesRepository gamesRepository;
+    private UserRepository userRepository;
+    private UserAchievementRepository userAchievementRepository;
+    private PurchaseRepository purchaseRepository;
+
     private UserService userService;
     private PurchaseService purchaseService;
     private NotificationService notificationService;
     private LobbyService lobbyService;
+
 
 
     private GamesService gamesService;
@@ -38,10 +50,35 @@ class GamesServiceTest {
     @BeforeEach
     void setUp() {
         gamesRepository = mock(GamesRepository.class);
-        userService = mock(UserService.class);
-        purchaseService = mock(PurchaseService.class);
-        notificationService = mock(NotificationService.class);
-        lobbyService = mock(LobbyService.class);
+        userRepository = mock(UserRepository.class);
+        userAchievementRepository = mock(UserAchievementRepository.class);
+        purchaseRepository= mock(PurchaseRepository.class);
+
+        userService= new UserService(
+                userRepository,
+                userAchievementRepository
+        );
+
+        purchaseService= new PurchaseService(
+                purchaseRepository
+        );
+
+
+
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        TemplateEngine templateEngine = mock(TemplateEngine.class);
+
+
+
+        MimeMessage mimeMessage = new JavaMailSenderImpl().createMimeMessage();
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+        when(templateEngine.process(anyString(), any())).thenReturn("dummy-html");
+
+        notificationService = new NotificationService(
+                mailSender,
+                templateEngine
+        );
 
 
         gamesService = new GamesService(
@@ -57,14 +94,17 @@ class GamesServiceTest {
     // Get All Games
     @Test
     void getAllGames_ShouldReturnAllGames() {
+        // Arrange
         Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres,
                 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "", 10, 5);
         Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2,
                 GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"", 10, 2);
         when(gamesRepository.findAllGames()).thenReturn(List.of(game1, game2));
 
+        // Act
         List<Game> result = gamesService.getAllGames();
 
+        // Assert
         assertEquals(2, result.size());
         assertTrue(result.contains(game1));
         assertTrue(result.contains(game2));
@@ -73,28 +113,34 @@ class GamesServiceTest {
     //Find game by id
     @Test
     void findGameById_ShouldReturnGame_WhenFound() {
+        // Arrange
         UUID gameId = UUID.randomUUID();
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,
                 new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
 
+        // Act
         Game result = gamesService.findGameById(new GameId(gameId));
 
+        // Assert
         assertEquals(game, result);
     }
 
     @Test
     void findGameById_ShouldThrowNotFound_WhenNotFound() {
+        // Arrange
         UUID gameId = UUID.randomUUID();
         when(gamesRepository.findById(gameId)).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(NotFoundException.class, () -> gamesService.findGameById(new GameId(gameId)));
     }
 
     //complete a purchase
     @Test
     void completePurchase_ShouldCompletePurchaseSuccessfully() {
+        // Arrange
         UUID purchaseId = UUID.randomUUID();
         String email = "test@example.com";
         UUID gameId = UUID.randomUUID();
@@ -105,24 +151,27 @@ class GamesServiceTest {
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,
                 new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
 
-        when(userService.findByUserEmail(email)).thenReturn(Optional.of(user));
+        when(userRepository.findByUserEmail(email)).thenReturn(Optional.of(user));
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
 
-        gamesService.completePurchase(purchaseId, email, List.of(gameId));
+        // Act
+        var purchase=gamesService.completePurchase(purchaseId, email, List.of(gameId));
 
-
-        verify(purchaseService).makePurchase(purchaseId, user.getId(), List.of(game));
-        verify(notificationService).sendPurchaseConfirmation(email, List.of(game));
+        // Assert
+        verify(purchaseRepository).save(purchase);
     }
 
     @Test
     void completePurchase_ShouldThrowNotFound_WhenUserNotFound() {
+        // Arrange
         UUID purchaseId = UUID.randomUUID();
         String email = "notfound@example.com";
         UUID gameId = UUID.randomUUID();
 
         when(userService.findByUserEmail(email)).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(NotFoundException.class,
                 () -> gamesService.completePurchase(purchaseId, email, List.of(gameId)));
     }

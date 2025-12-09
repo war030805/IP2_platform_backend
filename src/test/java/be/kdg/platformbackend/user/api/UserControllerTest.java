@@ -85,10 +85,12 @@ class UserControllerTest {
 
     @Test
     void shouldNotUpdateProfileVisibilitySettingsWhenUserIdIsNotSame() throws Exception {
+        // Arrange
         User user = testHelper.createUser();
         var userId = user.getId();
         User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "");
 
+        // Act & Assert
         mockMvc.perform(
                         patch("/api/users/{userId}/visibility", userId.id())
                                 .with(testHelper.getKeySecured(otherUser.getId()))

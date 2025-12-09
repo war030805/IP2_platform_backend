@@ -28,55 +28,68 @@ class UserServiceUnitTests {
 
     @Test
     void shouldCreateUser() {
+        // Arrange
         User user = new User(
                 new UserId(UUID.randomUUID()),
                 "JohnDoe", "John Doe", "john@test.com", "Bio");
 
+        // Act
         sut.create(user);
 
+        // Assert
         verify(userRepository, times(1)).create(user);
     }
 
     @Test
     void shouldReturnUserWhenFound() {
+        // Arrange
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
         User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio");
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
+        // Act
         User result = sut.findById(userId);
 
+        // Assert
         assertThat(result).isEqualTo(user);
         verify(userRepository, times(1)).findById(userId);
     }
 
     @Test
     void shouldThrowNotFoundExceptionWhenUserNotFound() {
+        // Arrange
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
 
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
+        // Act & Assert
         assertThrows(RuntimeException.class, () -> sut.findById(userId)); // NotFoundException
         verify(userRepository, times(1)).findById(userId);
     }
 
     @Test
     void shouldUpdateUser() {
+        // Arrange
         User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
                 "jane@test.com", "Bio");
 
+        // Act
         sut.update(user);
 
+        // Assert
         verify(userRepository, times(1)).update(user);
     }
 
     @Test
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
+        // Arrange
         User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
                 "jane@test.com", "Bio");
 
+        // Act & Assert
         doThrow(new RuntimeException("DB error")).when(userRepository).update(user);
 
         assertThrows(RuntimeException.class, () -> sut.update(user));

@@ -99,8 +99,8 @@ public class User {
         game.updateHoursUserPlayedGame(hoursPlayed);
     }
 
-    public void addOwnedGames(List<UUID> gameIds) {
-        gameIds.forEach(i -> addOwnedGame(new GameId(i)));
+    public void addOwnedGames(List<GameId> gameIds) {
+        gameIds.forEach(this::addOwnedGame);
     }
 
     public void addFavoriteGame(GameId gameId) {
