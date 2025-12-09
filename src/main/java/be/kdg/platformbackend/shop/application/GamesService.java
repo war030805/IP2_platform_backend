@@ -1,11 +1,14 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
+import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,16 +19,16 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class GamesService {
+public class GamesService implements FacadeGamesService {
     private final GamesRepository games;
-    private final UserService users;
+    private final FacadeUserService users;
 
     private final PurchaseService purchases;
 
     private final NotificationService notifications;
 
 
-    public GamesService(GamesRepository games, UserService users,
+    public GamesService(GamesRepository games, FacadeUserService users,
                         PurchaseService purchases, NotificationService notifications) {
         this.games = games;
         this.users = users;
@@ -42,6 +45,7 @@ public class GamesService {
         return this.games.findAllGames();
     }
 
+    @Override
     public Game findGameById(GameId gameId) {
         return this.games.findById(gameId.id()).orElseThrow(() -> new NotFoundException("game not found"));
     }
@@ -52,18 +56,19 @@ public class GamesService {
                 .collect(Collectors.toList());
     }
 
-    public void completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
+    public Purchase completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
         var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
 
         var games = findGamesById(gameIds);
 
-        user.addOwnedGames(gameIds);
+        users.addOwnedGames(user.getId(), gameIds.stream()
+                .map(GameId::new)
+                .toList());
 
-        purchases.makePurchase(purchaseId, user.getId(), games);
+        var purchase=purchases.makePurchase(purchaseId, user.getId(), games);
 
         notifications.sendPurchaseConfirmation(customerEmail, games);
-
-        users.save(user);
+        return purchase;
     }
 
 

@@ -38,6 +38,7 @@ class PurchaseServiceTest {
 
     @Test
     void makePurchase_ShouldCalculateTotalPrice_Correctly() {
+        // Arrange
         UUID purchaseId = UUID.randomUUID();
         UserId userId = new UserId(UUID.randomUUID());
 
@@ -49,24 +50,30 @@ class PurchaseServiceTest {
 
         ArgumentCaptor<Purchase> purchaseCaptor = ArgumentCaptor.forClass(Purchase.class);
 
+        // Act
         purchaseService.makePurchase(purchaseId, userId, List.of(game1, game2));
 
+        // Assert
         verify(purchaseRepository).save(purchaseCaptor.capture());
 
         Purchase savedPurchase = purchaseCaptor.getValue();
+
 
         assertEquals(new BigDecimal("79.99"), savedPurchase.getTotalPrice().amount());
     }
 
     @Test
     void makePurchase_ShouldHandleEmptyGameList() {
+        // Arrange
         UUID purchaseId = UUID.randomUUID();
         UserId userId = new UserId(UUID.randomUUID());
 
         ArgumentCaptor<Purchase> purchaseCaptor = ArgumentCaptor.forClass(Purchase.class);
 
+        // Act
         purchaseService.makePurchase(purchaseId, userId, List.of());
 
+        // Arrange
         verify(purchaseRepository, times(1)).save(purchaseCaptor.capture());
 
         Purchase savedPurchase = purchaseCaptor.getValue();

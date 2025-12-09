@@ -1,10 +1,10 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.springframework.stereotype.Service;
@@ -17,10 +17,10 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class AchievementService {
-    private final UserService userService;
+    private final FacadeUserService userService;
     private final AchievementsRepository achievementsRepository;
 
-    public AchievementService(UserService userService, AchievementsRepository achievementsRepository) {
+    public AchievementService(FacadeUserService userService, AchievementsRepository achievementsRepository) {
         this.userService = userService;
         this.achievementsRepository = achievementsRepository;
     }
