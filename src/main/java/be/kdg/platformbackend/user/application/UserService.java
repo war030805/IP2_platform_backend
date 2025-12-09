@@ -115,7 +115,6 @@ public class UserService {
 
     @Scheduled(fixedRate = 30000)
     public void checkOfflineUsers() {
-        System.out.println("Dit is de scheduled");
         LocalDateTime threshold = LocalDateTime.now().minusMinutes(5);
         List<User> usersToOffline = users.findAllByLastSeenBefore(threshold);
 

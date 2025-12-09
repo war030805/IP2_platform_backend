@@ -132,36 +132,61 @@ public class JpaUserEntity {
         this.displayname = user.getDisplayName();
         this.email = user.getEmail();
         this.bio = user.getBio();
+        this.level = user.getLevel();
         this.status = user.getStatus();
+        this.lastSeen = user.getLastSeen();
 
-        Map<UUID, JpaUserAchievementEntity> existing = this.userAchievements.stream()
+        Map<UUID, JpaUserAchievementEntity> existingAchievements = this.userAchievements.stream()
                 .collect(Collectors.toMap(
                         e -> e.getId().getAchievementId(),
                         e -> e
                 ));
 
-        List<JpaUserAchievementEntity> updatedList = new ArrayList<>();
-
+        List<JpaUserAchievementEntity> updatedAchievements = new ArrayList<>();
         for (UserAchievement ua : user.getUserAchievements()) {
-
             UUID id = ua.getAchievementId().id();
-
-            if (existing.containsKey(id)) {
-                JpaUserAchievementEntity entity = existing.get(id);
+            if (existingAchievements.containsKey(id)) {
+                JpaUserAchievementEntity entity = existingAchievements.get(id);
                 entity.updateFromDomain(ua);
-                updatedList.add(entity);
-
+                updatedAchievements.add(entity);
             } else {
-                updatedList.add(JpaUserAchievementEntity.fromDomain(ua, user));
+                updatedAchievements.add(JpaUserAchievementEntity.fromDomain(ua, user));
             }
         }
-
         this.userAchievements.clear();
-        this.userAchievements.addAll(updatedList);
+        this.userAchievements.addAll(updatedAchievements);
+
+        Map<UUID, JpaOwnedGameEntity> existingGames = this.ownedGames.stream()
+                .collect(Collectors.toMap(
+                        g -> g.getId().getGameId(),
+                        g -> g
+                ));
+
+        List<JpaOwnedGameEntity> updatedGames = new ArrayList<>();
+        for (var og : user.getOwnedGames()) {
+            UUID gameId = og.getGameId().id();
+            if (existingGames.containsKey(gameId)) {
+                JpaOwnedGameEntity entity = existingGames.get(gameId);
+                entity.update(og);
+                updatedGames.add(entity);
+            } else {
+                updatedGames.add(JpaOwnedGameEntity.fromDomain(og, user));
+            }
+        }
+        this.ownedGames.clear();
+        this.ownedGames.addAll(updatedGames);
+
+        this.favouriteGames.clear();
+        this.favouriteGames.addAll(
+                user.getFavouriteGames().stream()
+                        .map(GameId::id)
+                        .toList()
+        );
 
         if (this.userSettings != null) {
             this.userSettings.updateFromDomain(user.getProfileVisibilitySettings());
+        } else if (user.getProfileVisibilitySettings() != null) {
+            this.userSettings = JpaProfileVisibilityEntity.fromDomain(this, user.getProfileVisibilitySettings());
         }
     }
-
 }

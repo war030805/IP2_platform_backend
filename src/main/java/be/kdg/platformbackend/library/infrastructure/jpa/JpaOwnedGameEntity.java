@@ -8,11 +8,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import lombok.Getter;
 
 @Entity
 @Table(name = "owned_games")
 public class JpaOwnedGameEntity {
     @EmbeddedId
+    @Getter
     private JpaOwnedGameId id;
     @Column
     private int hoursPlayed;

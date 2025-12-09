@@ -19,13 +19,13 @@ Accept: application/json
 
 ###
 
-POST http://localhost:8080/api/games/15ac7349-9995-46e8-8ddb-32f692e6666c/favorites
+POST http://localhost:8080/api/users/23aa1111-0005-46e8-8ddb-32f692e70005/favorites
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
 
 ###
 
-DELETE localhost:8080/api/games/15ac7349-9995-46e8-8ddb-32f692e6666c/favorites
+DELETE http://localhost:8080/api/users/23aa1111-0005-46e8-8ddb-32f692e70005/favorites
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
 
@@ -79,7 +79,7 @@ Authorization: Bearer {{access_token}}
 
 ### stopFriendship
 
-DELETE http://localhost:8080/api/friendship/stopFriendship/a8befecd-694e-4748-b00c-32f692e7000c
+DELETE http://localhost:8080/api/friendship/stopFriendship/56d61a46-e5ee-4127-a911-1c578ee3880b
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer {{access_token}}
