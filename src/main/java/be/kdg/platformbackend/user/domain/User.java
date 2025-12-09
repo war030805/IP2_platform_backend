@@ -7,10 +7,12 @@ import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import lombok.Getter;
+import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.util.*;
 
 @Getter
+@AggregateRoot
 public class User {
     private final UserId id;
     private String username;
@@ -22,9 +24,10 @@ public class User {
     private final Set<GameId> favouriteGames;
     private final List<UserAchievement> userAchievements;
     private final List<OwnedGame> ownedGames;
+    private final ProfileVisibilitySettings profileVisibilitySettings;
 
     public User(UserId id, String username, String displayName, String email, String bio,
-                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames) {
+                List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
         this.id = id;
         this.username = username;
         this.displayName = displayName;
@@ -33,6 +36,10 @@ public class User {
         this.userAchievements = new ArrayList<>(userAchievements);
         this.ownedGames = new ArrayList<>(ownedGames);
         this.favouriteGames = favouriteGames;
+        this.profileVisibilitySettings =
+                profileVisibilitySettings != null
+                        ? profileVisibilitySettings
+                        : new ProfileVisibilitySettings(id);
     }
 
     public User(UserId id, String username, String displayName, String email, String bio) {
@@ -44,6 +51,7 @@ public class User {
         this.userAchievements = new ArrayList<>();
         this.ownedGames = new ArrayList<>();
         this.favouriteGames = new HashSet<>();
+        this.profileVisibilitySettings = new ProfileVisibilitySettings(id);
     }
 
     public void configureUsername(String username) {
@@ -107,5 +115,9 @@ public class User {
         if (!removed) {
             throw gameId.notFound();
         }
+    }
+
+    public void updateProfileVisibilitySettings(ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progress) {
+        this.profileVisibilitySettings.updateSettings(statistics, achievements, progress);
     }
 }

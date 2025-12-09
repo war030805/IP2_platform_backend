@@ -5,9 +5,7 @@ import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.User;
-import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.*;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +32,6 @@ public class UserServiceTest {
     @Mock
     private UserRepository userRepository;
 
-
     @Test
     public void shouldUpDateProgressWhenCurrentProgressIsValid() {
         // Arrange
@@ -57,7 +54,8 @@ public class UserServiceTest {
                 bio,
                 List.of(userAchievement),
                 new ArrayList<>(),
-                new HashSet<>()
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
         given(userRepository.findById(userId)).willReturn(Optional.of(user));
@@ -77,7 +75,8 @@ public class UserServiceTest {
                 bio,
                 List.of(assertUserAchievement),
                 new ArrayList<>(),
-                new HashSet<>()
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
         assertThat(user)
@@ -148,7 +147,8 @@ public class UserServiceTest {
                 bio,
                 List.of(userAchievement),
                 new ArrayList<>(),
-                new HashSet<>()
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
 
         given(userRepository.findById(userId)).willReturn(Optional.of(user));
@@ -170,7 +170,8 @@ public class UserServiceTest {
         var user= new User(userId, "test","test", "email", "bio",
                 new ArrayList<>(),
                 List.of(ownedGame),
-                new HashSet<>()
+                new HashSet<>(),
+                new ProfileVisibilitySettings(userId)
         );
         int newHours = 50;
 
@@ -221,7 +222,8 @@ public class UserServiceTest {
         var user= new User(userId, "test","test", "email", "bio",
                 new ArrayList<>(),
                 new ArrayList<>(),
-                new HashSet<>(List.of(gameId))
+                new HashSet<>(List.of(gameId)),
+                new ProfileVisibilitySettings(userId)
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -238,7 +240,8 @@ public class UserServiceTest {
         var user= new User(userId, "test","test", "email", "bio",
                 new ArrayList<>(),
                 new ArrayList<>(),
-                new HashSet<>(List.of(gameId))
+                new HashSet<>(List.of(gameId)),
+                new ProfileVisibilitySettings(userId)
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));

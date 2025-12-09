@@ -49,6 +49,15 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void save(User user) {
-        jpaUserRepository.save(JpaUserEntity.fromDomain(user));
+        Optional<JpaUserEntity> existingEntity = jpaUserRepository.findById(user.getId().id());
+
+        if (existingEntity.isPresent()) {
+            JpaUserEntity entityToUpdate = existingEntity.get();
+            entityToUpdate.update(user);
+            jpaUserRepository.save(entityToUpdate);
+        } else {
+            JpaUserEntity newEntity = JpaUserEntity.fromDomain(user);
+            jpaUserRepository.save(newEntity);
+        }
     }
 }
