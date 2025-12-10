@@ -172,7 +172,7 @@ class GamesServiceTest {
         String email = "notfound@example.com";
         UUID gameId = UUID.randomUUID();
 
-        when(userService.findByUserEmail(email)).thenReturn(null);
+        when(userService.findByUserEmail(email)).thenReturn(Optional.empty());
 
         // Act & Assert
         assertThrows(NotFoundException.class,
