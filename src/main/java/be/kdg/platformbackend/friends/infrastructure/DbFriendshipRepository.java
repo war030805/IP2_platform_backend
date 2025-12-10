@@ -5,9 +5,7 @@ import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -46,5 +44,11 @@ public class DbFriendshipRepository implements FriendshipRepository {
     @Override
     public void deleteFriendship(Friendship friendship) {
         jpaFriendshipRepository.delete(JpaFriendshipEntity.fromDomain(friendship));
+    }
+
+    @Override
+    public boolean existsByUsers(UserId userId, UserId userId1) {
+        return jpaFriendshipRepository.existsByUserAIdAndUserBId(userId.id(), userId1.id()) ||
+               jpaFriendshipRepository.existsByUserAIdAndUserBId(userId1.id(), userId.id());
     }
 }

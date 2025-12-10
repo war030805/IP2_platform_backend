@@ -63,4 +63,11 @@ public class FriendshipController {
         friendshipService.stopFriendship(new FriendshipId(friendshipId), userId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/isFriend/{otherUserId}")
+    public ResponseEntity<Boolean> isFriend(@AuthenticationPrincipal Jwt token,@PathVariable("otherUserId") UUID otherUserId) {
+        var userId = new UserId(UUID.fromString(token.getSubject()));
+        boolean areFriends = friendshipService.areFriends(userId, new UserId(otherUserId));
+        return ResponseEntity.ok(areFriends);
+    }
 }

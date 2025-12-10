@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.friends.domain;
 
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.user.domain.UserId;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,4 +15,6 @@ public interface FriendshipRepository {
     Optional<Friendship> getFriendshipById(FriendshipId friendshipId);
 
     void deleteFriendship(Friendship friendship);
+
+    boolean existsByUsers(UserId userId, UserId userId1);
 }
