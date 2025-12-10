@@ -3,7 +3,11 @@ package be.kdg.platformbackend;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
+import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteEntity;
+import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteRepository;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shop.domain.game.*;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
@@ -53,6 +57,9 @@ public class TestHelper {
 
     @Autowired
     private JpaOwnedGameRepository jpaOwnedGameRepository;
+
+    @Autowired
+    private JpaLobbyInviteRepository jpaLobbyInviteRepository;
 
 
     public RequestPostProcessor getKeySecured(UserId userId) {
@@ -170,6 +177,7 @@ public class TestHelper {
         jpaGameRepository.deleteAll();
         jpaUserRepository.deleteAll();
         jpaLobbyRepository.deleteAll();
+        jpaLobbyInviteRepository.deleteAll();
     }
 
     public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {
@@ -204,5 +212,31 @@ public class TestHelper {
         var jpaUser= jpaUserRepository.findById(userId.id())
                 .orElseThrow(userId::notFound);
         return jpaUser.toDomain();
+    }
+
+    public LobbyInvite createLobbyInvite(User inviter, User invited, Lobby lobby) {
+        return createLobbyInvite(inviter, invited, lobby, LocalDateTime.now());
+    }
+
+    public LobbyInvite createLobbyInvite(User inviter, User invited, Lobby lobby, LocalDateTime inviteDateTime) {
+        var lobbyInvite= new JpaLobbyInviteEntity(
+                UUID.randomUUID(),
+                lobby.getId().id(),
+                invited.getId().id(),
+                inviter.getId().id(),
+                inviteDateTime,
+                false,
+                false
+        );
+
+        jpaLobbyInviteRepository.save(lobbyInvite);
+
+        return lobbyInvite.toDomain();
+    }
+
+    public LobbyInvite getLobbyInvite(LobbyInviteId lobbyInviteId) {
+        return jpaLobbyInviteRepository.findById(lobbyInviteId.id())
+                .map(JpaLobbyInviteEntity::toDomain)
+                .orElseThrow(lobbyInviteId::notFound);
     }
 }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: Arial, sans-serif; background-color: #0A1F44; color: #ffffff; margin:0; padding:0;">
+<div style="max-width:600px; margin:auto; padding:20px; background-color:#0A1F44;">
+
+    <h1 style="text-align:center; color:#ffffff;">You have a new Lobby Invite!</h1>
+
+    <p style="color:#ffffff;">
+        Hey there!<br>
+        <span style="font-weight:bold;" th:text="${inviterName}">Friend Name</span>
+        invited you to join a lobby in
+        <span style="font-weight:bold;" th:text="${gameName}">Game Name</span>.
+    </p>
+
+    <div style="background-color:#142B5D; padding:15px; border-radius:10px; margin-top:20px;">
+        <h3 style="margin-top:0; color:#ffffff;">Lobby details</h3>
+        <p style="color:#cccccc; margin:0;">
+            Invited by:
+            <span style="font-weight:bold;" th:text="${inviterName}">Friend Name</span><br/>
+            Game:
+            <span style="font-weight:bold;" th:text="${gameName}">Game Name</span>
+        </p>
+    </div>
+
+    <div style="background-color:#142B5D; padding:15px; border-radius:10px; margin-top:20px;">
+        <h3 style="margin-top:0; color:#ffffff;">What’s next?</h3>
+        <p style="color:#cccccc; margin:0;">
+            Click the button below to jump straight into the lobby and start playing with your friend.
+        </p>
+    </div>
+
+    <div style="text-align:center; margin-top:25px;">
+        <a th:href="${lobbyUrl}"
+           style="background-color:#00FF00; color:#0A1F44; padding:12px 20px; text-decoration:none;
+                  border-radius:8px; font-weight:bold; font-size:1.1em; display:inline-block;">
+            Join Lobby
+        </a>
+    </div>
+
+    <hr style="border-color:#ffffff; margin-top:30px;"/>
+
+    <p style="margin-top:20px; font-size:0.8em; color:#aaaaaa;">
+        See you in the game!<br/>
+        <b>Vapor Gaming Platform</b>
+    </p>
+</div>
+</body>
+</html>
