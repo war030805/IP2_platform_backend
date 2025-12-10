@@ -12,6 +12,7 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
@@ -25,6 +26,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -76,6 +78,7 @@ public class TestHelper {
                 "url",
                 100,
                 10);
+
     }
 
     public Game createGame(String name, String description, String image, List<GameGenre> genres, int rating,
@@ -101,10 +104,10 @@ public class TestHelper {
     }
 
     public User createUser() {
-        return createUser("username", "dis", "email","bio");
+        return createUser("username", "dis", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
     }
 
-    public User createUser(String username, String displayname, String email, String bio) {
+    public User createUser(String username, String displayname, String email, String bio,double level,UserStatus status, LocalDateTime lastSeen) {
         UserId userId = new UserId(UUID.randomUUID());
 
         User domainUser = new User(
@@ -112,7 +115,10 @@ public class TestHelper {
                 username,
                 displayname,
                 email,
-                bio
+                bio,
+                level,
+                status,
+                lastSeen
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);

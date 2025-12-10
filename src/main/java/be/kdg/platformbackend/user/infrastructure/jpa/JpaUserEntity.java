@@ -5,12 +5,17 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -24,10 +29,17 @@ public class JpaUserEntity {
     private String username;
     @Column
     private String displayname;
-    @Column
+    @Column(nullable = false)
     private String email;
-    @Column
+    @Column(nullable = false)
     private String bio;
+    @Column(nullable = false)
+    private double level;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserStatus status=UserStatus.OFFLINE;
+    @Column(nullable = false)
+    private LocalDateTime lastSeen =  LocalDateTime.of(1970, 1, 1, 0, 0);;
 
     @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JoinColumn(name = "user_id")
@@ -48,18 +60,18 @@ public class JpaUserEntity {
     protected JpaUserEntity() {
     }
 
-    public JpaUserEntity(UUID id, String username, String displayname, String email, String bio,
-                         List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames,
-                         List<UUID> favouriteGames, JpaProfileVisibilityEntity userSettings) {
-        this.id = id;
+    public JpaUserEntity(UUID id, String username, String displayName, String email, String bio, double level, UserStatus userStatus, LocalDateTime lastSeen, List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames, List<UUID> favouriteGames) {
+        this.id=id;
         this.username = username;
-        this.displayname = displayname;
-        this.email = email;
-        this.bio = bio;
-        this.userAchievements = userAchievements;
+        this.displayname=displayName;
+        this.email=email;
+        this.bio=bio;
+        this.level=level;
+        this.status=userStatus;
+        this.lastSeen=lastSeen;
+        this.userAchievements=userAchievements;
         this.ownedGames = ownedGames;
         this.favouriteGames = favouriteGames;
-        this.userSettings = userSettings;
     }
 
     public User toDomain() {
@@ -69,6 +81,9 @@ public class JpaUserEntity {
                 this.displayname,
                 this.email,
                 this.bio,
+                this.level,
+                this.status,
+                this.lastSeen,
                 userAchievements.stream()
                         .map(JpaUserAchievementEntity::toDomain)
                         .toList(),
@@ -91,6 +106,9 @@ public class JpaUserEntity {
                 user.getDisplayName(),
                 user.getEmail(),
                 user.getBio(),
+                user.getLevel(),
+                user.getStatus() != null ? user.getStatus() : UserStatus.OFFLINE,
+                user.getLastSeen() != null ? user.getLastSeen() :  LocalDateTime.of(1970, 1, 1, 0, 0),
                 user.getUserAchievements().stream()
                         .map(ua -> JpaUserAchievementEntity.fromDomain(ua, user))
                         .toList(),
@@ -99,8 +117,7 @@ public class JpaUserEntity {
                         .toList(),
                 user.getFavouriteGames().stream()
                         .map(GameId::id)
-                        .toList(),
-                null
+                        .toList()
         );
 
         entity.setUserSettings(
@@ -115,13 +132,61 @@ public class JpaUserEntity {
         this.displayname = user.getDisplayName();
         this.email = user.getEmail();
         this.bio = user.getBio();
-        this.userAchievements.addAll(
-                user.getUserAchievements().stream()
-                        .map(userAchievement -> JpaUserAchievementEntity.fromDomain(userAchievement, user))
+        this.level = user.getLevel();
+        this.status = user.getStatus();
+        this.lastSeen = user.getLastSeen();
+
+        Map<UUID, JpaUserAchievementEntity> existingAchievements = this.userAchievements.stream()
+                .collect(Collectors.toMap(
+                        e -> e.getId().getAchievementId(),
+                        e -> e
+                ));
+
+        List<JpaUserAchievementEntity> updatedAchievements = new ArrayList<>();
+        for (UserAchievement ua : user.getUserAchievements()) {
+            UUID id = ua.getAchievementId().id();
+            if (existingAchievements.containsKey(id)) {
+                JpaUserAchievementEntity entity = existingAchievements.get(id);
+                entity.updateFromDomain(ua);
+                updatedAchievements.add(entity);
+            } else {
+                updatedAchievements.add(JpaUserAchievementEntity.fromDomain(ua, user));
+            }
+        }
+        this.userAchievements.clear();
+        this.userAchievements.addAll(updatedAchievements);
+
+        Map<UUID, JpaOwnedGameEntity> existingGames = this.ownedGames.stream()
+                .collect(Collectors.toMap(
+                        g -> g.getId().getGameId(),
+                        g -> g
+                ));
+
+        List<JpaOwnedGameEntity> updatedGames = new ArrayList<>();
+        for (var og : user.getOwnedGames()) {
+            UUID gameId = og.getGameId().id();
+            if (existingGames.containsKey(gameId)) {
+                JpaOwnedGameEntity entity = existingGames.get(gameId);
+                entity.update(og);
+                updatedGames.add(entity);
+            } else {
+                updatedGames.add(JpaOwnedGameEntity.fromDomain(og, user));
+            }
+        }
+        this.ownedGames.clear();
+        this.ownedGames.addAll(updatedGames);
+
+        this.favouriteGames.clear();
+        this.favouriteGames.addAll(
+                user.getFavouriteGames().stream()
+                        .map(GameId::id)
                         .toList()
         );
+
         if (this.userSettings != null) {
             this.userSettings.updateFromDomain(user.getProfileVisibilitySettings());
+        } else if (user.getProfileVisibilitySettings() != null) {
+            this.userSettings = JpaProfileVisibilityEntity.fromDomain(this, user.getProfileVisibilitySettings());
         }
     }
 }

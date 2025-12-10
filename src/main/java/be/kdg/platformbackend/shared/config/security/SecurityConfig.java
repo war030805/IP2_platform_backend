@@ -31,13 +31,15 @@ public class SecurityConfig {
                 .authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers(HttpMethod.POST,"/api/users").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/users/*").permitAll()
-                        .requestMatchers(HttpMethod.PUT,"/api/users").authenticated()
+                        .requestMatchers(HttpMethod.PUT,"/api/users/**").authenticated()
                         .requestMatchers(HttpMethod.GET,"/api/games/**").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/games/favorites").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/games").authenticated()
                         .requestMatchers(HttpMethod.DELETE,"/api/games").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/payments/paid").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/analytics/platform-analytics").permitAll()
+                        .requestMatchers(HttpMethod.DELETE,"/api/friendship/**").authenticated()
+                        .requestMatchers(HttpMethod.POST,"/api/friendship/**").authenticated()
                         .anyRequest().authenticated()
                 ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));

@@ -8,6 +8,8 @@ import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -40,6 +42,16 @@ public class DbUserRepository implements UserRepository {
     @Override
     public void deleteAll() {
         jpaUserRepository.deleteAll();
+    }
+
+    @Override
+    public List<User> findAll() {
+        return jpaUserRepository.findAll().stream().map(JpaUserEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<User> findAllByLastSeenBefore(LocalDateTime threshold) {
+        return jpaUserRepository.findAllByLastSeenBefore(threshold).stream().map(JpaUserEntity::toDomain).toList();
     }
 
     @Override

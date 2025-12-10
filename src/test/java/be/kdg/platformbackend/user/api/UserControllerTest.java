@@ -4,6 +4,7 @@ import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -88,7 +90,7 @@ class UserControllerTest {
         // Arrange
         User user = testHelper.createUser();
         var userId = user.getId();
-        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "");
+        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "bio",1,UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(

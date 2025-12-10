@@ -4,12 +4,14 @@ import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import jakarta.persistence.*;
+import lombok.Getter;
 
 @Entity
 @Table(name = "user_achievements")
 public class JpaUserAchievementEntity {
 
     @EmbeddedId
+    @Getter
     private JpaUserAchievementId id;
 
     @Column(nullable = false)
@@ -43,5 +45,10 @@ public class JpaUserAchievementEntity {
                 maxProgress,
                 new AchievementId(id.getAchievementId())
         );
+    }
+
+    public void updateFromDomain(UserAchievement domain) {
+        this.currentProgress = domain.getCurrentProgress();
+        this.maxProgress = domain.getMaxProgress();
     }
 }

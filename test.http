@@ -3,7 +3,7 @@
 POST http://localhost:8181/realms/integratie_j3/protocol/openid-connect/token HTTP/1.1
 Content-Type: application/x-www-form-urlencoded
 
-client_id=backend-client&client_secret=Yht2mkTY0HjHwbbcesGz9lMPACzVDsql&username=user&password=password&grant_type=password&scope=openid
+client_id=backend-client&client_secret=WQ12FLOvogKN93DSy62Zd2ofUBLTQneU&username=user&password=password&grant_type=password&scope=openid
 
 //saving the access token
 > {%
@@ -19,13 +19,13 @@ Accept: application/json
 
 ###
 
-POST http://localhost:8080/api/games/15ac7349-9995-46e8-8ddb-32f692e6666c/favorites
+POST http://localhost:8080/api/users/23aa1111-0005-46e8-8ddb-32f692e70005/favorites
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
 
 ###
 
-DELETE localhost:8080/api/games/15ac7349-9995-46e8-8ddb-32f692e6666c/favorites
+DELETE http://localhost:8080/api/users/23aa1111-0005-46e8-8ddb-32f692e70005/favorites
 Content-Type: application/json
 Authorization: Bearer {{access_token}}
 
@@ -47,3 +47,39 @@ Authorization: Bearer {{access_token}}
   "userId": "12db7349-9995-46e8-8ddb-32f692e7000c",
   "timestamp": "2025-11-27T16:30:00"
 }
+
+
+### get friendships of active user
+
+GET http://localhost:8080/api/friendship
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### Get friendrequests of active user
+
+GET http://localhost:8080/api/friendship/receivedRequests
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### remove friendRequest
+
+DELETE http://localhost:8080/api/friendship/deleteRequest/a8befecd-694e-4748-b00c-32f692e7000c
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### Accept FriendRequest
+
+POST http://localhost:8080/api/friendship/acceptRequest/a8befecd-694e-4748-b00c-32f692e7000c
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}
+
+### stopFriendship
+
+DELETE http://localhost:8080/api/friendship/stopFriendship/56d61a46-e5ee-4127-a911-1c578ee3880b
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{access_token}}

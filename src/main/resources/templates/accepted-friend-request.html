@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body style="font-family: Arial, sans-serif; background-color: #0A1F44; color: #ffffff; margin:0; padding:0;">
+<div style="max-width:600px; margin:auto; padding:20px; background-color:#0A1F44;">
+
+    <h1 style="text-align:center; color:#ffffff;">You have a new Friend!</h1>
+
+    <p style="color:#ffffff;">
+        YAY!!!<br>
+        <span style="font-weight:bold;" th:text="${friendName}"></span> accepted your friend-request!.
+    </p>
+
+    <div style="background-color:#142B5D; padding:15px; border-radius:10px; margin-top:20px;">
+        <h3 style="margin-top:0; color:#ffffff;">What’s next?</h3>
+        <p style="color:#cccccc; margin:0;">
+            Click the button below to view profile or start chatting with your new Friend!.
+        </p>
+    </div>
+
+    <div style="text-align:center; margin-top:25px;">
+        <a th:href="${userPageUrl}"
+           style="background-color:#00FF00; color:#0A1F44; padding:12px 20px; text-decoration:none;
+                  border-radius:8px; font-weight:bold; font-size:1.1em; display:inline-block;">
+            View Friends Profile
+        </a>
+    </div>
+
+    <hr style="border-color:#ffffff; margin-top:30px;"/>
+
+    <p style="margin-top:20px; font-size:0.8em; color:#aaaaaa;">
+        Special thanks from <b>Vapor Gaming Platform</b><br/>
+    </p>
+</div>
+</body>
+</html>

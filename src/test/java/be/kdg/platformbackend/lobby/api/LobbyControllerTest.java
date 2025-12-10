@@ -4,6 +4,9 @@ import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -14,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -41,7 +45,7 @@ class LobbyControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",1, UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game);
 
         // Act & Assert
@@ -67,7 +71,7 @@ class LobbyControllerTest {
     @Test
     void shouldNotJoinLobbyLobbyNotExist() throws Exception {
         // Arrange
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",1, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join", UUID.randomUUID().toString())
@@ -83,7 +87,7 @@ class LobbyControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         // Act & Assert
@@ -112,8 +116,8 @@ class LobbyControllerTest {
                 2
         );
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio");
-        var user2= testHelper.createUser("test124", "test", "email","bio");
+        var user= testHelper.createUser("test12", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
+        var user2= testHelper.createUser("test124", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         // Act & Assert
