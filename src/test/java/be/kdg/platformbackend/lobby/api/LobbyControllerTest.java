@@ -45,7 +45,7 @@ class LobbyControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user= testHelper.createUser("test12", "test", "email","bio",1, UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game);
 
         // Act & Assert
@@ -71,7 +71,7 @@ class LobbyControllerTest {
     @Test
     void shouldNotJoinLobbyLobbyNotExist() throws Exception {
         // Arrange
-        var user= testHelper.createUser("test12", "test", "email","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user= testHelper.createUser("test12", "test", "email","bio",1, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(post("/api/lobby/{lobbyId}/join", UUID.randomUUID().toString())
@@ -87,7 +87,7 @@ class LobbyControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user= testHelper.createUser("test12", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         // Act & Assert
@@ -116,8 +116,8 @@ class LobbyControllerTest {
                 2
         );
         var host = testHelper.createUser();
-        var user= testHelper.createUser("test12", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
-        var user2= testHelper.createUser("test124", "test", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user= testHelper.createUser("test12", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
+        var user2= testHelper.createUser("test124", "test", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
         var lobby = testHelper.createLobby(host, game, List.of(user));
 
         // Act & Assert

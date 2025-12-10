@@ -68,7 +68,7 @@ class GamesControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var user = testHelper.createUser();
-        var user2 = testHelper.createUser("user2", "user2 name", "mail2","bio", UserStatus.OFFLINE, LocalDateTime.MIN);
+        var user2 = testHelper.createUser("user2", "user2 name", "mail2","bio",1,UserStatus.ONLINE, LocalDateTime.now());
 
         Achievement achievement = testHelper.createAchievement(game, "name1", "des1", 100,10);
 

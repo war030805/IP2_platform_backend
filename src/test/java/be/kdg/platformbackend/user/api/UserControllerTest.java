@@ -90,7 +90,7 @@ class UserControllerTest {
         // Arrange
         User user = testHelper.createUser();
         var userId = user.getId();
-        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "", UserStatus.OFFLINE, LocalDateTime.MIN);
+        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "bio",1,UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(

@@ -9,6 +9,7 @@ import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -40,7 +42,7 @@ public class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        sut= new UserService(userRepository, userAchievementRepository);
+        sut = new UserService(userRepository, userAchievementRepository);
     }
 
     @Test
@@ -49,20 +51,27 @@ public class UserServiceTest {
         AchievementId achievementId = AchievementId.random();
         int maxProgress = 100;
         int currentProgress = 0;
-        var userAchievement= new UserAchievement(currentProgress, maxProgress, achievementId);
-        UserId userId= UserId.random();
+        var userAchievement = new UserAchievement(currentProgress, maxProgress, achievementId);
+        UserId userId = UserId.random();
 
-        var username="username";
-        var displayName="displayName";
-        var email="email";
-        var bio="bio";
+        var username = "username";
+        var displayName = "displayName";
+        var email = "email";
+        var bio = "bio";
+        var level = 1;
 
-        var user=new User(
+        var status = UserStatus.ONLINE;
+        var lastSeen = LocalDateTime.now();
+
+        var user = new User(
                 userId,
                 username,
                 displayName,
                 email,
                 bio,
+                level,
+                status,
+                lastSeen,
                 List.of(userAchievement),
                 new ArrayList<>(),
                 new HashSet<>(),
@@ -76,15 +85,18 @@ public class UserServiceTest {
         sut.updateAchievementProgress(userId, achievementId, changeProgress);
 
         // Assert
-        var assertUserAchievement= new UserAchievement(changeProgress, maxProgress, achievementId);
+        var assertUserAchievement = new UserAchievement(changeProgress, maxProgress, achievementId);
 
-        var assertUser= new User(
+        var assertUser = new User(
                 userId,
                 username,
                 displayName,
                 email,
                 bio,
-                List.of(assertUserAchievement),
+                level,
+                status,
+                lastSeen,
+                List.of(userAchievement),
                 new ArrayList<>(),
                 new HashSet<>(),
                 new ProfileVisibilitySettings(userId)
@@ -99,7 +111,7 @@ public class UserServiceTest {
     public void shouldNotUpDateProgressWhenUserNotExists() {
         // Arrange
         AchievementId achievementId = AchievementId.random();
-        UserId userId= UserId.random();
+        UserId userId = UserId.random();
 
         given(userRepository.findById(userId)).willReturn(Optional.empty());
 
@@ -114,19 +126,26 @@ public class UserServiceTest {
     public void shouldNotUpDateProgressWhenUserAchievementNotExists() {
         // Arrange
         AchievementId achievementId = AchievementId.random();
-        UserId userId= UserId.random();
+        UserId userId = UserId.random();
 
-        var username="username";
-        var displayName="displayName";
-        var email="email";
-        var bio="bio";
+        var username = "username";
+        var displayName = "displayName";
+        var email = "email";
+        var bio = "bio";
+        var level = 1;
 
-        var user=new User(
+        var status = UserStatus.ONLINE;
+        var lastSeen = LocalDateTime.now();
+
+        var user = new User(
                 userId,
                 username,
                 displayName,
                 email,
-                bio
+                bio,
+                level,
+                status,
+                lastSeen
         );
 
         given(userRepository.findById(userId)).willReturn(Optional.of(user));
@@ -142,20 +161,27 @@ public class UserServiceTest {
         AchievementId achievementId = AchievementId.random();
         int maxProgress = 100;
         int currentProgress = 0;
-        var userAchievement= new UserAchievement(currentProgress, maxProgress, achievementId);
-        UserId userId= UserId.random();
+        var userAchievement = new UserAchievement(currentProgress, maxProgress, achievementId);
+        UserId userId = UserId.random();
 
-        var username="username";
-        var displayName="displayName";
-        var email="email";
-        var bio="bio";
+        var username = "username";
+        var displayName = "displayName";
+        var email = "email";
+        var bio = "bio";
+        var level = 1;
 
-        var user=new User(
+        var status = UserStatus.ONLINE;
+        var lastSeen = LocalDateTime.now();
+
+        var user = new User(
                 userId,
                 username,
                 displayName,
                 email,
                 bio,
+                level,
+                status,
+                lastSeen,
                 List.of(userAchievement),
                 new ArrayList<>(),
                 new HashSet<>(),
@@ -177,8 +203,8 @@ public class UserServiceTest {
         var gameId = GameId.random();
 
 
-        OwnedGame ownedGame = new OwnedGame(gameId,10);
-        var user= new User(userId, "test","test", "email", "bio",
+        OwnedGame ownedGame = new OwnedGame(gameId, 10);
+        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now(),
                 new ArrayList<>(),
                 List.of(ownedGame),
                 new HashSet<>(),
@@ -217,7 +243,7 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user= new User(userId, "test","test", "email", "bio");
+        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -234,30 +260,42 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user= new User(userId, "test","test", "email", "bio",
+        var favorites = new HashSet<GameId>();
+        favorites.add(gameId);
+
+        var user = new User(
+                userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE,
+                LocalDateTime.now(),
                 new ArrayList<>(),
                 new ArrayList<>(),
-                new HashSet<>(List.of(gameId)),
+                favorites,
                 new ProfileVisibilitySettings(userId)
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act & Assert
-        assertThrows(DuplicateValuesException.class, () -> sut.addFavoriteGame(userId, gameId));
+        assertThrows(DuplicateValuesException.class,
+                () -> sut.addFavoriteGame(userId, gameId)
+        );
     }
 
-//    //unfavorite a game
+    //unfavorite a game
     @Test
     void unFavoriteGame_ShouldRemoveFavorite_WhenUserMatches() {
         // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user= new User(userId, "test","test", "email", "bio",
+        var favorites = new HashSet<GameId>();
+        favorites.add(gameId);
+
+        var user = new User(
+                userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE,
+                LocalDateTime.now(),
                 new ArrayList<>(),
                 new ArrayList<>(),
-                new HashSet<>(List.of(gameId)),
+                favorites,
                 new ProfileVisibilitySettings(userId)
         );
 
@@ -269,14 +307,15 @@ public class UserServiceTest {
         // Assert
         verify(userRepository).save(user);
     }
-//
+
+
     @Test
     void unFavoriteGame_ShouldThrowNotFound_WhenFavoriteNotFound() {
         // Arrange
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user= new User(userId, "test","test", "email", "bio");
+        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 

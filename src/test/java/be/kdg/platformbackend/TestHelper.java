@@ -104,10 +104,10 @@ public class TestHelper {
     }
 
     public User createUser() {
-        return createUser("username", "dis", "email","bio",UserStatus.OFFLINE, LocalDateTime.MIN);
+        return createUser("username", "dis", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
     }
 
-    public User createUser(String username, String displayname, String email, String bio,UserStatus status, LocalDateTime lastSeen) {
+    public User createUser(String username, String displayname, String email, String bio,double level,UserStatus status, LocalDateTime lastSeen) {
         UserId userId = new UserId(UUID.randomUUID());
 
         User domainUser = new User(
@@ -116,6 +116,7 @@ public class TestHelper {
                 displayname,
                 email,
                 bio,
+                level,
                 status,
                 lastSeen
         );

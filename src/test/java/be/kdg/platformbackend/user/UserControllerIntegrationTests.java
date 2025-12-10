@@ -2,6 +2,7 @@ package be.kdg.platformbackend.user;
 
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.infrastructure.DbUserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,7 +45,7 @@ class UserControllerIntegrationTests {
     void addUser_shouldReturnOkAndPersistUser() throws Exception {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio");
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(post("/api/users")
@@ -57,7 +59,7 @@ class UserControllerIntegrationTests {
     @Test
     void getUserById_shouldReturnUser() throws Exception {
         // Arrange
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe", "jane@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()),"JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
         userRepository.create(user);
 
         // Act & Assert

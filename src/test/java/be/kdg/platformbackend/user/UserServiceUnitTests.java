@@ -4,12 +4,14 @@ import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -29,9 +31,8 @@ class UserServiceUnitTests {
     @Test
     void shouldCreateUser() {
         // Arrange
-        User user = new User(
-                new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act
         sut.create(user);
@@ -45,8 +46,8 @@ class UserServiceUnitTests {
         // Arrange
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
-        User user = new User(userId, "JohnDoe", "John Doe", "john@test.com", "Bio");
-
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -73,8 +74,8 @@ class UserServiceUnitTests {
     @Test
     void shouldUpdateUser() {
         // Arrange
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
-                "jane@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act
         sut.update(user);
@@ -86,8 +87,9 @@ class UserServiceUnitTests {
     @Test
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
         // Arrange
-        User user = new User(new UserId(UUID.randomUUID()), "JaneDoe", "Jane Doe",
-                "jane@test.com", "Bio");
+        User user = new User(new UserId(UUID.randomUUID()),
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
+
 
         // Act & Assert
         doThrow(new RuntimeException("DB error")).when(userRepository).update(user);
