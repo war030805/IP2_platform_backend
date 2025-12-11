@@ -109,4 +109,32 @@ class UserControllerTest {
                 .andExpect(status().isInternalServerError());
     }
 
+    @Test
+    void shouldUpdateProfileVisibilitySettingsToFriendsOnly() throws Exception {
+        //Arrange
+        User user = testHelper.createUser();
+        var userId = user.getId();
+
+        //Act & Assert
+        mockMvc.perform(
+                        patch("/api/users/{userId}/visibility", userId.id())
+                                .with(testHelper.getKeySecured(userId))
+                                .accept(MediaType.APPLICATION_JSON)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {
+                                            "statistics": "FRIENDS_ONLY",
+                                            "achievements": "FRIENDS_ONLY",
+                                            "progress": "FRIENDS_ONLY"
+                                        }
+                                        """))
+                .andDo(print())
+                .andExpect(status().isOk());
+
+        User updatedUser = testHelper.getUser(userId);
+        assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getStatistics());
+        assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getAchievements());
+        assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getProgress());
+    }
+
 }
