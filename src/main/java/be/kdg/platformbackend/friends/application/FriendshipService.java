@@ -140,7 +140,7 @@ public class FriendshipService {
         friendshipRepository.deleteFriendship(friendship);
     }
 
-    public boolean areFriends(UserId userId, UserId userId1) {
-        return friendshipRepository.existsByUsers(userId, userId1);
+    public boolean areFriends(UserId userId, UserId otherUserId) {
+        return friendshipRepository.existsByUsers(userId, otherUserId);
     }
 }

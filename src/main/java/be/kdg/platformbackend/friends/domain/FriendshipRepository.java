@@ -16,5 +16,5 @@ public interface FriendshipRepository {
 
     void deleteFriendship(Friendship friendship);
 
-    boolean existsByUsers(UserId userId, UserId userId1);
+    boolean existsByUsers(UserId userId, UserId otherUserId);
 }

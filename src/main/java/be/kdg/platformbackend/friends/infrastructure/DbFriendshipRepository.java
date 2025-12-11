@@ -47,8 +47,8 @@ public class DbFriendshipRepository implements FriendshipRepository {
     }
 
     @Override
-    public boolean existsByUsers(UserId userId, UserId userId1) {
-        return jpaFriendshipRepository.existsByUserAIdAndUserBId(userId.id(), userId1.id()) ||
-               jpaFriendshipRepository.existsByUserAIdAndUserBId(userId1.id(), userId.id());
+    public boolean existsByUsers(UserId userId, UserId otherUserId) {
+        return jpaFriendshipRepository.existsByUserAIdAndUserBId(userId.id(), otherUserId.id()) ||
+               jpaFriendshipRepository.existsByUserAIdAndUserBId(otherUserId.id(), userId.id());
     }
 }
