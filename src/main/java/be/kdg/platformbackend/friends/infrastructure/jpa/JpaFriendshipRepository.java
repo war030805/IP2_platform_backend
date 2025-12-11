@@ -8,5 +8,5 @@ import java.util.UUID;
 public interface JpaFriendshipRepository extends JpaRepository<JpaFriendshipEntity, UUID> {
     List<JpaFriendshipEntity> findByUserAIdOrUserBId(UUID userAId, UUID userBId);
 
-    boolean existsByUserAIdAndUserBId(UUID id, UUID id1);
+    boolean existsByUserAIdAndUserBId(UUID id, UUID ohterId);
 }
