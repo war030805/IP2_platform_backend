@@ -87,7 +87,7 @@ public class UserController {
     @PostMapping("/{gameId}/favorites")
     public void addUserFavorite(@AuthenticationPrincipal Jwt token, @PathVariable UUID gameId) {
         var gameIdo=new GameId(gameId);
-        gamesService.findGameById(gameIdo); //om te checken dat die wel bestaat
+        gamesService.findGameById(gameIdo);
         userService.addFavoriteGame(UserId.createFromToken(token), gameIdo);
 
     }
@@ -98,7 +98,6 @@ public class UserController {
     }
 
     @PatchMapping("/{userId}/visibility")
-    @PreAuthorize("hasAuthority('user')")
     public void updateProfileVisibility(@AuthenticationPrincipal Jwt token, @PathVariable UUID userId, @RequestBody ProfileVisibilityDto visibilityDto) {
         var accessingUserId = UserId.fromToken(token);
         if (!accessingUserId.id().equals(userId)) {
