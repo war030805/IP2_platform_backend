@@ -43,10 +43,12 @@ public class UserController {
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('user')")
     public ResponseEntity<Void> updateUser(@AuthenticationPrincipal Jwt token, @RequestBody UserDto user) {
         if (authenticateAccessingUser(token, user))
             throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
+
+        userService.update(user.toDomain());
+
         return ResponseEntity.ok().build();
     }
 
