@@ -74,12 +74,7 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '508f2de4-4743-42b2-9a31-e2d259d0856b', 0),
-
-                                                            ('a8207180-13fa-410e-8def-8583f394e5bf', '508f2de4-4743-42b2-9a31-e2d259d0856b', 0);
+                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0005-46e8-8ddb-32f692e70005', 12);
 
 INSERT INTO lobbies(id, game_id, host, status, max_players, min_players)
 VALUES ('27269471-3dd7-4447-8bf3-9c9a41f53d48',
