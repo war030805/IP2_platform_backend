@@ -31,10 +31,10 @@ public class User {
     private List<OwnedGame> ownedGames = new ArrayList<>();
     private ProfileVisibilitySettings profileVisibilitySettings;
 
-    public User(UserId userId, String username, String displayname, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
+    public User(UserId userId, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
         this.id=userId;
         this.username = username;
-        this.displayName = displayname;
+        this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
         this.level = level;
@@ -49,7 +49,7 @@ public class User {
     public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen) {
         this.id=id;
         this.username = username;
-        this.displayName = displayName;
+        this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
         this.level=level;
