@@ -5,6 +5,7 @@ import java.util.UUID;
 public record LobbyInviteDto(
         String inviterName,
         UUID lobbyId,
-        String gameName
+        String gameName,
+        UUID id
 ) {
 }

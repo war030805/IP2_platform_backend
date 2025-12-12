@@ -42,7 +42,7 @@ public class JpaLobbyInviteEntity {
 
     public static JpaLobbyInviteEntity fromDomain(LobbyInvite lobbyInvite) {
         return new JpaLobbyInviteEntity(
-                lobbyInvite.getLobbyInviteId().id(),
+                lobbyInvite.getId().id(),
                 lobbyInvite.getLobbyId().id(),
                 lobbyInvite.getInvitedId().id(),
                 lobbyInvite.getInviterId().id(),

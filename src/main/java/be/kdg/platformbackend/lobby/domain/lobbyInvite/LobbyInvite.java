@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @Getter
 @Entity
 public class LobbyInvite {
-    private final LobbyInviteId lobbyInviteId;
+    private final LobbyInviteId id;
     private final LobbyId lobbyId;
     private final UserId invitedId;
     private final UserId inviterId;
@@ -19,7 +19,7 @@ public class LobbyInvite {
     private boolean seen;
 
     public LobbyInvite(LobbyInviteId lobbyInviteId, LobbyId lobbyId, UserId invitedId, UserId inviterId, LocalDateTime inviteDateTime, boolean accepted, boolean seen) {
-        this.lobbyInviteId = lobbyInviteId;
+        this.id = lobbyInviteId;
         this.lobbyId = lobbyId;
         this.invitedId = invitedId;
         this.inviterId = inviterId;
@@ -29,7 +29,7 @@ public class LobbyInvite {
     }
 
     public LobbyInvite(UserId invitedId, UserId inviterId, LobbyId lobbyId) {
-        lobbyInviteId= LobbyInviteId.random();
+        id = LobbyInviteId.random();
         this.invitedId = invitedId;
         this.inviterId = inviterId;
         this.lobbyId = lobbyId;

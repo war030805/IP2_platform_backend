@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.lobby.infrastructure;
 
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteRepository;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbLobbyInviteRepository implements LobbyInviteRepository {
@@ -39,5 +41,11 @@ public class DbLobbyInviteRepository implements LobbyInviteRepository {
                 .map(JpaLobbyInviteEntity::fromDomain)
                 .toList()
         );
+    }
+
+    @Override
+    public Optional<LobbyInvite> findById(LobbyInviteId lobbyInviteId) {
+        return jpaLobbyInviteRepository.findById(lobbyInviteId.id())
+                .map(JpaLobbyInviteEntity::toDomain);
     }
 }

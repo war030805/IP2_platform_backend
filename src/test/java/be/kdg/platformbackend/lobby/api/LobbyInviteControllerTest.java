@@ -1,7 +1,6 @@
 package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
-import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyInviteDto;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -148,8 +147,8 @@ class LobbyInviteControllerTest {
 
         var lobby = testHelper.createLobby(inviter, game);
 
-        var lobbyInvite1 =testHelper.createLobbyInvite(inviter, invited, lobby);
-        var lobbyInvite2=testHelper.createLobbyInvite(inviter, invited, lobby);
+        testHelper.createLobbyInvite(inviter, invited, lobby);
+        testHelper.createLobbyInvite(inviter, invited, lobby);
 
 
         var result=mockMvc.perform(get("/api/lobby-invite/last10")
@@ -179,11 +178,7 @@ class LobbyInviteControllerTest {
         );
 
 
-        LobbyInvite lobbyInviteResult1=testHelper.getLobbyInvite(lobbyInvite1.getLobbyInviteId());
-        var lobbyInviteResult2= testHelper.getLobbyInvite(lobbyInvite2.getLobbyInviteId());
 
-        assertTrue(lobbyInviteResult1.isSeen());
-        assertTrue(lobbyInviteResult2.isSeen());
     }
 
 
@@ -197,7 +192,7 @@ class LobbyInviteControllerTest {
 
         var lobby = testHelper.createLobby(inviter, game);
 
-        var lobbyInvite1 =testHelper.createLobbyInvite(inviter, invited, lobby);
+        testHelper.createLobbyInvite(inviter, invited, lobby);
         testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusSeconds(20));
 
 
@@ -225,11 +220,6 @@ class LobbyInviteControllerTest {
                                 a.gameName().equals(game.getName())
                 )
         );
-
-
-        LobbyInvite lobbyInviteResult1=testHelper.getLobbyInvite(lobbyInvite1.getLobbyInviteId());
-
-        assertTrue(lobbyInviteResult1.isSeen());
     }
 
 

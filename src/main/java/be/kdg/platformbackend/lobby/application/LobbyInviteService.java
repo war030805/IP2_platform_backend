@@ -4,6 +4,7 @@ import be.kdg.platformbackend.lobby.api.dto.LobbyInviteDto;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
@@ -44,15 +45,16 @@ public class LobbyInviteService {
 
         notificationService.sendLobbyInvite(inviter, invited, lobby, game);
 
+        var lobbyInvite= new LobbyInvite(
+                invitedId,
+                inviterId,
+                lobbyId
+        );
         lobbyInviteRepository.save(
-                new LobbyInvite(
-                        invitedId,
-                        inviterId,
-                        lobbyId
-                )
+                lobbyInvite
         );
 
-        return new LobbyInviteDto(inviter.getDisplayName(), lobbyId.id(), game.getName());
+        return new LobbyInviteDto(inviter.getDisplayName(), lobbyId.id(), game.getName(), lobbyInvite.getId().id());
     }
 
     public List<LobbyInviteDto> getLobbyInvitesOfLast10Seconds(UserId userId) {
@@ -60,10 +62,6 @@ public class LobbyInviteService {
 
         List<LobbyInvite> lobbyInvites= lobbyInviteRepository.
                 findLobbyInvitesByUserIdSeenInlastTime(userId, false, LocalDateTime.now().minusSeconds(10));
-
-        lobbyInvites.forEach(LobbyInvite::alreadySeen);
-
-        lobbyInviteRepository.saveAll(lobbyInvites);
 
         return lobbyInvites.stream()
                 .map(l -> {
@@ -74,8 +72,17 @@ public class LobbyInviteService {
 
                     var inviter= userService.findById(l.getInviterId());
 
-                    return new LobbyInviteDto(inviter.getDisplayName(), lobby.getId().id(), game.getName());
+                    return new LobbyInviteDto(inviter.getDisplayName(), lobby.getId().id(), game.getName(), l.getId().id());
                 })
                 .toList();
+    }
+
+    public void setSeen(LobbyInviteId lobbyInviteId) {
+        var lobbyInvite= lobbyInviteRepository.findById(lobbyInviteId)
+                .orElseThrow(lobbyInviteId::notFound);
+
+        lobbyInvite.alreadySeen();
+
+        lobbyInviteRepository.save(lobbyInvite);
     }
 }
