@@ -7,7 +7,7 @@ VALUES
      'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00'),
 
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'bio', 2, 'testUser2',
-     'warre@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00');
+     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00');
 
 INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
 VALUES
@@ -75,17 +75,15 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '508f2de4-4743-42b2-9a31-e2d259d0856b', 0),
-
-                                                            ('a8207180-13fa-410e-8def-8583f394e5bf', '508f2de4-4743-42b2-9a31-e2d259d0856b', 0);
+                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0);
 
 INSERT INTO lobbies(id, game_id, host, status, max_players, min_players)
 VALUES ('27269471-3dd7-4447-8bf3-9c9a41f53d48',
         '508f2de4-4743-42b2-9a31-e2d259d0856b',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        'AWAITING_PLAYERS', 2, 2);
+        'AWAITING_PLAYERS', 2, 2),
+    ('a2211ce0-6a86-42af-8172-0451eaf39b81','12db2244-9995-46e8-8ddb-32f692e7777c',
+     'a8befecd-694e-4748-b00c-a80fbf7b909e','AWAITING_PLAYERS',2,2);
 
 INSERT INTO achievements (id, name, description, max_progress, points, game_id)
 VALUES
