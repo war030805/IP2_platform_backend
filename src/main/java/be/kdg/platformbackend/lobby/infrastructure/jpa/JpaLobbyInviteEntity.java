@@ -4,6 +4,7 @@ import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.user.domain.UserId;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
@@ -18,13 +19,22 @@ public class JpaLobbyInviteEntity {
     @Id
     private UUID id;
 
+    @Column
     private UUID lobbyId;
 
+    @Column
     private UUID invitedId;
+
+    @Column
     private UUID inviterId;
+
+    @Column
     private LocalDateTime inviteDateTime;
 
+    @Column
     private boolean accepted;
+
+    @Column
     private boolean seen;
 
     protected JpaLobbyInviteEntity() {

@@ -12,7 +12,7 @@ public interface JpaLobbyInviteRepository extends JpaRepository<JpaLobbyInviteEn
     @Query("""
             SELECT li
             FROM JpaLobbyInviteEntity li
-            WHERE li.accepted= :seen AND li.invitedId= :invitedId AND li.inviteDateTime > :localDateTime
+            WHERE li.seen= :seen AND li.invitedId= :invitedId AND li.inviteDateTime > :localDateTime
             """)
     List<JpaLobbyInviteEntity> findLobbyInvitesByUserIdSeenInlastTime(UUID invitedId, boolean seen, LocalDateTime localDateTime);
 }
