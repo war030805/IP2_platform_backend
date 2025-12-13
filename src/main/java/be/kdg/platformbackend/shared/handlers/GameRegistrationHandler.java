@@ -8,7 +8,6 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 @Component
@@ -35,8 +34,8 @@ public class GameRegistrationHandler {
                 gameRegistrationEventDto.genre(),
                 gameRegistrationEventDto.rating(),
                 gameRegistrationEventDto.status(),
-                new Money(BigDecimal.valueOf(gameRegistrationEventDto.price())),
-                new Money(BigDecimal.valueOf(gameRegistrationEventDto.reducedPrice())),
+                new Money(gameRegistrationEventDto.price()),
+                new Money(gameRegistrationEventDto.reducedPrice()),
                 gameRegistrationEventDto.link(),
                 gameRegistrationEventDto.maxPlayers(),
                 gameRegistrationEventDto.minPlayers()

@@ -3,6 +3,7 @@ package be.kdg.platformbackend.shared.api.dto;
 import be.kdg.platformbackend.shop.domain.game.GameGenre;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,8 +15,8 @@ public record GameRegistrationEventDto(
         List<GameGenre> genre,
         int rating,
         GameStatus status,
-        double price,
-        double reducedPrice,
+        BigDecimal price,
+        BigDecimal reducedPrice,
         String link,
         int maxPlayers,
         int minPlayers
