@@ -87,7 +87,8 @@ public class UserController {
     @PostMapping("/{gameId}/favorites")
     public void addUserFavorite(@AuthenticationPrincipal Jwt token, @PathVariable UUID gameId) {
         var gameIdo=new GameId(gameId);
-        gamesService.findGameById(gameIdo);
+        gamesService.findGameByIdOptional(gameIdo)
+                        .orElseThrow(gameIdo::notFound);
         userService.addFavoriteGame(UserId.createFromToken(token), gameIdo);
 
     }

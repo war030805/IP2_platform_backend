@@ -44,15 +44,17 @@ public class OwnedGameController {
     @GetMapping
     public ResponseEntity<List<OwnedGameViewModel>> getOwnedGameByUserId(@AuthenticationPrincipal Jwt token) {
         List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesByUserId(new UserId(UUID.fromString(token.getSubject())));
-        List<Game> games = ownedGames.stream().map(g -> {
-            return gamesService.findGameById(g.getGameId());
-        }).toList();
 
-        List<OwnedGameViewModel> ownedGameViewModes =  ownedGames.stream().map(ownedGame -> new OwnedGameViewModel(
-                GameDto.from(gamesService.findGameById(ownedGame.getGameId())),
-                token.getSubject(),
-                ownedGame.getHoursPlayed()
-        )).toList();
+        List<OwnedGameViewModel> ownedGameViewModes =  ownedGames.stream()
+                .map(ownedGame -> {
+                    var game= gamesService.findGameByIdOptional(ownedGame.getGameId())
+                            .orElseThrow(ownedGame.getGameId()::notFound);
+                    return new OwnedGameViewModel(
+                                    GameDto.from(game),
+                                    token.getSubject(),
+                                    ownedGame.getHoursPlayed()
+                            );
+                }).toList();
 
 
         return ResponseEntity.ok(ownedGameViewModes);

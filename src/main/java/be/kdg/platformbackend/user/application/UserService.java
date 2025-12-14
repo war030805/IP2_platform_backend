@@ -15,10 +15,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -35,10 +34,14 @@ public class UserService implements FacadeUserService {
         this.users.create(user);
     }
 
-    @Override
     public User findById(UserId userId) {
         return this.users.findById(userId)
                 .orElseThrow(userId::notFound);
+    }
+
+    @Override
+    public Optional<User> findByIdOptional(UserId userId) {
+        return users.findById(userId);
     }
 
     public void update(User user){
@@ -46,8 +49,13 @@ public class UserService implements FacadeUserService {
     }
 
     @Override
-    public Optional<User> findByUserEmail(String customerEmail) {
+    public Optional<User> findByUserEmailOptional(String customerEmail) {
         return this.users.findByUserEmail(customerEmail);
+    }
+
+    @Override
+    public Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId achievementId, UserId userId) {
+        return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId);
     }
 
     public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
@@ -57,12 +65,6 @@ public class UserService implements FacadeUserService {
         user.AchievementProgress(achievementId, progress);
 
         users.save(user);
-    }
-
-    @Override
-    public UserAchievement getAllUserAchievementsByGameAndUser(AchievementId achievementId, UserId userId) {
-        return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId)
-                .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(achievementId, userId));
     }
 
     @Override

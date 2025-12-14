@@ -34,10 +34,13 @@ public class LobbyService {
     }
 
     public void create(GameId gameId, UserId host) {
-        userService.findById(host); //gewoon om te kijken dat die al bestaat of niet
+        userService.findByIdOptional(host)
+                .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
-        var game= gamesService.findGameById(gameId);
+        var game= gamesService.findGameByIdOptional(gameId)
+                .orElseThrow(gameId::notFound);
+
         Lobby lobby = new Lobby(
                 new LobbyId(UUID.randomUUID()),
                 gameId,
@@ -73,7 +76,8 @@ public class LobbyService {
         }
 
         lobby.canStartGame();
-        var game= gamesService.findGameById(lobby.getGameId());
+        var game= gamesService.findGameByIdOptional(lobby.getGameId())
+                .orElseThrow(lobby.getGameId()::notFound);
         var gameStart= restClient.post()
                 .uri(game.getUrlToGame())
                 .contentType(MediaType.APPLICATION_JSON)
@@ -99,7 +103,9 @@ public class LobbyService {
 
 
     public List<Lobby> getAllLobbiesFromGameId(GameId gameId, UserId playerId) {
-        userService.findById(playerId);
+        userService.findByIdOptional(playerId)
+                .orElseThrow(playerId::notFound);
+
         return lobbies.findByGameId(gameId);
     }
 

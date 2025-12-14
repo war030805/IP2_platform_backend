@@ -3,6 +3,8 @@ package be.kdg.platformbackend.shared.application;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 
+import java.util.Optional;
+
 public interface FacadeGamesService {
-    Game findGameById(GameId gameId);
+    Optional<Game> findGameByIdOptional(GameId gameId);
 }
