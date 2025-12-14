@@ -41,7 +41,8 @@ public class LobbyInviteService {
         var lobby=lobbyRepository.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        var game= gamesService.findGameById(lobby.getGameId());
+        var game= gamesService.findGameByIdOptional(lobby.getGameId())
+                        .orElseThrow(lobby.getGameId()::notFound);
 
         notificationService.sendLobbyInvite(inviter, invited, lobby, game);
 
@@ -68,7 +69,8 @@ public class LobbyInviteService {
                     var lobby= lobbyRepository.findById(l.getLobbyId())
                             .orElseThrow(l.getLobbyId()::notFound);
 
-                    var game= gamesService.findGameById(lobby.getGameId());
+                    var game= gamesService.findGameByIdOptional(lobby.getGameId())
+                            .orElseThrow(lobby.getGameId()::notFound);
 
                     var inviter= userService.findById(l.getInviterId());
 
