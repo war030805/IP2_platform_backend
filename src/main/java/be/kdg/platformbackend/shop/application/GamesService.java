@@ -60,7 +60,7 @@ public class GamesService implements FacadeGamesService {
     }
 
     public Purchase completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
-        var user = users.findByUserEmail(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
+        var user = users.findByUserEmailOptional(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
 
         var games = findGamesById(gameIds);
 

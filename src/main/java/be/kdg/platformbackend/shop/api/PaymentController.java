@@ -51,7 +51,9 @@ public class PaymentController {
             @RequestBody List<String> gameIds
     ) throws StripeException {
 
-        var user = userService.findById(UserId.createFromToken(token));
+        var userId=UserId.createFromToken(token);
+        var user = userService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
 
         var games = gamesService.findGamesById(
                 gameIds.stream().map(UUID::fromString).toList()

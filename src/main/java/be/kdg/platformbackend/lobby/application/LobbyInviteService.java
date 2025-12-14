@@ -36,8 +36,12 @@ public class LobbyInviteService {
 
 
     public LobbyInviteDto addLobbyInvite(UserId inviterId, UserId invitedId, LobbyId lobbyId) {
-        var inviter=userService.findById(inviterId); //gewoon om te checken dat het bestaat
-        var invited=userService.findById(invitedId);
+        var inviter=userService.findByIdOptional(inviterId)
+                .orElseThrow(inviterId::notFound);
+
+        var invited=userService.findByIdOptional(invitedId)
+                .orElseThrow(invitedId::notFound);
+
         var lobby=lobbyRepository.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
@@ -59,7 +63,8 @@ public class LobbyInviteService {
     }
 
     public List<LobbyInviteDto> getLobbyInvitesOfLast10Seconds(UserId userId) {
-        userService.findById(userId);
+        userService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
 
         List<LobbyInvite> lobbyInvites= lobbyInviteRepository.
                 findLobbyInvitesByUserIdSeenInlastTime(userId, false, LocalDateTime.now().minusSeconds(10));
@@ -72,7 +77,8 @@ public class LobbyInviteService {
                     var game= gamesService.findGameByIdOptional(lobby.getGameId())
                             .orElseThrow(lobby.getGameId()::notFound);
 
-                    var inviter= userService.findById(l.getInviterId());
+                    var inviter= userService.findByIdOptional(l.getInviterId())
+                            .orElseThrow(l.getInviterId()::notFound);
 
                     return new LobbyInviteDto(inviter.getDisplayName(), lobby.getId().id(), game.getName(), l.getId().id());
                 })

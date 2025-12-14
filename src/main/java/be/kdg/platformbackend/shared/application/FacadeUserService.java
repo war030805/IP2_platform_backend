@@ -12,11 +12,11 @@ import java.util.Optional;
 public interface FacadeUserService {
     void updateOwnedGame(UserId fromString, GameId fromString1, int i);
 
-    User findById(UserId host);
+    Optional<User> findByIdOptional(UserId host);
 
-    Optional<User> findByUserEmail(String customerEmail);
+    Optional<User> findByUserEmailOptional(String customerEmail);
 
-    UserAchievement getAllUserAchievementsByGameAndUser(AchievementId id, UserId userId);
+    Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId id, UserId userId);
 
     void addOwnedGames(UserId id, List<GameId> gameIds);
 }

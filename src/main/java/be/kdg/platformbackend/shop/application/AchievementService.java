@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.shop.application;
 
 import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
@@ -33,7 +34,8 @@ public class AchievementService {
         }
         Map<AchievementId, UserAchievement> userAchievements= achievements
                 .stream()
-                .map(a -> userService.getAllUserAchievementsByGameAndUser(a.getId(), userId))
+                .map(a -> userService.getAllUserAchievementsByGameAndUserOptional(a.getId(), userId)
+                        .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(a.getId(), userId)))
                 .collect(Collectors.toMap(
                         UserAchievement::getAchievementId,
                         ua -> ua

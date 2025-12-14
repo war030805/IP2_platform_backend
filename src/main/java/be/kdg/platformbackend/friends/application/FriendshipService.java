@@ -42,8 +42,13 @@ public class FriendshipService {
 
         return friendships.stream()
                 .map(f -> {
-                    var userA = userService.findById(f.getUserA());
-                    var userB = userService.findById(f.getUserB());
+                    var userAId= f.getUserA();
+                    var userA = userService.findByIdOptional(userAId)
+                            .orElseThrow(userAId::notFound);
+
+                    var userBId= f.getUserB();
+                    var userB = userService.findByIdOptional(userBId)
+                            .orElseThrow(userBId::notFound);
 
                     return FriendshipDto.from(f, userA, userB);
                 })
@@ -55,8 +60,14 @@ public class FriendshipService {
 
         return requests.stream()
                 .map(friendRequest ->{
-                    var sender = userService.findById(friendRequest.getSender());
-                    var receiver = userService.findById(friendRequest.getReceiver());
+                    var senderId= friendRequest.getSender();
+                    var sender = userService.findByIdOptional(senderId)
+                            .orElseThrow(senderId::notFound);
+
+                    var receiverId = friendRequest.getReceiver();
+                    var receiver = userService.findByIdOptional(receiverId)
+                            .orElseThrow(receiverId::notFound);
+
                     var mutualFriends = calculateMutualFriends(sender.getId(), receiver.getId());
                     return FriendRequestDto.from(friendRequest, sender, receiver, mutualFriends);
                 })
@@ -71,8 +82,13 @@ public class FriendshipService {
 
         var request = new FriendRequest(new FriendRequestId(UUID.randomUUID()), senderUserId, receiverUserId, LocalDateTime.now());
 
-        var sender = userService.findById(request.getSender());
-        var receiver = userService.findById(request.getReceiver());
+
+
+        var sender = userService.findByIdOptional(senderUserId)
+                .orElseThrow(senderUserId::notFound);
+
+        var receiver = userService.findByIdOptional(receiverUserId)
+                .orElseThrow(receiverUserId::notFound);
 
         friendRequestRepository.addRequest(request);
 
@@ -106,8 +122,13 @@ public class FriendshipService {
             var friend = new Friendship(new FriendshipId(UUID.randomUUID()), new UserId(request.getReceiver().id()), new UserId(request.getSender().id()), LocalDateTime.now());
             friendshipRepository.addFriendship(friend);
 
-            var sender = userService.findById(request.getSender());
-            var receiver = userService.findById(request.getReceiver());
+            var senderId= request.getSender();
+            var sender = userService.findByIdOptional(senderId)
+                    .orElseThrow(senderId::notFound);
+
+            var receiverId = request.getReceiver();
+            var receiver = userService.findByIdOptional(receiverId)
+                    .orElseThrow(receiverId::notFound);
 
             notificationService.acceptedFriendship(sender, receiver);
 
@@ -129,7 +150,8 @@ public class FriendshipService {
 
 
     public void stopFriendship(FriendshipId friendshipId, UserId userId) {
-        var user = userService.findById(userId);
+        var user = userService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
 
         var friendship = friendshipRepository.getFriendshipById(friendshipId).orElseThrow(() -> new NotFoundException("Friendship is Not Found"));
 
