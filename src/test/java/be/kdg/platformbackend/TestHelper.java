@@ -1,5 +1,7 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.chat.domain.Message;
+import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
 import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
@@ -192,6 +194,7 @@ public class TestHelper {
         jpaLobbyRepository.deleteAll();
         jpaLobbyInviteRepository.deleteAll();
         jpaFriendshipRepository.deleteAll();
+        jpaMessageRepository.deleteAll();
     }
 
     public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {
@@ -282,5 +285,20 @@ public class TestHelper {
 
         jpaFriendshipRepository.save(friendship);
         return JpaFriendshipEntity.toDomain(friendship);
+    }
+
+    public Message createRandomMessage(User sender, Friendship friendship, LocalDateTime sendTime) {
+        var message= new JpaMessageEntity(
+                UUID.randomUUID(),
+                friendship.getId().id(),
+                genRandomString(),
+                sendTime,
+                sender.getId().id()
+        );
+
+
+        jpaMessageRepository.save(message);
+
+        return message.toDomain();
     }
 }
