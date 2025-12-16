@@ -6,7 +6,7 @@ build/
 !**/src/test/**/build/
 
 # Productie configuratie met gevoelige data
-src/main/resources/application-prod.properties
+application-prod.properties
 
 ### STS ###
 .apt_generated
