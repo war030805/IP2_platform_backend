@@ -191,6 +191,7 @@ public class TestHelper {
         jpaUserRepository.deleteAll();
         jpaLobbyRepository.deleteAll();
         jpaLobbyInviteRepository.deleteAll();
+        jpaFriendshipRepository.deleteAll();
     }
 
     public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {

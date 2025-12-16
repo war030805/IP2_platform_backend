@@ -11,6 +11,10 @@ public record FriendshipId(UUID id) implements NotFoundThrower {
         Assert.notNull(id, "Friendship id must not be null");
     }
 
+    public static FriendshipId random() {
+        return new FriendshipId(UUID.randomUUID());
+    }
+
     @Override
     public String notFoundMessage() {
         return NotFoundException.createNotFoundMessageFromNameAndId("Friendship", id);
