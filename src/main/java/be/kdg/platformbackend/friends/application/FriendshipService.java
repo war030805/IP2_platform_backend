@@ -8,6 +8,7 @@ import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -19,12 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class FriendshipService {
+public class FriendshipService implements FacadeFriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final FriendRequestRepository friendRequestRepository;
     private final UserService userService;
@@ -164,5 +166,12 @@ public class FriendshipService {
 
     public boolean areFriends(UserId userId, UserId otherUserId) {
         return friendshipRepository.existsByUsers(userId, otherUserId);
+    }
+
+
+    @Override
+    public Optional<Boolean> areFriendsOptional(FriendshipId friendshipId, UserId posMember) {
+        return friendshipRepository.getFriendshipById(friendshipId)
+                .map(f -> f.isParticipant(posMember));
     }
 }
