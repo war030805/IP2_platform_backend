@@ -56,13 +56,13 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                     "friendshipId": "%s",
+                                     "chatId": "%s",
                                      "messageText": "%s"
                                 }
                                 """.formatted(friendship.getId().id().toString(), messageText)))
                 .andDo(print())
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.friendshipId").value(friendship.getId().id().toString()))
+                .andExpect(jsonPath("$.chatId").value(friendship.getId().id().toString()))
                 .andExpect(jsonPath("$.messageText").value(messageText))
                 .andExpect(jsonPath("$.sender").value(user1.getId().id().toString()));
     }
@@ -84,7 +84,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                     "friendshipId": "%s",
+                                     "chatId": "%s",
                                      "messageText": "%s"
                                 }
                                 """.formatted(friendship.getId().id().toString(), messageText)))
@@ -107,7 +107,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                     "friendshipId": "%s",
+                                     "chatId": "%s",
                                      "messageText": "%s"
                                 }
                                 """.formatted(FriendshipId.random().id().toString(), messageText)))
@@ -134,7 +134,7 @@ class ChatControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                     "friendshipId": "%s",
+                                     "chatId": "%s",
                                      "messageText": "%s"
                                 }
                                 """.formatted(friendship.getId().id().toString(), messageText)))
@@ -154,7 +154,7 @@ class ChatControllerTest {
         Message message2 = testHelper.createRandomMessage(user2, friendship, LocalDateTime.now());
 
         // Act & Assert
-        mockMvc.perform(get("/api/chat/{friendshipId}/friendship", friendship.getId().id().toString())
+        mockMvc.perform(get("/api/chat/{chatId}/friendship", friendship.getId().id().toString())
                         .with(testHelper.getKeySecured(user1.getId()))
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -174,7 +174,7 @@ class ChatControllerTest {
         var friendship = testHelper.createFriendship(user1, user2);
 
         // Act & Assert
-        mockMvc.perform(get("/api/chat/{friendshipId}/friendship", friendship.getId().id().toString())
+        mockMvc.perform(get("/api/chat/{chatId}/friendship", friendship.getId().id().toString())
                         .with(testHelper.getKeySecured(UserId.random()))
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -187,7 +187,7 @@ class ChatControllerTest {
         var user = testHelper.createRandomUser();
 
         // Act & Assert
-        mockMvc.perform(get("/api/chat/{friendshipId}/friendship", UUID.randomUUID().toString())
+        mockMvc.perform(get("/api/chat/{chatId}/friendship", UUID.randomUUID().toString())
                         .with(testHelper.getKeySecured(user.getId()))
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
@@ -206,7 +206,7 @@ class ChatControllerTest {
         var asker= testHelper.createRandomUser();
 
         // Act & Assert
-        mockMvc.perform(get("/api/chat/{friendshipId}/friendship", friendship.getId().id().toString())
+        mockMvc.perform(get("/api/chat/{chatId}/friendship", friendship.getId().id().toString())
                         .with(testHelper.getKeySecured(asker.getId()))
                         .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())

@@ -1,5 +1,6 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
@@ -293,7 +294,8 @@ public class TestHelper {
                 friendship.getId().id(),
                 genRandomString(),
                 sendTime,
-                sender.getId().id()
+                sender.getId().id(),
+                ChatType.FRIENDS
         );
 
 

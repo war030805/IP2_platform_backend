@@ -68,4 +68,8 @@ public class Lobby {
         toGameUrl=gameStart.urlFrontEnd();
         this.status = LobbyStatus.PLAYING;
     }
+
+    public boolean isPartOfLobby(UserId posMember) {
+        return members.contains(posMember);
+    }
 }
