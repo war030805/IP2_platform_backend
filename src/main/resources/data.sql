@@ -1,6 +1,6 @@
 INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen)
 VALUES
-    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'Just a test user :D', 1, 'TestUser67',
+    ('28f7519b-5ab7-4848-b971-2b5a66b3273f', 'Just a test user :D', 1, 'TestUser67',
      'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00'),
 
     ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio', 3, 'testUser1',
@@ -69,12 +69,12 @@ INSERT INTO game_genres(game_id, genre) VALUES
                                             ('23aa1111-0005-46e8-8ddb-32f692e70005', 'PUZZLE');
 
 INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '13db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0001-46e8-8ddb-32f692e70001', 30),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '13db2244-9995-46e8-8ddb-32f692e7777c', 0),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0001-46e8-8ddb-32f692e70001', 30),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
+                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
                                                             ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0);
 
 INSERT INTO lobbies(id, game_id, host, status, max_players, min_players)
@@ -100,18 +100,18 @@ VALUES
 
 INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
 VALUES
-    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'PUBLIC', 'PRIVATE', 'PRIVATE'),
+    ('28f7519b-5ab7-4848-b971-2b5a66b3273f', 'PUBLIC', 'PRIVATE', 'PRIVATE'),
     ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'PUBLIC', 'PUBLIC', 'PRIVATE'),
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'PRIVATE', 'PUBLIC', 'PUBLIC');
 
 INSERT INTO friendships (id, user_a_id, user_b_id, created_at)
 VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        '12db7349-9995-46e8-8ddb-32f692e7000c',
+        '28f7519b-5ab7-4848-b971-2b5a66b3273f',
         '2025-12-02 22:01:00');
 
 INSERT INTO friend_requests (id, sender, receiver, created_at)
 VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
         'a8207180-13fa-410e-8def-8583f394e5bf',
-        '12db7349-9995-46e8-8ddb-32f692e7000c',
+        '28f7519b-5ab7-4848-b971-2b5a66b3273f',
         '2025-12-02 22:01:00');
