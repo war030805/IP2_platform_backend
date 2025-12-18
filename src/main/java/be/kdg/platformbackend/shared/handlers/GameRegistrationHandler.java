@@ -36,7 +36,8 @@ public class GameRegistrationHandler {
                 gameRegistrationEventDto.status(),
                 new Money(gameRegistrationEventDto.price()),
                 new Money(gameRegistrationEventDto.reducedPrice()),
-                gameRegistrationEventDto.link(),
+                gameRegistrationEventDto.backendUrl(),
+                gameRegistrationEventDto.frontendUrl(),
                 gameRegistrationEventDto.maxPlayers(),
                 gameRegistrationEventDto.minPlayers()
         );
