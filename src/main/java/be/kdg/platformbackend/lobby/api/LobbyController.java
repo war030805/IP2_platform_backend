@@ -27,9 +27,11 @@ public class LobbyController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> addLobby(@RequestBody LobbyCreateDto lobbyCreateDto) {
-        lobbyService.create(new GameId(UUID.fromString(lobbyCreateDto.gameId())), new UserId(UUID.fromString(lobbyCreateDto.host())));
-        return ResponseEntity.ok().build();
+    public ResponseEntity<LobbyDto> addLobby(@RequestBody LobbyCreateDto lobbyCreateDto) {
+        var lobby=lobbyService.create(new GameId(UUID.fromString(lobbyCreateDto.gameId())), new UserId(UUID.fromString(lobbyCreateDto.hostId())));
+        return ResponseEntity.ok(
+                LobbyDto.fromDomain(lobby)
+        );
     }
 
     @GetMapping("/{host}/{gameId}")

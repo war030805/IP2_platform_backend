@@ -4,14 +4,16 @@ import be.kdg.platformbackend.shared.applicationevents.GamePurchaseEvent;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.user.domain.UserRepository;
-import org.springframework.context.event.EventListener;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.util.List;
 
+@Slf4j
 @Component
 public class OwnedGameListener {
+
     private final UserRepository userRepository;
     private final AchievementsRepository achievementsRepository;
 
@@ -21,9 +23,9 @@ public class OwnedGameListener {
     }
 
 
-    @EventListener
-    @Transactional
+    @TransactionalEventListener
     public void handleGamePurchased(GamePurchaseEvent gamePurchaseEvent) {
+        log.error("hallo");
         var user=userRepository.findById(gamePurchaseEvent.getUserId())
                 .orElseThrow(gamePurchaseEvent.getUserId()::notFound);
 

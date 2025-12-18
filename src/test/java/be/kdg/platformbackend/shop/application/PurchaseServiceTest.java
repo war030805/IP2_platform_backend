@@ -12,6 +12,9 @@ import be.kdg.platformbackend.user.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,7 +23,11 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@SpringBootTest
 class PurchaseServiceTest {
+
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     private PurchaseRepository purchaseRepository;
     private PurchaseService purchaseService;
@@ -31,7 +38,7 @@ class PurchaseServiceTest {
     @BeforeEach
     void setUp() {
         purchaseRepository = mock(PurchaseRepository.class);
-        purchaseService = new PurchaseService(purchaseRepository);
+        purchaseService = new PurchaseService(purchaseRepository, applicationEventPublisher);
 
         genres = List.of(GameGenre.values());
     }

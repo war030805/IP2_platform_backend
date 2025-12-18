@@ -44,7 +44,7 @@ public class Lobby {
     }
 
     public void join(UserId userId) {
-        //de plus 1 voor de host
+        //de plus 1 voor de hostId
         if (members.size()+1==maxPlayers) {
             throw new LobbyException("Lobby is full");
         }

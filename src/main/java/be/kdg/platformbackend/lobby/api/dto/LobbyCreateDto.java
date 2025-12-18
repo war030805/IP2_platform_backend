@@ -1,5 +1,5 @@
 package be.kdg.platformbackend.lobby.api.dto;
 
-public record LobbyCreateDto(String gameId, String host) {
+public record LobbyCreateDto(String gameId, String hostId) {
 }
 

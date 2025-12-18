@@ -2,6 +2,8 @@ package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
@@ -62,7 +64,7 @@ public class UserService implements FacadeUserService {
         User user= users.findById(userId)
                 .orElseThrow(userId::notFound);
 
-        user.AchievementProgress(achievementId, progress);
+        user.achievementProgress(achievementId, progress);
 
         users.save(user);
     }
@@ -74,6 +76,11 @@ public class UserService implements FacadeUserService {
         user.addOwnedGames(gameIds);
 
         users.save(user);
+    }
+
+    @Override
+    public void makePurchaseGames(UserId userId, List<Achievement> games) {
+
     }
 
     @Override

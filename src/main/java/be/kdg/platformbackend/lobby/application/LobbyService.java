@@ -35,7 +35,7 @@ public class LobbyService implements FacadeLobbyService {
         this.restClient = builder.build();
     }
 
-    public void create(GameId gameId, UserId host) {
+    public Lobby create(GameId gameId, UserId host) {
         userService.findByIdOptional(host)
                 .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
@@ -52,6 +52,8 @@ public class LobbyService implements FacadeLobbyService {
         );
 
         this.lobbies.save(lobby);
+
+        return lobby;
     }
 
     public Lobby findByGameIdAndHost(GameId gameId, UserId host) {
@@ -74,7 +76,7 @@ public class LobbyService implements FacadeLobbyService {
                 .orElseThrow(lobbyId::notFound);
 
         if (!lobby.getHost().equals(host)) {
-            throw new LobbyException("only host can start game");
+            throw new LobbyException("only hostId can start game");
         }
 
         lobby.canStartGame();
