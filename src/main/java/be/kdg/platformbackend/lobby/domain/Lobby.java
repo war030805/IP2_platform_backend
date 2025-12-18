@@ -70,6 +70,6 @@ public class Lobby {
     }
 
     public boolean isPartOfLobby(UserId posMember) {
-        return members.contains(posMember);
+        return members.contains(posMember) || host.equals(posMember);
     }
 }

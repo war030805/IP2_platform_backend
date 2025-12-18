@@ -31,7 +31,6 @@ public class ChatService {
         switch (chatType) {
             case LOBBY -> checkPartOfLobbyAndExists(sender, new LobbyId(chatId.id()));
             case FRIENDS -> checkFriendshipIsRight(sender, new FriendshipId(chatId.id()));
-            default -> throw new ChatException("chat type not valid");
         }
 
 

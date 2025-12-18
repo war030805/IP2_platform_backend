@@ -4,6 +4,7 @@ import be.kdg.platformbackend.chat.api.dto.CreateMessageDto;
 import be.kdg.platformbackend.chat.api.dto.MessageDto;
 import be.kdg.platformbackend.chat.application.ChatService;
 import be.kdg.platformbackend.chat.domain.ChatId;
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -35,7 +36,7 @@ public class ChatController {
                 createMessageDto.messageText(),
                 UserId.fromToken(token),
                 new ChatId(createMessageDto.chatId()),
-                createMessageDto.chatType()
+                ChatType.valueOf(createMessageDto.chatType())
         );
 
         return ResponseEntity.ok(MessageDto.fromDomain(message));
