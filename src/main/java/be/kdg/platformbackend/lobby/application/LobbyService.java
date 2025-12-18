@@ -6,7 +6,9 @@ import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.MediaType;
@@ -15,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,21 +27,24 @@ public class LobbyService {
     private final LobbyRepository lobbies;
     private final FacadeUserService userService;
     private final FacadeGamesService gamesService;
+    private final FacadeUserAnalyticsService userAnalyticsService;
     private final RestClient restClient;
 
-    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder) {
+    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, FacadeUserAnalyticsService userAnalyticsService, RestClient.Builder builder) {
         this.lobbies = lobbies;
         this.userService = userService;
         this.gamesService = gamesService;
+        this.userAnalyticsService = userAnalyticsService;
         this.restClient = builder.build();
     }
 
     public void create(GameId gameId, UserId host) {
         userService.findByIdOptional(host)
                 .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
-        if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
+        if (this.findByGameIdAndHost(gameId, host) != null)
+            throw new LobbyException("Player cannot create another lobby while hosting one");
 
-        var game= gamesService.findGameByIdOptional(gameId)
+        var game = gamesService.findGameByIdOptional(gameId)
                 .orElseThrow(gameId::notFound);
 
         Lobby lobby = new Lobby(
@@ -50,14 +56,15 @@ public class LobbyService {
         );
 
         this.lobbies.save(lobby);
+        this.userAnalyticsService.sendUserActivityToAnalyticsPlatform(host.toString(), LocalDateTime.now(), null, null);
     }
 
     public Lobby findByGameIdAndHost(GameId gameId, UserId host) {
-        return this.lobbies.findByGameIdPlayerOne(gameId.id(),host.id()).orElse(null);
+        return this.lobbies.findByGameIdPlayerOne(gameId.id(), host.id()).orElse(null);
     }
 
     public Lobby joinLobby(UserId userId, LobbyId lobbyId) {
-        var lobby=lobbies.findById(lobbyId)
+        var lobby = lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
         lobby.join(userId);
@@ -68,7 +75,7 @@ public class LobbyService {
     }
 
     public GameStart startGame(LobbyId lobbyId, UserId host, Jwt token) {
-        var lobby=lobbies.findById(lobbyId)
+        var lobby = lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
         if (!lobby.getHost().equals(host)) {
@@ -76,9 +83,9 @@ public class LobbyService {
         }
 
         lobby.canStartGame();
-        var game= gamesService.findGameByIdOptional(lobby.getGameId())
+        var game = gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
-        var gameStart= restClient.post()
+        var gameStart = restClient.post()
                 .uri(game.getUrlToGame())
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
@@ -93,12 +100,20 @@ public class LobbyService {
                 .retrieve()
                 .body(GameStart.class);
 
-        if (gameStart==null) {
+        if (gameStart == null) {
             throw new LobbyException("could not start game");
         }
         lobby.canStartGame(gameStart);
         lobbies.save(lobby);
+        sendUserActivityAnalytics(host, lobby, game);
         return gameStart;
+    }
+
+    private void sendUserActivityAnalytics(UserId host, Lobby lobby, Game game) {
+        lobby.getMembers().forEach(member ->
+            userAnalyticsService.sendUserActivityToAnalyticsPlatform(member.id().toString(), LocalDateTime.now(), lobby.getGameId().toString(), game.getName())
+        );
+        userAnalyticsService.sendUserActivityToAnalyticsPlatform(host.toString(), LocalDateTime.now(), lobby.getGameId().toString(), game.getName());
     }
 
 

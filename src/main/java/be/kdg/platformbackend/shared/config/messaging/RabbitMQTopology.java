@@ -23,7 +23,7 @@ public class RabbitMQTopology {
 
     @Bean
     TopicExchange analyticsExchange() {
-        return new TopicExchange(messagingProperties.getAnalytics().getExchange());
+        return new TopicExchange(messagingProperties.getUserAnalytics().getExchange());
     }
 
     @Bean
