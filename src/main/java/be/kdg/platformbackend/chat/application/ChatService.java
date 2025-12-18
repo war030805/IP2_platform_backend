@@ -1,9 +1,10 @@
 package be.kdg.platformbackend.chat.application;
 
-import be.kdg.platformbackend.chat.domain.Message;
-import be.kdg.platformbackend.chat.domain.MessageRepository;
+import be.kdg.platformbackend.chat.domain.*;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
+import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
@@ -17,20 +18,27 @@ public class ChatService {
     private final MessageRepository messageRepository;
     private final FacadeFriendshipService friendshipService;
     private final FacadeUserService userService;
+    private final FacadeLobbyService lobbyService;
 
-    public ChatService(MessageRepository messageRepository, FacadeFriendshipService friendshipService, FacadeUserService userService) {
+    public ChatService(MessageRepository messageRepository, FacadeFriendshipService friendshipService, FacadeUserService userService, FacadeLobbyService lobbyService) {
         this.messageRepository = messageRepository;
         this.friendshipService = friendshipService;
         this.userService = userService;
+        this.lobbyService = lobbyService;
     }
 
-    public Message createMessage(String messageText, UserId sender, FriendshipId friendshipId) {
-        checkFriendChipIsRight(sender, friendshipId);
+    public Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType) {
+        switch (chatType) {
+            case LOBBY -> checkPartOfLobbyAndExists(sender, new LobbyId(chatId.id()));
+            case FRIENDS -> checkFriendshipIsRight(sender, new FriendshipId(chatId.id()));
+        }
+
 
         Message message= Message.createMessage(
                 messageText,
                 sender,
-                friendshipId
+                chatId,
+                chatType
         );
 
         messageRepository.save(message);
@@ -40,13 +48,13 @@ public class ChatService {
 
 
     public List<Message> getAllOfFriendship(FriendshipId friendshipId, UserId userId) {
-        checkFriendChipIsRight(userId, friendshipId);
+        checkFriendshipIsRight(userId, friendshipId);
 
         return messageRepository.findAllByFriendshipId(friendshipId);
     }
 
 
-    private void checkFriendChipIsRight(UserId posMember, FriendshipId friendshipId) {
+    private void checkFriendshipIsRight(UserId posMember, FriendshipId friendshipId) {
         userService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
@@ -56,5 +64,23 @@ public class ChatService {
         if (!friendShipIsRight) {
             throw new IllegalArgumentException("sender is not a part of friendship");
         }
+    }
+    private void checkPartOfLobbyAndExists(UserId posMember, LobbyId lobbyId) {
+        userService.findByIdOptional(posMember)
+                .orElseThrow(posMember::notFound);
+
+        boolean isPartOfLobby= lobbyService.isPartOfLobbyOptional(posMember, lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+
+        if (!isPartOfLobby) {
+            throw new ChatException("send is not part of lobby");
+        }
+    }
+
+    public List<Message> getAllOfLobby(LobbyId lobbyId, UserId userId) {
+        checkPartOfLobbyAndExists(userId, lobbyId);
+
+        return messageRepository.findAllByLobbyId(lobbyId);
     }
 }

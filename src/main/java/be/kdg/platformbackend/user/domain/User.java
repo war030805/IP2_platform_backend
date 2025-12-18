@@ -40,9 +40,9 @@ public class User {
         this.level = level;
         this.status=status;
         this.lastSeen=lastSeen;
-        this.userAchievements=userAchievements;
-        this.ownedGames=ownedGames;
-        this.favouriteGames=favouriteGames;
+        this.userAchievements=new ArrayList<>(userAchievements);
+        this.ownedGames=new ArrayList<>(ownedGames);
+        this.favouriteGames=new HashSet<>(favouriteGames);
         this.profileVisibilitySettings=profileVisibilitySettings;
     }
 
