@@ -1,5 +1,11 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.chat.domain.Message;
+import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
+import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
+import be.kdg.platformbackend.friends.domain.Friendship;
+import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
+import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
@@ -33,6 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -60,6 +67,14 @@ public class TestHelper {
 
     @Autowired
     private JpaLobbyInviteRepository jpaLobbyInviteRepository;
+
+    @Autowired
+    private JpaFriendshipRepository jpaFriendshipRepository;
+
+    @Autowired
+    private JpaMessageRepository jpaMessageRepository;
+
+    private final Random random= new Random();
 
 
     public RequestPostProcessor getKeySecured(UserId userId) {
@@ -178,6 +193,8 @@ public class TestHelper {
         jpaUserRepository.deleteAll();
         jpaLobbyRepository.deleteAll();
         jpaLobbyInviteRepository.deleteAll();
+        jpaFriendshipRepository.deleteAll();
+        jpaMessageRepository.deleteAll();
     }
 
     public Achievement createAchievement(Game game, String name, String description, int maxProgress, int points) {
@@ -238,5 +255,50 @@ public class TestHelper {
         return jpaLobbyInviteRepository.findById(lobbyInviteId.id())
                 .map(JpaLobbyInviteEntity::toDomain)
                 .orElseThrow(lobbyInviteId::notFound);
+    }
+
+    public User createRandomUser() {
+        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,
+                UserStatus.ONLINE, LocalDateTime.now());
+
+    }
+
+    private String genRandomString() {
+        String SALTCHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
+        StringBuilder salt = new StringBuilder();
+        Random rnd = new Random();
+        while (salt.length() < 18) { // length of the random string.
+            int index = (int) (rnd.nextFloat() * SALTCHARS.length());
+            salt.append(SALTCHARS.charAt(index));
+        }
+        return salt.toString();
+    }
+
+
+    public Friendship createFriendship(User user1, User user2) {
+        var friendship= new JpaFriendshipEntity(
+                UUID.randomUUID(),
+                user1.getId().id(),
+                user2.getId().id(),
+                LocalDateTime.now()
+        );
+
+        jpaFriendshipRepository.save(friendship);
+        return JpaFriendshipEntity.toDomain(friendship);
+    }
+
+    public Message createRandomMessage(User sender, Friendship friendship, LocalDateTime sendTime) {
+        var message= new JpaMessageEntity(
+                UUID.randomUUID(),
+                friendship.getId().id(),
+                genRandomString(),
+                sendTime,
+                sender.getId().id()
+        );
+
+
+        jpaMessageRepository.save(message);
+
+        return message.toDomain();
     }
 }
