@@ -1,5 +1,6 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
@@ -293,7 +294,25 @@ public class TestHelper {
                 friendship.getId().id(),
                 genRandomString(),
                 sendTime,
-                sender.getId().id()
+                sender.getId().id(),
+                ChatType.FRIENDS
+        );
+
+
+        jpaMessageRepository.save(message);
+
+        return message.toDomain();
+    }
+
+
+    public Message createRandomMessage(User sender, Lobby lobby, LocalDateTime sendTime) {
+        var message= new JpaMessageEntity(
+                UUID.randomUUID(),
+                lobby.getId().id(),
+                genRandomString(),
+                sendTime,
+                sender.getId().id(),
+                ChatType.LOBBY
         );
 
 

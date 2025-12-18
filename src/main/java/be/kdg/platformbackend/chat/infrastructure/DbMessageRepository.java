@@ -1,10 +1,12 @@
 package be.kdg.platformbackend.chat.infrastructure;
 
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.chat.domain.MessageRepository;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -25,7 +27,15 @@ public class DbMessageRepository implements MessageRepository {
 
     @Override
     public List<Message> findAllByFriendshipId(FriendshipId friendshipId) {
-        return jpaMessageRepository.findAllByFriendshipId(friendshipId.id())
+        return jpaMessageRepository.findAllByChatIdAndType(friendshipId.id(), ChatType.FRIENDS)
+                .stream()
+                .map(JpaMessageEntity::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Message> findAllByLobbyId(LobbyId lobbyId) {
+        return jpaMessageRepository.findAllByChatIdAndType(lobbyId.id(), ChatType.LOBBY)
                 .stream()
                 .map(JpaMessageEntity::toDomain)
                 .toList();

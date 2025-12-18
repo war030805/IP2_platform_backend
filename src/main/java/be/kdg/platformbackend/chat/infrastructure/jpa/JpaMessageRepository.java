@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.chat.infrastructure.jpa;
 
+import be.kdg.platformbackend.chat.domain.ChatType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -10,8 +11,8 @@ public interface JpaMessageRepository extends JpaRepository<JpaMessageEntity, UU
     @Query("""
             SELECT m
             FROM JpaMessageEntity m
-            where m.friendshipId= :friendshipId
+            where m.chatId= :chatId and m.chatType= :chatType
             ORDER BY m.sendTime ASC
             """)
-    List<JpaMessageEntity> findAllByFriendshipId(UUID friendshipId);
+    List<JpaMessageEntity> findAllByChatIdAndType(UUID chatId, ChatType chatType);
 }
