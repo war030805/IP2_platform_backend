@@ -6,6 +6,7 @@ import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -16,11 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @Transactional
-public class LobbyService {
+public class LobbyService implements FacadeLobbyService {
     private final LobbyRepository lobbies;
     private final FacadeUserService userService;
     private final FacadeGamesService gamesService;
@@ -138,5 +140,11 @@ public class LobbyService {
     public Lobby getLobby(LobbyId lobbyId) {
         return lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
+    }
+
+    @Override
+    public Optional<Boolean> isPartOfLobbyOptional(UserId posMember, LobbyId lobbyId) {
+        return lobbies.findById(lobbyId)
+                .map(l -> l.isPartOfLobby(posMember));
     }
 }

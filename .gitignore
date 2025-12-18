@@ -44,3 +44,5 @@ out/
 .DS_Store
 
 /infrastructure/idp_mysql_data/
+
+.env

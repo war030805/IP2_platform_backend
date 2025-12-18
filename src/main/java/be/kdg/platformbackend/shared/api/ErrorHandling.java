@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shared.api;
 
+import be.kdg.platformbackend.chat.domain.ChatException;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -39,6 +40,12 @@ public class ErrorHandling {
     public ResponseEntity<ErrorResponse> handleAllExceptions(final Exception ex){
         ErrorResponse errorResponse = new ErrorResponse("Internal server error");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+    }
+
+    @ExceptionHandler(ChatException.class)
+    public ResponseEntity<ErrorResponse> handleChatException(final ChatException ex){
+        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
     public record ErrorResponse(String message) {
