@@ -39,9 +39,10 @@ public class JpaGameEntity {
     private BigDecimal price;
     @Column(nullable=true)
     private BigDecimal reducedPrice;
-
     @Column(nullable=true)
-    private String urlToGame;
+    private String backendStartUrl;
+    @Column(nullable=true)
+    private String frontendStartUrl;
 
     @OneToMany(mappedBy = "game", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JpaAchievementEntity> achievements;
@@ -53,7 +54,7 @@ public class JpaGameEntity {
     }
 
     public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating,
-                         GameStatus status, BigDecimal price, BigDecimal reducedPrice, String urlToGame,
+                         GameStatus status, BigDecimal price, BigDecimal reducedPrice, String backendStartUrl, String frontendStartUrl,
                          int maxPlayers, int minPlayers) {
         this.id = id;
         this.name = name;
@@ -64,7 +65,8 @@ public class JpaGameEntity {
         this.status = status;
         this.price = price;
         this.reducedPrice = reducedPrice;
-        this.urlToGame = urlToGame;
+        this.backendStartUrl = backendStartUrl;
+        this.frontendStartUrl = frontendStartUrl;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
     }
@@ -86,6 +88,23 @@ public class JpaGameEntity {
         this.maxPlayers = maxPlayers;
     }
 
+    public JpaGameEntity(UUID id, String name, String description, String image, List<GameGenre> genres, int rating, GameStatus status, BigDecimal price, BigDecimal reducedPrice, String backendStartUrl, String frontendStartUrl, List<JpaAchievementEntity> achievements, int minPlayers, int maxPlayers) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.image = image;
+        this.genres = genres;
+        this.rating = rating;
+        this.status = status;
+        this.price = price;
+        this.reducedPrice = reducedPrice;
+        this.backendStartUrl = backendStartUrl;
+        this.frontendStartUrl = frontendStartUrl;
+        this.achievements = achievements;
+        this.minPlayers = minPlayers;
+        this.maxPlayers = maxPlayers;
+    }
+
     public static Game toDomain(JpaGameEntity jpaGameEntity) {
         return new Game(
                 new GameId(jpaGameEntity.id),
@@ -97,7 +116,8 @@ public class JpaGameEntity {
                 jpaGameEntity.status,
                 new Money(jpaGameEntity.price),
                 new Money(jpaGameEntity.reducedPrice),
-                jpaGameEntity.urlToGame,
+                jpaGameEntity.backendStartUrl,
+                jpaGameEntity.frontendStartUrl,
                 jpaGameEntity.maxPlayers,
                 jpaGameEntity.minPlayers
         );
@@ -114,6 +134,8 @@ public class JpaGameEntity {
                 game.getStatus(),
                 game.getPrice().amount(),
                 game.getReducedPrice().amount(),
+                game.getBackendStartUrl(),
+                game.getFrontendStartUrl(),
                 new ArrayList<>(),
                 game.getMaxPlayers(),
                 game.getMinPlayers()

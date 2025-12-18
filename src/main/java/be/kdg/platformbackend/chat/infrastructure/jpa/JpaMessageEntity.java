@@ -1,13 +1,11 @@
 package be.kdg.platformbackend.chat.infrastructure.jpa;
 
+import be.kdg.platformbackend.chat.domain.ChatId;
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.chat.domain.MessageId;
-import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.user.domain.UserId;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -20,7 +18,7 @@ public class JpaMessageEntity {
     private UUID id;
 
     @Column(nullable = false)
-    private UUID friendshipId;
+    private UUID chatId;
 
     @Column(nullable = false)
     private String messageText;
@@ -31,15 +29,19 @@ public class JpaMessageEntity {
     @Column(nullable = false)
     private UUID sender;
 
+    @Enumerated(EnumType.STRING)
+    private ChatType chatType;
+
     protected JpaMessageEntity() {
     } // for JPA
 
-    public JpaMessageEntity(UUID id, UUID friendshipId, String messageText, LocalDateTime sendTime, UUID sender) {
+    public JpaMessageEntity(UUID id, UUID chatId, String messageText, LocalDateTime sendTime, UUID sender, ChatType chatType) {
         this.id = id;
-        this.friendshipId = friendshipId;
+        this.chatId = chatId;
         this.messageText = messageText;
         this.sendTime = sendTime;
         this.sender = sender;
+        this.chatType= chatType;
     }
 
     public static JpaMessageEntity fromDomain(Message message) {
@@ -48,17 +50,19 @@ public class JpaMessageEntity {
                 message.friendshipId().id(),
                 message.messageText(),
                 message.sendTime(),
-                message.sender().id()
+                message.sender().id(),
+                message.chatType()
         );
     }
 
     public Message toDomain() {
         return new Message(
                 new MessageId(id),
-                new FriendshipId(friendshipId),
+                new ChatId(chatId),
                 messageText,
                 sendTime,
-                new UserId(sender)
+                new UserId(sender),
+                chatType
         );
     }
 }

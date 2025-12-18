@@ -82,8 +82,8 @@ VALUES ('27269471-3dd7-4447-8bf3-9c9a41f53d48',
         '508f2de4-4743-42b2-9a31-e2d259d0856b',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
         'AWAITING_PLAYERS', 2, 2),
-    ('a2211ce0-6a86-42af-8172-0451eaf39b81','12db2244-9995-46e8-8ddb-32f692e7777c',
-     'a8befecd-694e-4748-b00c-a80fbf7b909e','AWAITING_PLAYERS',2,2);
+       ('a2211ce0-6a86-42af-8172-0451eaf39b81','12db2244-9995-46e8-8ddb-32f692e7777c',
+        'a8befecd-694e-4748-b00c-a80fbf7b909e','AWAITING_PLAYERS',2,2);
 
 INSERT INTO achievements (id, name, description, max_progress, points, game_id)
 VALUES

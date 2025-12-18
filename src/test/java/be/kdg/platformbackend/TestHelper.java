@@ -1,5 +1,6 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
@@ -98,13 +99,14 @@ public class TestHelper {
                 Money.of(10),
                 Money.ZERO,
                 "url",
+                "url",
                 100,
                 10);
 
     }
 
     public Game createGame(String name, String description, String image, List<GameGenre> genres, int rating,
-                           GameStatus status, Money price, Money reducedPrice, String urlToGame, int maxPlayers,
+                           GameStatus status, Money price, Money reducedPrice, String backendStartUrl, String frontendStartUrl, int maxPlayers,
                            int minPlayers) {
         var game= new JpaGameEntity(
                 UUID.randomUUID(),
@@ -116,7 +118,9 @@ public class TestHelper {
                 status,
                 price.amount(),
                 reducedPrice.amount(),
-                urlToGame,
+                backendStartUrl,
+                frontendStartUrl,
+                new ArrayList<>(),
                 maxPlayers,
                 minPlayers
         );
@@ -293,7 +297,25 @@ public class TestHelper {
                 friendship.getId().id(),
                 genRandomString(),
                 sendTime,
-                sender.getId().id()
+                sender.getId().id(),
+                ChatType.FRIENDS
+        );
+
+
+        jpaMessageRepository.save(message);
+
+        return message.toDomain();
+    }
+
+
+    public Message createRandomMessage(User sender, Lobby lobby, LocalDateTime sendTime) {
+        var message= new JpaMessageEntity(
+                UUID.randomUUID(),
+                lobby.getId().id(),
+                genRandomString(),
+                sendTime,
+                sender.getId().id(),
+                ChatType.LOBBY
         );
 
 

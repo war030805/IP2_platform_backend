@@ -7,10 +7,11 @@ import java.util.UUID;
 
 public record MessageDto(
         UUID messageId,
-        UUID friendshipId,
+        UUID chatId,
         String messageText,
         LocalDateTime sendTime,
-        UUID sender
+        UUID sender,
+        String chatType
 ) {
     public static MessageDto fromDomain(Message message) {
         return new MessageDto(
@@ -18,7 +19,8 @@ public record MessageDto(
                 message.friendshipId().id(),
                 message.messageText(),
                 message.sendTime(),
-                message.sender().id()
+                message.sender().id(),
+                message.chatType().name()
         );
     }
 }

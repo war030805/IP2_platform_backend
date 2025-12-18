@@ -101,9 +101,9 @@ class GamesServiceTest {
     void getAllGames_ShouldReturnAllGames() {
         // Arrange
         Game game1 = new Game(new GameId(UUID.randomUUID()), "Game 1", "blablabla", "", genres,
-                5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "", 10, 5);
+                5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)),null, "", "",10, 5);
         Game game2 = new Game(new GameId(UUID.randomUUID()), "Game 2", "blablabla", "", genres, 2,
-                GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"", 10, 2);
+                GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(99.99)),new Money(BigDecimal.valueOf(69.99)),"", "",10, 2);
         when(gamesRepository.findAllGames()).thenReturn(List.of(game1, game2));
 
         // Act
@@ -122,7 +122,7 @@ class GamesServiceTest {
         UUID gameId = UUID.randomUUID();
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,
-                new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
+                new Money(BigDecimal.valueOf(10)),null,"", "",10, 5);
         when(gamesRepository.findById(gameId)).thenReturn(Optional.of(game));
 
         // Act
@@ -154,7 +154,7 @@ class GamesServiceTest {
 
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,
-                new Money(BigDecimal.valueOf(10)),null,"", 10, 5);
+                new Money(BigDecimal.valueOf(10)),null,"", "",10, 5);
 
         when(userRepository.findByUserEmail(email)).thenReturn(Optional.of(user));
         when(userService.findByUserEmailOptional(email)).thenReturn(Optional.of(user));

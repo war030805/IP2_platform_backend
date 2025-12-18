@@ -7,6 +7,7 @@ import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
+import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -19,11 +20,13 @@ import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 @Transactional
-public class LobbyService {
+public class LobbyService implements FacadeLobbyService {
     private final LobbyRepository lobbies;
     private final FacadeUserService userService;
     private final FacadeGamesService gamesService;
@@ -74,8 +77,8 @@ public class LobbyService {
         return lobby;
     }
 
-    public GameStart startGame(LobbyId lobbyId, UserId host, Jwt token) {
-        var lobby = lobbies.findById(lobbyId)
+    public String startGame(LobbyId lobbyId, UserId host, Jwt token) {
+        var lobby=lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
         if (!lobby.getHost().equals(host)) {
@@ -85,28 +88,54 @@ public class LobbyService {
         lobby.canStartGame();
         var game = gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
-        var gameStart = restClient.post()
-                .uri(game.getUrlToGame())
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .headers(headers -> headers.setBearerAuth(token.getTokenValue()))
-                .body(new GameStart(
-                        game.getId().id(),
-                        lobby.getHost().id(),
-                        lobby.getMembers().stream()
-                                .map(UserId::id)
-                                .toList(),
-                        null))
-                .retrieve()
-                .body(GameStart.class);
 
-        if (gameStart == null) {
+        GameStart gameStart;
+
+        if (game.getBackendStartUrl() != null) {
+            gameStart = restClient.post()
+                    .uri(game.getBackendStartUrl())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .headers(headers -> headers.setBearerAuth(token.getTokenValue()))
+                    .body(new GameStart(
+                            game.getId().id(),
+                            lobby.getHost().id(),
+                            lobby.getMembers().stream()
+                                    .map(UserId::id)
+                                    .toList(),
+                            null))
+                    .retrieve()
+                    .body(GameStart.class);
+        } else {
+            String randomId = UUID.randomUUID().toString();
+
+            gameStart = new GameStart(
+                    game.getId().id(),
+                    lobby.getHost().id(),
+                    lobby.getMembers().stream()
+                            .map(UserId::id)
+                            .toList(),
+                    randomId
+            );
+        }
+
+        if (gameStart==null) {
             throw new LobbyException("could not start game");
         }
-        lobby.canStartGame(gameStart);
+        String gameUrl = game.getFrontendStartUrl() + gameStart.urlFrontEnd();
+
+        GameStart updatedGameStart = new GameStart(
+                gameStart.gameId(),
+                gameStart.host(),
+                gameStart.members(),
+                gameUrl
+        );
+
+        lobby.canStartGame(updatedGameStart);
         lobbies.save(lobby);
         sendUserActivityAnalytics(host, lobby, game);
-        return gameStart;
+
+        return updatedGameStart.urlFrontEnd();
     }
 
     private void sendUserActivityAnalytics(UserId host, Lobby lobby, Game game) {
@@ -127,5 +156,11 @@ public class LobbyService {
     public Lobby getLobby(LobbyId lobbyId) {
         return lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
+    }
+
+    @Override
+    public Optional<Boolean> isPartOfLobbyOptional(UserId posMember, LobbyId lobbyId) {
+        return lobbies.findById(lobbyId)
+                .map(l -> l.isPartOfLobby(posMember));
     }
 }
