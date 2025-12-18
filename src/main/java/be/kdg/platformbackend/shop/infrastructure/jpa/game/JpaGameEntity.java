@@ -10,7 +10,6 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -119,12 +118,18 @@ public class JpaGameEntity {
                 jpaGameEntity.backendStartUrl,
                 jpaGameEntity.frontendStartUrl,
                 jpaGameEntity.maxPlayers,
-                jpaGameEntity.minPlayers
+                jpaGameEntity.minPlayers,
+                jpaGameEntity.achievements.stream().map(JpaAchievementEntity::toDomain).toList()
         );
     }
 
     public static JpaGameEntity fromDomain(Game game) {
-        return new JpaGameEntity(
+        List<JpaAchievementEntity> achievementEntities = game.getAchievements().stream()
+                .map(JpaAchievementEntity::fromDomain) // Game = null voorlopig
+                .toList();
+
+        // Nieuwe JPA-game entity aanmaken
+        JpaGameEntity jpaGame = new JpaGameEntity(
                 game.getId().id(),
                 game.getName(),
                 game.getDescription(),
@@ -136,9 +141,14 @@ public class JpaGameEntity {
                 game.getReducedPrice().amount(),
                 game.getBackendStartUrl(),
                 game.getFrontendStartUrl(),
-                new ArrayList<>(),
-                game.getMaxPlayers(),
-                game.getMinPlayers()
+                achievementEntities,
+                game.getMinPlayers(),
+                game.getMaxPlayers()
         );
+
+        // Game instellen op alle achievements zodat JPA de relatie correct opslaat
+        achievementEntities.forEach(a -> a.setGame(jpaGame));
+
+        return jpaGame;
     }
 }
