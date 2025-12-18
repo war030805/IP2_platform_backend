@@ -69,7 +69,7 @@ public class LobbyService implements FacadeLobbyService {
         return lobby;
     }
 
-    public GameStart startGame(LobbyId lobbyId, UserId host, Jwt token) {
+    public String startGame(LobbyId lobbyId, UserId host, Jwt token) {
         var lobby=lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
@@ -80,27 +80,53 @@ public class LobbyService implements FacadeLobbyService {
         lobby.canStartGame();
         var game= gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
-        var gameStart= restClient.post()
-                .uri(game.getUrlToGame())
-                .contentType(MediaType.APPLICATION_JSON)
-                .accept(MediaType.APPLICATION_JSON)
-                .headers(headers -> headers.setBearerAuth(token.getTokenValue()))
-                .body(new GameStart(
-                        game.getId().id(),
-                        lobby.getHost().id(),
-                        lobby.getMembers().stream()
-                                .map(UserId::id)
-                                .toList(),
-                        null))
-                .retrieve()
-                .body(GameStart.class);
+
+        GameStart gameStart;
+
+        if (game.getBackendStartUrl() != null) {
+            gameStart = restClient.post()
+                    .uri(game.getBackendStartUrl())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_JSON)
+                    .headers(headers -> headers.setBearerAuth(token.getTokenValue()))
+                    .body(new GameStart(
+                            game.getId().id(),
+                            lobby.getHost().id(),
+                            lobby.getMembers().stream()
+                                    .map(UserId::id)
+                                    .toList(),
+                            null))
+                    .retrieve()
+                    .body(GameStart.class);
+        } else {
+            String randomId = UUID.randomUUID().toString();
+
+            gameStart = new GameStart(
+                    game.getId().id(),
+                    lobby.getHost().id(),
+                    lobby.getMembers().stream()
+                            .map(UserId::id)
+                            .toList(),
+                    randomId
+            );
+        }
 
         if (gameStart==null) {
             throw new LobbyException("could not start game");
         }
-        lobby.canStartGame(gameStart);
+        String gameUrl = game.getFrontendStartUrl() + gameStart.urlFrontEnd();
+
+        GameStart updatedGameStart = new GameStart(
+                gameStart.gameId(),
+                gameStart.host(),
+                gameStart.members(),
+                gameUrl
+        );
+
+        lobby.canStartGame(updatedGameStart);
         lobbies.save(lobby);
-        return gameStart;
+
+        return updatedGameStart.urlFrontEnd();
     }
 
 

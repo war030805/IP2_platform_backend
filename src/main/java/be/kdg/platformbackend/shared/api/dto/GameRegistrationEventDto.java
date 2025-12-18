@@ -17,7 +17,8 @@ public record GameRegistrationEventDto(
         GameStatus status,
         BigDecimal price,
         BigDecimal reducedPrice,
-        String link,
+        String backendUrl,
+        String frontendUrl,
         int maxPlayers,
         int minPlayers
 ) {}

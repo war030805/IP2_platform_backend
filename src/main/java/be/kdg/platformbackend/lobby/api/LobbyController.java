@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.lobby.api;
 
-import be.kdg.platformbackend.library.api.dto.GameStart;
 import be.kdg.platformbackend.lobby.api.dto.LobbyCreateDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyViewModel;
@@ -67,9 +66,8 @@ public class LobbyController {
         var gameIdObject = new LobbyId(lobbyId);
         var playerId = UserId.createFromToken(token);
 
-        GameStart gameStart = lobbyService.startGame(gameIdObject, playerId, token);
-
-        return ResponseEntity.ok(gameStart.urlFrontEnd());
+        String gameUrl = lobbyService.startGame(gameIdObject, playerId, token);
+        return ResponseEntity.ok(gameUrl);
     }
 
 
