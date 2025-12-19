@@ -25,10 +25,15 @@ public class LobbyController {
         this.lobbyService = lobbyService;
     }
 
-    @PostMapping
-    public ResponseEntity<Void> addLobby(@RequestBody LobbyCreateDto lobbyCreateDto) {
-        lobbyService.create(new GameId(UUID.fromString(lobbyCreateDto.gameId())), new UserId(UUID.fromString(lobbyCreateDto.host())));
-        return ResponseEntity.ok().build();
+    @PostMapping("/{gameId}/game")
+    public ResponseEntity<LobbyDto> addLobby(
+            @PathVariable UUID gameId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby=lobbyService.create(new GameId(gameId), UserId.createFromToken(token));
+        return ResponseEntity.ok(
+                LobbyDto.fromDomain(lobby)
+        );
     }
 
     @GetMapping("/{host}/{gameId}")

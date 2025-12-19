@@ -90,7 +90,7 @@ public class User {
         );
     }
 
-    public void AchievementProgress(AchievementId achievementId, int progress) {
+    public void achievementProgress(AchievementId achievementId, int progress) {
         var achievement= userAchievements.stream()
                 .filter(a -> a.getAchievementId().equals(achievementId))
                 .findFirst()
