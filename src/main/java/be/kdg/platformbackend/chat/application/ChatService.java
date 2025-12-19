@@ -56,6 +56,12 @@ public class ChatService {
 
 
     private void checkFriendshipIsRight(UserId posMember, FriendshipId friendshipId) {
+        if (posMember==null) {
+            friendshipService.findByIdOptional(friendshipId)
+                    .orElseThrow(friendshipId::notFound);
+
+            return;
+        }
         userService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
@@ -67,6 +73,13 @@ public class ChatService {
         }
     }
     private void checkPartOfLobbyAndExists(UserId posMember, LobbyId lobbyId) {
+        if (posMember==null) {
+            lobbyService.findByIdOptional(lobbyId)
+                    .orElseThrow(lobbyId::notFound);
+
+            return;
+        }
+
         userService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 

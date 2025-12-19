@@ -1,8 +1,9 @@
 package be.kdg.platformbackend;
 
+import be.kdg.platformbackend.friends.domain.Friendship;
+import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
-import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
@@ -14,7 +15,6 @@ import be.kdg.platformbackend.user.domain.status.UserStatus;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 
 public class UnitTestHelper {
@@ -78,6 +78,15 @@ public class UnitTestHelper {
                 user.getId(),
                 game.getMaxPlayers(),
                 game.getMinPlayers()
+        );
+    }
+
+    public static Friendship createFriendship(User user1, User user2) {
+        return new Friendship(
+                FriendshipId.random(),
+                user1.getId(),
+                user2.getId(),
+                LocalDateTime.now()
         );
     }
 }

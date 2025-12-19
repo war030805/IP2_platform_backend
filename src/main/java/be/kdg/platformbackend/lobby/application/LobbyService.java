@@ -149,4 +149,9 @@ public class LobbyService implements FacadeLobbyService {
         return lobbies.findById(lobbyId)
                 .map(l -> l.isPartOfLobby(posMember));
     }
+
+    @Override
+    public Optional<Lobby> findByIdOptional(LobbyId lobbyId) {
+        return lobbies.findById(lobbyId);
+    }
 }

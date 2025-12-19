@@ -174,4 +174,9 @@ public class FriendshipService implements FacadeFriendshipService {
         return friendshipRepository.getFriendshipById(friendshipId)
                 .map(f -> f.isParticipant(posMember));
     }
+
+    @Override
+    public Optional<Friendship> findByIdOptional(FriendshipId friendshipId) {
+        return friendshipRepository.getFriendshipById(friendshipId);
+    }
 }
