@@ -19,9 +19,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.thymeleaf.TemplateEngine;
@@ -37,9 +35,6 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 class GamesServiceTest {
-
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
 
 
     private GamesRepository gamesRepository;
@@ -71,8 +66,7 @@ class GamesServiceTest {
         );
 
         purchaseService= new PurchaseService(
-                purchaseRepository,
-                applicationEventPublisher
+                purchaseRepository
         );
 
 

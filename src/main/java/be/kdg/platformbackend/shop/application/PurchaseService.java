@@ -22,7 +22,7 @@ public class PurchaseService {
     private final PurchaseRepository purchases;
 
 
-    public PurchaseService(PurchaseRepository purchases, ApplicationEventPublisher applicationEventPublisher, FacadeUserService userService) {
+    public PurchaseService(PurchaseRepository purchases) {
         this.purchases = purchases;
     }
 
