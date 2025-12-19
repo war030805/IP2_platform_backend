@@ -2,12 +2,15 @@ package be.kdg.platformbackend.shared.handlers;
 
 import be.kdg.platformbackend.shared.api.dto.GameRegistrationEventDto;
 import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.Money;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 
 @Component
@@ -26,6 +29,20 @@ public class GameRegistrationHandler {
             return;
         }
 
+        List<Achievement> achievements =
+                gameRegistrationEventDto.achievements() == null
+                        ? List.of()
+                        : gameRegistrationEventDto.achievements().stream()
+                        .map(a -> new Achievement(
+                                new AchievementId(a.id()),
+                                new GameId(gameRegistrationEventDto.id()),
+                                a.name(),
+                                a.description(),
+                                a.points(),
+                                a.maxProgress()
+                        ))
+                        .toList();
+
         Game game = new Game(
                 new GameId(gameRegistrationEventDto.id()),
                 gameRegistrationEventDto.name(),
@@ -39,7 +56,8 @@ public class GameRegistrationHandler {
                 gameRegistrationEventDto.backendUrl(),
                 gameRegistrationEventDto.frontendUrl(),
                 gameRegistrationEventDto.maxPlayers(),
-                gameRegistrationEventDto.minPlayers()
+                gameRegistrationEventDto.minPlayers(),
+                achievements
         );
         gamesService.create(game);
     }

@@ -49,4 +49,18 @@ public class JpaAchievementEntity {
     }
 
 
+    public static JpaAchievementEntity fromDomain(Achievement achievement) {
+        return new JpaAchievementEntity(
+                achievement.getId().id(),
+                achievement.getName(),
+                achievement.getDescription(),
+                achievement.getMaxProgress(),
+                achievement.getPoints(),
+                null // Game will be set in the JpaGameEntity when adding achievements
+        );
+    }
+
+    public void setGame(JpaGameEntity game) {
+        this.game = game;
+    }
 }

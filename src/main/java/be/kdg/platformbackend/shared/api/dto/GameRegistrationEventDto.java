@@ -20,5 +20,6 @@ public record GameRegistrationEventDto(
         String backendUrl,
         String frontendUrl,
         int maxPlayers,
-        int minPlayers
+        int minPlayers,
+        List<AchievementRegistrationEventDto> achievements
 ) {}
