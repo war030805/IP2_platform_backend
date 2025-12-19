@@ -9,6 +9,7 @@ import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
@@ -38,10 +39,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
@@ -322,5 +320,36 @@ public class TestHelper {
         jpaMessageRepository.save(message);
 
         return message.toDomain();
+    }
+
+    public List<User> createRandomUsers(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomUser())
+                .toList();
+    }
+
+    public List<Message> createRandomMessages(Lobby lobby, List<User> users, int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var randomIndex= random.nextInt(users.size());
+                    var randomUser= users.get(randomIndex);
+
+                    return createRandomMessage(randomUser, lobby, LocalDateTime.now());
+                })
+                .toList();
+    }
+
+    @Transactional
+    public List<Message> findAllMessagesByLobbyId(LobbyId id) {
+        return jpaMessageRepository.findAllByChatIdAndType(id.id(), ChatType.LOBBY)
+                .stream()
+                .map(JpaMessageEntity::toDomain)
+                .toList();
+    }
+
+    @Transactional
+    public Optional<Lobby> findLobbyByLobbyId(LobbyId id) {
+        return jpaLobbyRepository.findById(id.id())
+                .map(JpaLobbyEntity::toDomain);
     }
 }

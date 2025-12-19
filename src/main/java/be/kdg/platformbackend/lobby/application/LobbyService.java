@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.library.api.dto.GameStart;
+import be.kdg.platformbackend.lobby.application.events.LobbyRemovedEvent;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -10,6 +11,7 @@ import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -28,11 +30,15 @@ public class LobbyService implements FacadeLobbyService {
     private final FacadeGamesService gamesService;
     private final RestClient restClient;
 
-    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder) {
+
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, ApplicationEventPublisher applicationEventPublisher) {
         this.lobbies = lobbies;
         this.userService = userService;
         this.gamesService = gamesService;
         this.restClient = builder.build();
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public Lobby create(GameId gameId, UserId host) {
@@ -148,5 +154,24 @@ public class LobbyService implements FacadeLobbyService {
     public Optional<Boolean> isPartOfLobbyOptional(UserId posMember, LobbyId lobbyId) {
         return lobbies.findById(lobbyId)
                 .map(l -> l.isPartOfLobby(posMember));
+    }
+
+    public Lobby leaveLobby(UserId userId, LobbyId lobbyId) {
+        userService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        boolean remove=lobby.leave(userId);
+
+        if (remove) {
+            lobbies.delete(lobby.getId());
+            applicationEventPublisher.publishEvent(new LobbyRemovedEvent(this, lobbyId));
+        } else {
+            lobbies.save(lobby);
+        }
+        return lobby;
     }
 }

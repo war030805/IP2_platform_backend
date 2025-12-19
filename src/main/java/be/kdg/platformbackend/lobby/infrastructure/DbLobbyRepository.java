@@ -58,4 +58,9 @@ public class DbLobbyRepository implements LobbyRepository {
                 .map(JpaLobbyEntity::toDomain)
                 .toList();
     }
+
+    @Override
+    public void delete(LobbyId id) {
+        jpaLobbyRepository.deleteById(id.id());
+    }
 }

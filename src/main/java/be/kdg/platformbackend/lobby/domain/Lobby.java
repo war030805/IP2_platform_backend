@@ -5,14 +5,16 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Getter
 public class Lobby {
     private final LobbyId id;
     private final GameId gameId;
-    private final UserId host; // player who makes lobby will always be playerOne
+    private UserId host; // player who makes lobby will always be playerOne
     private LobbyStatus status;
     private final int maxPlayers;
     private final int minPlayers;
@@ -21,15 +23,15 @@ public class Lobby {
 
     private String toGameUrl;
 
-    public Lobby(LobbyId id, GameId gameId, UserId Host, LobbyStatus status, int maxPlayers, int minPlayers,
+    public Lobby(LobbyId id, GameId gameId, UserId host, LobbyStatus status, int maxPlayers, int minPlayers,
                  Set<UserId> members, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
-        this.host = Host;
+        this.host = host;
         this.status = status;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
-        this.members = members;
+        this.members = new HashSet<>(members);
         this.toGameUrl = toGameUrl;
     }
 
@@ -71,5 +73,47 @@ public class Lobby {
 
     public boolean isPartOfLobby(UserId posMember) {
         return members.contains(posMember) || host.equals(posMember);
+    }
+
+    /**
+     * gaat de user uit de lobby verwijderen
+     * @param userId de userId die weg gaat
+     * @return een boolean die bepaalt dat de lobby verwijderd moet worden
+     */
+    public boolean leave(UserId userId) {
+        if (!isPartOfLobby(userId)) {
+            throw new LobbyException("user is not part of lobby");
+        }
+
+        if (members.remove(userId)) {
+            return false;
+        }
+
+        //we weten dat het de host moet zijn
+        var newHostOptional=members.stream()
+                .findAny();
+
+        //als er geen newhost is de members leeg
+        if (newHostOptional.isEmpty()) {
+            host=null;
+            return true;
+        }
+
+        var newHost= newHostOptional.get();
+
+        members.remove(newHost);
+
+        host=newHost;
+
+        return false;
+    }
+
+    public List<UserId> getMembersWithHost() {
+        var members= new ArrayList<>(this.members.stream()
+                .toList());
+
+        members.add(host);
+
+        return members;
     }
 }

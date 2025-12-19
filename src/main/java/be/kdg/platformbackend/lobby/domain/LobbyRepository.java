@@ -16,4 +16,6 @@ public interface LobbyRepository {
     void save(Lobby lobby);
 
     List<Lobby> findByGameId(GameId gameId);
+
+    void delete(LobbyId id);
 }
