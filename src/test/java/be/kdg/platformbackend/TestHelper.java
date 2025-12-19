@@ -99,13 +99,14 @@ public class TestHelper {
                 Money.of(10),
                 Money.ZERO,
                 "url",
+                "url",
                 100,
                 10);
 
     }
 
     public Game createGame(String name, String description, String image, List<GameGenre> genres, int rating,
-                           GameStatus status, Money price, Money reducedPrice, String urlToGame, int maxPlayers,
+                           GameStatus status, Money price, Money reducedPrice, String backendStartUrl, String frontendStartUrl, int maxPlayers,
                            int minPlayers) {
         var game= new JpaGameEntity(
                 UUID.randomUUID(),
@@ -117,7 +118,9 @@ public class TestHelper {
                 status,
                 price.amount(),
                 reducedPrice.amount(),
-                urlToGame,
+                backendStartUrl,
+                frontendStartUrl,
+                new ArrayList<>(),
                 maxPlayers,
                 minPlayers
         );

@@ -39,13 +39,16 @@ public class Game {
     private Money reducedPrice;
 
     @Getter
-    private String urlToGame;
+    private String backendStartUrl;
+
+    @Getter
+    private String frontendStartUrl;
 
     @Getter
     private int maxPlayers, minPlayers;
 
     public Game(GameId id, String name, String description, String image, List<GameGenre> genres, int rating,
-                GameStatus status, Money price, Money reducedPrice, String urlToGame, int maxPlayers, int minPlayers) {
+                GameStatus status, Money price, Money reducedPrice, String backendStartUrl, String frontendStartUrl, int maxPlayers, int minPlayers) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -55,7 +58,8 @@ public class Game {
         this.status = status;
         this.price = price;
         this.reducedPrice = reducedPrice;
-        this.urlToGame = urlToGame;
+        this.backendStartUrl = backendStartUrl;
+        this.frontendStartUrl = frontendStartUrl;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
     }

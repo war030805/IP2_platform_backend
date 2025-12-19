@@ -8,7 +8,7 @@ public record GameUrlDto(UUID id, String gameUrl) {
     public static GameUrlDto fromDomain(Game game) {
         return new GameUrlDto(
                 game.getId().id(),
-                game.getUrlToGame()
+                game.getBackendStartUrl()
         );
     }
 }
