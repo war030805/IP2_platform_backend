@@ -20,7 +20,7 @@ public interface FacadeUserService {
 
     Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId id, UserId userId);
 
-    void addOwnedGames(UserId id, List<GameId> gameIds);
+    Optional<User> addOwnedGames(UserId id, List<GameId> gameIds);
 
-    void makePurchaseGames(UserId userId, List<Achievement> games);
+    Optional<User> makePurchaseGames(UserId userId, List<Achievement> achievements);
 }

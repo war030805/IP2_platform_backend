@@ -27,8 +27,6 @@ public class GamesService implements FacadeGamesService {
     private final NotificationService notifications;
 
 
-
-
     public GamesService(GamesRepository games, FacadeUserService users,
                         PurchaseService purchases, NotificationService notifications) {
         this.games = games;
@@ -70,12 +68,17 @@ public class GamesService implements FacadeGamesService {
                 .map(GameId::new)
                 .toList());
 
-        var purchase=purchases.makePurchase(purchaseId, user.getId(), games);
+        var purchase = purchases.makePurchase(purchaseId, user.getId(), games);
 
+        users.makePurchaseGames(
+                user.getId(),
+                games.stream()
+                        .flatMap(g -> g.getAchievements().stream())
+                        .toList()
+        );
         notifications.sendPurchaseConfirmation(customerEmail, games);
         return purchase;
     }
-
 
 
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {

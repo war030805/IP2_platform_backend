@@ -70,17 +70,25 @@ public class UserService implements FacadeUserService {
     }
 
     @Override
-    public void addOwnedGames(UserId id, List<GameId> gameIds) {
-        var user= findById(id);
+    public Optional<User> addOwnedGames(UserId id, List<GameId> gameIds) {
+        return findByIdOptional(id)
+                .map(u -> {
+                    u.addOwnedGames(gameIds);
 
-        user.addOwnedGames(gameIds);
-
-        users.save(user);
+                    users.save(u);
+                    return u;
+                });
     }
 
     @Override
-    public void makePurchaseGames(UserId userId, List<Achievement> games) {
+    public Optional<User> makePurchaseGames(UserId userId, List<Achievement> achievements) {
+        return findByIdOptional(userId)
+                .map(u -> {
+                    u.addUserAchievement(achievements);
 
+                    users.save(u);
+                    return u;
+                });
     }
 
     @Override
