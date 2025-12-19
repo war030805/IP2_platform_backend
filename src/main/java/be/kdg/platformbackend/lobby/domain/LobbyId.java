@@ -11,6 +11,10 @@ public record LobbyId(UUID id) implements NotFoundThrower {
         Assert.notNull(id, "Lobby id must not be null");
     }
 
+    public static LobbyId random() {
+        return new LobbyId(UUID.randomUUID());
+    }
+
     @Override
     public String notFoundMessage() {
         return NotFoundException.createNotFoundMessageFromNameAndId("lobby", id);

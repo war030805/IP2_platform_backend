@@ -27,7 +27,7 @@ public class ChatService {
         this.lobbyService = lobbyService;
     }
 
-    public Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType) {
+    public Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType, MessageType messageType) {
         switch (chatType) {
             case LOBBY -> checkPartOfLobbyAndExists(sender, new LobbyId(chatId.id()));
             case FRIENDS -> checkFriendshipIsRight(sender, new FriendshipId(chatId.id()));
@@ -38,7 +38,8 @@ public class ChatService {
                 messageText,
                 sender,
                 chatId,
-                chatType
+                chatType,
+                messageType
         );
 
         messageRepository.save(message);
