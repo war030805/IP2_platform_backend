@@ -125,10 +125,9 @@ public class JpaGameEntity {
 
     public static JpaGameEntity fromDomain(Game game) {
         List<JpaAchievementEntity> achievementEntities = game.getAchievements().stream()
-                .map(JpaAchievementEntity::fromDomain) // Game = null voorlopig
+                .map(JpaAchievementEntity::fromDomain)
                 .toList();
 
-        // Nieuwe JPA-game entity aanmaken
         JpaGameEntity jpaGame = new JpaGameEntity(
                 game.getId().id(),
                 game.getName(),
@@ -146,7 +145,6 @@ public class JpaGameEntity {
                 game.getMaxPlayers()
         );
 
-        // Game instellen op alle achievements zodat JPA de relatie correct opslaat
         achievementEntities.forEach(a -> a.setGame(jpaGame));
 
         return jpaGame;
