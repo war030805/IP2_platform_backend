@@ -11,44 +11,34 @@ import java.util.List;
 @AggregateRoot
 public class Game {
     @Identity
-    @Getter
     private final GameId id;
 
-    @Getter
     private String name;
 
-    @Getter
     private String description;
 
-    @Getter
     private String image;
 
-    @Getter
     private List<GameGenre> genres;
 
-    @Getter
     private int rating; //todo: beter maken MAX 5 ofzo?
 
-    @Getter
     private GameStatus status;
 
-    @Getter
     private Money price;
 
-    @Getter
     private Money reducedPrice;
 
-    @Getter
     private String backendStartUrl;
 
-    @Getter
     private String frontendStartUrl;
 
-    @Getter
     private int maxPlayers, minPlayers;
 
+    private List<Achievement> achievements;
+
     public Game(GameId id, String name, String description, String image, List<GameGenre> genres, int rating,
-                GameStatus status, Money price, Money reducedPrice, String backendStartUrl, String frontendStartUrl, int maxPlayers, int minPlayers) {
+                GameStatus status, Money price, Money reducedPrice, String backendStartUrl, String frontendStartUrl, int maxPlayers, int minPlayers, List<Achievement> achievements) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -62,5 +52,6 @@ public class Game {
         this.frontendStartUrl = frontendStartUrl;
         this.maxPlayers = maxPlayers;
         this.minPlayers = minPlayers;
+        this.achievements = achievements;
     }
 }

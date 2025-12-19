@@ -36,7 +36,7 @@ class NotificationServiceTest {
         String email = "test@example.com";
         Game game = new Game(new GameId(UUID.randomUUID()), "Test Game", "desc",
                 "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)),null,
-                "", "",10, 5);
+                "", "",10, 5, List.of());
         MimeMessage message = mock(MimeMessage.class);
 
         when(mailSender.createMimeMessage()).thenReturn(message);
