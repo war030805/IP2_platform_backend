@@ -27,7 +27,7 @@ public class ChatService {
         this.lobbyService = lobbyService;
     }
 
-    public Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType) {
+    public Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType, MessageType messageType) {
         switch (chatType) {
             case LOBBY -> checkPartOfLobbyAndExists(sender, new LobbyId(chatId.id()));
             case FRIENDS -> checkFriendshipIsRight(sender, new FriendshipId(chatId.id()));
@@ -38,7 +38,8 @@ public class ChatService {
                 messageText,
                 sender,
                 chatId,
-                chatType
+                chatType,
+                messageType
         );
 
         messageRepository.save(message);
@@ -55,6 +56,12 @@ public class ChatService {
 
 
     private void checkFriendshipIsRight(UserId posMember, FriendshipId friendshipId) {
+        if (posMember==null) {
+            friendshipService.findByIdOptional(friendshipId)
+                    .orElseThrow(friendshipId::notFound);
+
+            return;
+        }
         userService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
@@ -66,6 +73,13 @@ public class ChatService {
         }
     }
     private void checkPartOfLobbyAndExists(UserId posMember, LobbyId lobbyId) {
+        if (posMember==null) {
+            lobbyService.findByIdOptional(lobbyId)
+                    .orElseThrow(lobbyId::notFound);
+
+            return;
+        }
+
         userService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
