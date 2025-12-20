@@ -63,4 +63,24 @@ public class LobbyEventPublisher {
                         ChatType.LOBBY)
         );
     }
+
+    public void lobbySetPrivateEvent(Lobby lobby) {
+        applicationEventPublisher.publishEvent(
+                new SystemMessageEvent(
+                        this,
+                        "lobby is now private",
+                        ChatId.createFromId(lobby.getId()),
+                        ChatType.LOBBY)
+        );
+    }
+
+    public void lobbySetPublicEvent(Lobby lobby) {
+        applicationEventPublisher.publishEvent(
+                new SystemMessageEvent(
+                        this,
+                        "lobby is now public",
+                        ChatId.createFromId(lobby.getId()),
+                        ChatType.LOBBY)
+        );
+    }
 }

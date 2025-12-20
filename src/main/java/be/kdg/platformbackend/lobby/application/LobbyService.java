@@ -217,8 +217,7 @@ public class LobbyService implements FacadeLobbyService {
 
         lobby.setPrivate(host);
 
-
-
+        lobbyEventPublisher.lobbySetPrivateEvent(lobby);
 
         lobbies.save(lobby);
 
@@ -233,6 +232,8 @@ public class LobbyService implements FacadeLobbyService {
                 .orElseThrow(host::notFound);
 
         lobby.setPublic(host);
+
+        lobbyEventPublisher.lobbySetPublicEvent(lobby);
 
         lobbies.save(lobby);
 
