@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.lobby.domain.lobbyInvite;
 
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.user.domain.UserId;
 
 import java.time.LocalDateTime;
@@ -14,4 +15,6 @@ public interface LobbyInviteRepository {
     void saveAll(List<LobbyInvite> lobbyInvites);
 
     Optional<LobbyInvite> findById(LobbyInviteId lobbyInviteId);
+
+    List<LobbyInvite> findLobbyInvitesByUserIdAndLobbyId(UserId userId, LobbyId lobbyId);
 }

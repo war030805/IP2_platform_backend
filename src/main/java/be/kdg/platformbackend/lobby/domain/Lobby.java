@@ -21,8 +21,10 @@ public class Lobby {
 
     private String toGameUrl;
 
+    private boolean privateLobby;
+
     public Lobby(LobbyId id, GameId gameId, UserId Host, LobbyStatus status, int maxPlayers, int minPlayers,
-                 Set<UserId> members, String toGameUrl) {
+                 Set<UserId> members, String toGameUrl, boolean privateLobby) {
         this.id = id;
         this.gameId = gameId;
         this.host = Host;
@@ -31,6 +33,7 @@ public class Lobby {
         this.minPlayers = minPlayers;
         this.members = members;
         this.toGameUrl = toGameUrl;
+        this.privateLobby= privateLobby;
     }
 
     public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers) {
@@ -41,6 +44,7 @@ public class Lobby {
         this.minPlayers = minPlayers;
         this.status = LobbyStatus.AWAITING_PLAYERS;
         this.members = new HashSet<>();
+        privateLobby=false;
     }
 
     public void join(UserId userId) {
@@ -71,5 +75,19 @@ public class Lobby {
 
     public boolean isPartOfLobby(UserId posMember) {
         return members.contains(posMember) || host.equals(posMember);
+    }
+
+    public void setPrivate(UserId host) {
+        if (!this.host.equals(host)) {
+            throw new LobbyException(host.id()+" is not the host only the host can change a setting");
+        }
+        privateLobby=true;
+    }
+
+    public void setPublic(UserId host) {
+        if (!this.host.equals(host)) {
+            throw new LobbyException(host.id()+" is not the host only the host can change a setting");
+        }
+        privateLobby=false;
     }
 }
