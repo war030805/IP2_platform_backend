@@ -174,4 +174,9 @@ public class LobbyService implements FacadeLobbyService {
         }
         return lobby;
     }
+
+    @Override
+    public Optional<Lobby> findByIdOptional(LobbyId lobbyId) {
+        return lobbies.findById(lobbyId);
+    }
 }

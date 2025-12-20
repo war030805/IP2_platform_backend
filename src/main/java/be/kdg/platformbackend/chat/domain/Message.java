@@ -10,16 +10,24 @@ public record Message(
         String messageText,
         LocalDateTime sendTime,
         UserId sender,
-        ChatType chatType
+        ChatType chatType,
+        MessageType messageType
 ) {
-    public static Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType) {
+    public Message {
+        if (sender == null && messageType.equals(MessageType.PERSON)) {
+            throw new ChatException("sender is required for NORMAL messages");
+        }
+    }
+
+    public static Message createMessage(String messageText, UserId sender, ChatId chatId, ChatType chatType, MessageType messageType) {
         return new Message(
                 MessageId.random(),
                 chatId,
                 messageText,
                 LocalDateTime.now(),
                 sender,
-                chatType
+                chatType,
+                messageType
         );
     }
 

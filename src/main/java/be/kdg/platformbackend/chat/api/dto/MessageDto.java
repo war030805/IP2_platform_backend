@@ -11,7 +11,8 @@ public record MessageDto(
         String messageText,
         LocalDateTime sendTime,
         UUID sender,
-        String chatType
+        String chatType,
+        String messageType
 ) {
     public static MessageDto fromDomain(Message message) {
         return new MessageDto(
@@ -20,7 +21,8 @@ public record MessageDto(
                 message.messageText(),
                 message.sendTime(),
                 message.sender().id(),
-                message.chatType().name()
+                message.chatType().name(),
+                message.messageType().name()
         );
     }
 }
