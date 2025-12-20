@@ -19,11 +19,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -177,14 +179,17 @@ class LobbyControllerTest {
 
             assertEquals(leaver, getMissingMember(members, returnLobby.members()));
 
-            List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
 
-            assertTrue(dataBankMessages.containsAll(messages));
+            await()
+                    .atMost(Duration.ofSeconds(2))
+                    .untilAsserted(() -> {
+                        var dbMessages = testHelper.findAllMessagesByLobbyId(lobby.getId());
 
-            assertTrue(dataBankMessages.stream().anyMatch(m -> m.messageType().equals(MessageType.SYSTEM)));
+                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
 
-
-            assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
+                        assertTrue(dbMessages.containsAll(messages));
+                        assertTrue(dbMessages.stream().anyMatch(m -> m.messageType() == MessageType.SYSTEM));
+                    });
         }
 
         @Test
@@ -221,13 +226,19 @@ class LobbyControllerTest {
 
             assertEquals(returnLobby.hostId(), getMissingMember(members, returnLobby.members()).getId().id());
 
-            List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
 
-            assertTrue(dataBankMessages.containsAll(messages));
+            await()
+                    .atMost(Duration.ofSeconds(2))
+                    .untilAsserted(() -> {
+                        var dbMessages = testHelper.findAllMessagesByLobbyId(lobby.getId());
 
-            assertTrue(dataBankMessages.stream().anyMatch(m -> m.messageType().equals(MessageType.SYSTEM)));
+                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
 
-            assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
+                        assertTrue(dbMessages.containsAll(messages));
+
+                        assertTrue(dbMessages.stream().anyMatch(m -> m.messageType() == MessageType.SYSTEM));
+                    });
+
         }
 
         @Test
@@ -260,11 +271,19 @@ class LobbyControllerTest {
 
             assertNull(returnLobby.hostId());
 
-            assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isEmpty());
 
-            List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
 
-            assertEquals(0, dataBankMessages.size());
+            await()
+                    .atMost(Duration.ofSeconds(2))
+                    .untilAsserted(() -> {
+                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isEmpty());
+
+                        List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
+
+                        assertEquals(0, dataBankMessages.size());
+                    });
+
+
 
         }
 
