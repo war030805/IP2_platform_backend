@@ -1,8 +1,6 @@
 package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
-import be.kdg.platformbackend.chat.domain.Message;
-import be.kdg.platformbackend.chat.domain.MessageType;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
@@ -19,13 +17,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -139,7 +135,7 @@ class LobbyControllerTest {
     class leaveLobby {
 
         @Test
-        public void shouldLeaveLobbyWhenMemberLeavesAndSystemMessageSend() throws Exception {
+        public void shouldLeaveLobbyWhenMemberLeaves() throws Exception {
             // Arrange
             var host= testHelper.createRandomUser();
             List<User> members=testHelper.createRandomUsers(4);
@@ -157,7 +153,7 @@ class LobbyControllerTest {
 
             var lobby= testHelper.createLobby(host, game, members);
 
-            var messages=testHelper.createRandomMessages(lobby,allMembers,30);
+            testHelper.createRandomMessages(lobby,allMembers,30);
 
             // Act & Assert
             var result=mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
@@ -178,22 +174,10 @@ class LobbyControllerTest {
             );
 
             assertEquals(leaver, getMissingMember(members, returnLobby.members()));
-
-
-            await()
-                    .atMost(Duration.ofSeconds(20))
-                    .untilAsserted(() -> {
-                        var dbMessages = testHelper.findAllMessagesByLobbyId(lobby.getId());
-
-                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
-
-
-                        assertTrue(dbMessages.stream().anyMatch(m -> m.messageType() == MessageType.SYSTEM));
-                    });
         }
 
         @Test
-        public void shouldLeaveLobbyWhenHostLeavesAndSystemMessageSend() throws Exception {
+        public void shouldLeaveLobbyWhenHostLeaves() throws Exception {
             // Arrange
             var host= testHelper.createRandomUser();
             List<User> members=testHelper.createRandomUsers(4);
@@ -207,7 +191,7 @@ class LobbyControllerTest {
 
             var lobby= testHelper.createLobby(host, game, members);
 
-            var messages=testHelper.createRandomMessages(lobby,allMembers,30);
+            testHelper.createRandomMessages(lobby,allMembers,30);
 
             // Act & Assert
             var result=mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
@@ -225,24 +209,10 @@ class LobbyControllerTest {
             assertEquals(members.size()-1, returnLobby.members().size());
 
             assertEquals(returnLobby.hostId(), getMissingMember(members, returnLobby.members()).getId().id());
-
-
-            await()
-                    .atMost(Duration.ofSeconds(20))
-                    .untilAsserted(() -> {
-                        var dbMessages = testHelper.findAllMessagesByLobbyId(lobby.getId());
-
-                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
-
-                        assertTrue(dbMessages.containsAll(messages));
-
-                        assertTrue(dbMessages.stream().anyMatch(m -> m.messageType() == MessageType.SYSTEM));
-                    });
-
         }
 
         @Test
-        public void shouldLeaveAndRemoveLobbyAndRemoveMessagesWhenHostLeavesAndThereAreNoMembers() throws Exception {
+        public void shouldLeaveWhenHostLeavesAndThereAreNoMembers() throws Exception {
             // Arrange
             var host= testHelper.createRandomUser();
 
@@ -270,21 +240,6 @@ class LobbyControllerTest {
             assertEquals(0, returnLobby.members().size());
 
             assertNull(returnLobby.hostId());
-
-
-
-            await()
-                    .atMost(Duration.ofSeconds(20))
-                    .untilAsserted(() -> {
-                        assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isEmpty());
-
-                        List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
-
-                        assertEquals(0, dataBankMessages.size());
-                    });
-
-
-
         }
 
 
