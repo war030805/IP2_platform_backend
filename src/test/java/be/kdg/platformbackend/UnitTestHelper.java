@@ -4,6 +4,7 @@ import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
+import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
@@ -13,9 +14,7 @@ import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 public class UnitTestHelper {
 
@@ -81,6 +80,19 @@ public class UnitTestHelper {
         );
     }
 
+    public static Lobby createLobby(User user, Game game, List<User> members) {
+        return new Lobby(
+                LobbyId.random(),
+                game.getId(),
+                user.getId(),
+                LobbyStatus.AWAITING_PLAYERS,
+                game.getMaxPlayers(),
+                game.getMinPlayers(),
+                new HashSet<>(members.stream().map(User::getId).toList()),
+                ""
+        );
+    }
+
     public static Friendship createFriendship(User user1, User user2) {
         return new Friendship(
                 FriendshipId.random(),
@@ -88,5 +100,11 @@ public class UnitTestHelper {
                 user2.getId(),
                 LocalDateTime.now()
         );
+    }
+
+    public static List<User> createRandomUsers(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomUser())
+                .toList();
     }
 }

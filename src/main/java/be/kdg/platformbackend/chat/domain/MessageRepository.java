@@ -11,4 +11,6 @@ public interface MessageRepository {
     List<Message> findAllByFriendshipId(FriendshipId friendshipId);
 
     List<Message> findAllByLobbyId(LobbyId lobbyId);
+
+    void deleteAllMessagesByLobbyId(LobbyId lobbyId);
 }
