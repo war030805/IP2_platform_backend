@@ -32,6 +32,7 @@ public class SystemMessageListener {
             );
         } catch (ChatException chatException) {
             log.error(chatException.getMessage(), chatException);
+            throw chatException;
         }
     }
 }

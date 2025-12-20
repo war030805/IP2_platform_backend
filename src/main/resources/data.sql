@@ -84,16 +84,6 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('12db7349-9995-46e8-8ddb-32f692e7000c', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0),
                                                             ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
 
-INSERT INTO lobbies(id, game_id, host, status, max_players, min_players)
-VALUES ('27269471-3dd7-4447-8bf3-9c9a41f53d48',
-        '508f2de4-4743-42b2-9a31-e2d259d0856b',
-        'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        'AWAITING_PLAYERS', 2, 2),
-       ('a2211ce0-6a86-42af-8172-0451eaf39b81','12db2244-9995-46e8-8ddb-32f692e7777c',
-        'a8befecd-694e-4748-b00c-a80fbf7b909e','AWAITING_PLAYERS',2,2),
-       ('a2211ce0-6a86-42af-8172-0451eaf39b82','04a8b83f-776e-4d8e-9153-bc563b4d5098',
-        '12db7349-9995-46e8-8ddb-32f692e7000c','AWAITING_PLAYERS',2,2);
-
 INSERT INTO achievements (id, name, description, max_progress, points, game_id)
 VALUES
     ('ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'loop', 'des', 100, 10,

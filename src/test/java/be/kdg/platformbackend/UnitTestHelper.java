@@ -70,7 +70,7 @@ public class UnitTestHelper {
         );
     }
 
-    public static Lobby createLobby(User user, Game game) {
+    public static Lobby createPublicLobby(User user, Game game) {
         return new Lobby(
                 LobbyId.random(),
                 game.getId(),
@@ -80,7 +80,7 @@ public class UnitTestHelper {
         );
     }
 
-    public static Lobby createLobby(User user, Game game, List<User> members) {
+    public static Lobby createPublicLobby(User user, Game game, List<User> members) {
         return new Lobby(
                 LobbyId.random(),
                 game.getId(),
@@ -89,7 +89,8 @@ public class UnitTestHelper {
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
                 new HashSet<>(members.stream().map(User::getId).toList()),
-                ""
+                "",
+                false
         );
     }
 

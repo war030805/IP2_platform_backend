@@ -99,6 +99,25 @@ public class LobbyController {
     }
 
 
+    @PostMapping("/{lobbyId}/private")
+    public ResponseEntity<LobbyDto> setPrivate(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby = lobbyService.setLobbyPrivate(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
+    }
+
+    @PostMapping("/{lobbyId}/public")
+    public ResponseEntity<LobbyDto> setPublic(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby = lobbyService.setLobbyPublic(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
+    }
+
+
     @PostMapping("/{lobbyId}/leave")
     public ResponseEntity<LobbyDto> leaveLobby(
             @AuthenticationPrincipal Jwt token,

@@ -53,7 +53,7 @@ class LobbyServiceTest {
 
             var game = UnitTestHelper.createRandomGame();
 
-            var lobby = UnitTestHelper.createLobby(host, game, members);
+            var lobby = UnitTestHelper.createPublicLobby(host, game, members);
 
             when(userService.findByIdOptional(leaver.getId())).thenReturn(Optional.of(leaver));
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
@@ -80,7 +80,7 @@ class LobbyServiceTest {
 
             var game = UnitTestHelper.createRandomGame();
 
-            var lobby = UnitTestHelper.createLobby(host, game, members);
+            var lobby = UnitTestHelper.createPublicLobby(host, game, members);
 
 
             when(userService.findByIdOptional(newHost.getId())).thenReturn(Optional.of(newHost));
@@ -103,7 +103,7 @@ class LobbyServiceTest {
 
             var game = UnitTestHelper.createRandomGame();
 
-            var lobby = UnitTestHelper.createLobby(host, game);
+            var lobby = UnitTestHelper.createPublicLobby(host, game);
 
 
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
@@ -140,7 +140,7 @@ class LobbyServiceTest {
 
             var game = UnitTestHelper.createRandomGame();
 
-            var lobby = UnitTestHelper.createLobby(host, game);
+            var lobby = UnitTestHelper.createPublicLobby(host, game);
 
             var leaverId= UserId.random();
 

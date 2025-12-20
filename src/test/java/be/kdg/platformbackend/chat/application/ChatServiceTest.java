@@ -44,7 +44,7 @@ public class ChatServiceTest {
 
         var game= UnitTestHelper.createRandomGame();
 
-        var lobby=UnitTestHelper.createLobby(user, game);
+        var lobby=UnitTestHelper.createPublicLobby(user, game);
 
         String messageText= String.format("%s left", user.getDisplayName());
         ChatType chatType= ChatType.LOBBY;
@@ -99,7 +99,7 @@ public class ChatServiceTest {
 
         var game= UnitTestHelper.createRandomGame();
 
-        var lobby=UnitTestHelper.createLobby(user, game);
+        var lobby=UnitTestHelper.createPublicLobby(user, game);
 
         String messageText= String.format("%s left", user.getDisplayName());
         ChatType chatType= ChatType.LOBBY;

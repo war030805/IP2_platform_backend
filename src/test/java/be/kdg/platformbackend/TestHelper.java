@@ -153,7 +153,7 @@ public class TestHelper {
         return entity.toDomain();
     }
 
-    public Lobby createLobby(User user, Game game) {
+    public Lobby createPublicLobby(User user, Game game) {
         var lobby= new JpaLobbyEntity(
                 UUID.randomUUID(),
                 game.getId().id(),
@@ -162,14 +162,15 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
-                null
+                null,
+                false
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
     }
 
 
-    public Lobby createLobby(User host, Game game, List<User> members) {
+    public Lobby createPublicLobby(User host, Game game, List<User> members) {
         var lobby= new JpaLobbyEntity(
                 UUID.randomUUID(),
                 game.getId().id(),
@@ -180,7 +181,8 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
-                null
+                null,
+                false
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -323,6 +325,22 @@ public class TestHelper {
         jpaMessageRepository.save(message);
 
         return message.toDomain();
+    }
+
+    public Lobby createPrivateLobby(User host, Game game) {
+        var lobby= new JpaLobbyEntity(
+                UUID.randomUUID(),
+                game.getId().id(),
+                host.getId().id(),
+                List.of(),
+                LobbyStatus.AWAITING_PLAYERS,
+                game.getMaxPlayers(),
+                game.getMinPlayers(),
+                null,
+                true
+        );
+        jpaLobbyRepository.save(lobby);
+        return lobby.toDomain();
     }
 
     public List<User> createRandomUsers(int count) {

@@ -6,6 +6,8 @@ import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
+import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
@@ -25,14 +27,17 @@ import java.util.UUID;
 @Transactional
 public class LobbyService implements FacadeLobbyService {
     private final LobbyRepository lobbies;
+    private final LobbyInviteRepository lobbyInviteRepository;
+
     private final FacadeUserService userService;
     private final FacadeGamesService gamesService;
     private final RestClient restClient;
 
     private final LobbyEventPublisher lobbyEventPublisher;
 
-    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyEventPublisher lobbyEventPublisher) {
+    public LobbyService(LobbyRepository lobbies, LobbyInviteRepository lobbyInviteRepository, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
+        this.lobbyInviteRepository = lobbyInviteRepository;
         this.userService = userService;
         this.gamesService = gamesService;
         this.restClient = builder.build();
@@ -71,7 +76,16 @@ public class LobbyService implements FacadeLobbyService {
         var user= userService.findByIdOptional(userId)
                         .orElseThrow(userId::notFound);
 
+        if (lobby.isPrivateLobby()) {
+            List<LobbyInvite> lobbyInvites=lobbyInviteRepository.findLobbyInvitesByUserIdAndLobbyId(userId, lobbyId);
+
+            if (lobbyInvites.isEmpty()) {
+                throw new LobbyException("you have no invite to the lobby");
+            }
+        }
+
         lobbyEventPublisher.userJoinedLobby(lobby, user);
+
         lobby.join(userId);
 
         lobbies.save(lobby);
@@ -192,5 +206,37 @@ public class LobbyService implements FacadeLobbyService {
     @Override
     public Optional<Lobby> findByIdOptional(LobbyId lobbyId) {
         return lobbies.findById(lobbyId);
+    }
+
+    public Lobby setLobbyPrivate(LobbyId lobbyId, UserId host) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(host)
+                        .orElseThrow(host::notFound);
+
+        lobby.setPrivate(host);
+
+        lobbyEventPublisher.lobbySetPrivateEvent(lobby);
+
+        lobbies.save(lobby);
+
+        return lobby;
+    }
+
+    public Lobby setLobbyPublic(LobbyId lobbyId, UserId host) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(host)
+                .orElseThrow(host::notFound);
+
+        lobby.setPublic(host);
+
+        lobbyEventPublisher.lobbySetPublicEvent(lobby);
+
+        lobbies.save(lobby);
+
+        return lobby;
     }
 }
