@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.library.api.dto.GameStart;
+import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -32,12 +33,15 @@ public class LobbyService implements FacadeLobbyService {
     private final FacadeGamesService gamesService;
     private final RestClient restClient;
 
-    public LobbyService(LobbyRepository lobbies, LobbyInviteRepository lobbyInviteRepository, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder) {
+    private final LobbyEventPublisher lobbyEventPublisher;
+
+    public LobbyService(LobbyRepository lobbies, LobbyInviteRepository lobbyInviteRepository, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
         this.lobbyInviteRepository = lobbyInviteRepository;
         this.userService = userService;
         this.gamesService = gamesService;
         this.restClient = builder.build();
+        this.lobbyEventPublisher = lobbyEventPublisher;
     }
 
     public Lobby create(GameId gameId, UserId host) {
@@ -69,6 +73,9 @@ public class LobbyService implements FacadeLobbyService {
         var lobby=lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
+        var user= userService.findByIdOptional(userId)
+                        .orElseThrow(userId::notFound);
+
         if (lobby.isPrivateLobby()) {
             List<LobbyInvite> lobbyInvites=lobbyInviteRepository.findLobbyInvitesByUserIdAndLobbyId(userId, lobbyId);
 
@@ -77,9 +84,12 @@ public class LobbyService implements FacadeLobbyService {
             }
         }
 
+        lobbyEventPublisher.userJoinedLobby(lobby, user);
+
         lobby.join(userId);
 
         lobbies.save(lobby);
+
 
         return lobby;
     }
@@ -138,6 +148,7 @@ public class LobbyService implements FacadeLobbyService {
                 gameUrl
         );
 
+        lobbyEventPublisher.lobbyStartgame(lobby);
         lobby.canStartGame(updatedGameStart);
         lobbies.save(lobby);
 
@@ -161,6 +172,35 @@ public class LobbyService implements FacadeLobbyService {
     public Optional<Boolean> isPartOfLobbyOptional(UserId posMember, LobbyId lobbyId) {
         return lobbies.findById(lobbyId)
                 .map(l -> l.isPartOfLobby(posMember));
+    }
+
+    public Lobby leaveLobby(UserId userId, LobbyId lobbyId) {
+        var leaver=userService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        var lastHost= lobby.getHost();
+
+        boolean remove=lobby.leave(userId);
+
+        if (remove) {
+            lobbies.delete(lobby.getId());
+            lobbyEventPublisher.lobbyRemovedEventPublisher(lobbyId);
+            return lobby;
+        }
+
+        var currentHost= lobby.getHost();
+
+        var currentHostUser=userService.findByIdOptional(currentHost)
+                .orElseThrow(currentHost::notFound);
+
+        lobbyEventPublisher.playerLeftLobbyEventPublisher(lobby,leaver,currentHostUser, lastHost);
+
+        lobbies.save(lobby);
+
+        return lobby;
     }
 
     @Override

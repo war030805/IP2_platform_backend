@@ -5,10 +5,13 @@ import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +21,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -64,7 +69,7 @@ class LobbyControllerTest {
             ObjectMapper mapper = new ObjectMapper();
             LobbyDto returnLobby = mapper.readValue(json, LobbyDto.class);
 
-            Assertions.assertTrue(returnLobby.members().stream()
+            assertTrue(returnLobby.members().stream()
                     .anyMatch(member -> member.equals(user.getId().id()))
             );
         }
@@ -301,6 +306,203 @@ class LobbyControllerTest {
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    class leaveLobby {
+
+        @Test
+        public void shouldLeaveLobbyWhenMemberLeaves() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            List<User> members=testHelper.createRandomUsers(4);
+
+            var allMembers= new ArrayList<>(members);
+
+            allMembers.add(host);
+
+
+            var leaver= members.stream()
+                    .findAny()
+                    .get();
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game, members);
+
+            testHelper.createRandomMessages(lobby,allMembers,30);
+
+            // Act & Assert
+            var result=mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(leaver.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(lobby.getId().id().toString()))
+                    .andExpect(jsonPath("$.hostId").value(host.getId().id().toString()))
+                    .andReturn();
+
+            String json = result.getResponse().getContentAsString();
+            ObjectMapper mapper = new ObjectMapper();
+            LobbyDto returnLobby = mapper.readValue(json, LobbyDto.class);
+
+            assertFalse(
+                    returnLobby.members().stream().anyMatch(userId -> userId.equals(leaver.getId().id()))
+            );
+
+            assertEquals(leaver, getMissingMember(members, returnLobby.members()));
+        }
+
+        @Test
+        public void shouldLeaveLobbyWhenHostLeaves() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            List<User> members=testHelper.createRandomUsers(4);
+
+            var allMembers= new ArrayList<>(members);
+
+            allMembers.add(host);
+
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game, members);
+
+            testHelper.createRandomMessages(lobby,allMembers,30);
+
+            // Act & Assert
+            var result=mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(lobby.getId().id().toString()))
+                    .andReturn();
+
+            String json = result.getResponse().getContentAsString();
+            ObjectMapper mapper = new ObjectMapper();
+            LobbyDto returnLobby = mapper.readValue(json, LobbyDto.class);
+
+            assertEquals(members.size()-1, returnLobby.members().size());
+
+            assertEquals(returnLobby.hostId(), getMissingMember(members, returnLobby.members()).getId().id());
+        }
+
+        @Test
+        public void shouldLeaveWhenHostLeavesAndThereAreNoMembers() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game);
+
+
+            List<User> users=testHelper.createRandomUsers(4);
+            testHelper.createRandomMessages(lobby,users,30);
+
+            // Act & Assert
+            var result=mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.id").value(lobby.getId().id().toString()))
+                    .andReturn();
+
+            String json = result.getResponse().getContentAsString();
+            ObjectMapper mapper = new ObjectMapper();
+            LobbyDto returnLobby = mapper.readValue(json, LobbyDto.class);
+
+            assertEquals(0, returnLobby.members().size());
+
+            assertNull(returnLobby.hostId());
+        }
+
+
+        @Test
+        public void shouldNotLeaveLobbyWhenUserNotExists() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            List<User> members=testHelper.createRandomUsers(4);
+
+            var allMembers= new ArrayList<>(members);
+
+            allMembers.add(host);
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game, members);
+
+            testHelper.createRandomMessages(lobby,allMembers,30);
+
+            // Act & Assert
+            mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(UserId.random()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void shouldNotLeaveLobbyWhenLobbyNotExists() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            List<User> members=testHelper.createRandomUsers(4);
+
+            var allMembers= new ArrayList<>(members);
+
+            allMembers.add(host);
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game, members);
+
+            testHelper.createRandomMessages(lobby,allMembers,30);
+
+            // Act & Assert
+            mockMvc.perform(post("/api/lobby/{lobbyId}/leave",UUID.randomUUID().toString())
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void shouldNotLeaveLobbyWhenLeaverIsNotPartOfLobby() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            List<User> members=testHelper.createRandomUsers(4);
+
+            var allMembers= new ArrayList<>(members);
+
+            allMembers.add(host);
+
+            var game= testHelper.createGame();
+
+            var lobby= testHelper.createLobby(host, game, members);
+
+            testHelper.createRandomMessages(lobby,allMembers,30);
+
+
+            var leaver= testHelper.createRandomUser();
+
+            // Act & Assert
+            mockMvc.perform(post("/api/lobby/{lobbyId}/leave",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(leaver.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().is5xxServerError());
+        }
+
+        public User getMissingMember(List<User> originalMembers, List<UUID> returnMembers) {
+            for (User originalMember : originalMembers) {
+                if (!returnMembers.contains(originalMember.getId().id())) {
+                    return originalMember;
+                }
+            }
+            return null;
         }
     }
 }

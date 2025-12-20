@@ -97,4 +97,8 @@ public class ChatService {
 
         return messageRepository.findAllByLobbyId(lobbyId);
     }
+
+    public void removeMessages(LobbyId lobbyId) {
+        messageRepository.deleteAllMessagesByLobbyId(lobbyId);
+    }
 }

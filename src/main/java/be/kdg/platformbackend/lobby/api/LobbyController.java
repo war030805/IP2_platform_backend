@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.lobby.api;
 
-import be.kdg.platformbackend.lobby.api.dto.LobbyCreateDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyViewModel;
 import be.kdg.platformbackend.lobby.application.LobbyService;
@@ -115,6 +114,17 @@ public class LobbyController {
             @AuthenticationPrincipal Jwt token
     ) {
         var lobby = lobbyService.setLobbyPublic(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
+    }
+
+
+    @PostMapping("/{lobbyId}/leave")
+    public ResponseEntity<LobbyDto> leaveLobby(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID lobbyId
+    ) {
+        Lobby lobby=lobbyService.leaveLobby(UserId.fromToken(token), new LobbyId(lobbyId));
+
         return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
     }
 
