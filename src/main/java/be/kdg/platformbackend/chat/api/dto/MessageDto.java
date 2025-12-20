@@ -15,12 +15,16 @@ public record MessageDto(
         String messageType
 ) {
     public static MessageDto fromDomain(Message message) {
+        UUID senderId= null;
+        if (message.sender()!=null) {
+            senderId=message.sender().id();
+        }
         return new MessageDto(
                 message.messageId().id(),
                 message.friendshipId().id(),
                 message.messageText(),
                 message.sendTime(),
-                message.sender().id(),
+                senderId,
                 message.chatType().name(),
                 message.messageType().name()
         );

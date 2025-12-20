@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.library.api.dto.GameStart;
-import be.kdg.platformbackend.lobby.application.events.LobbyRemovedEvent;
+import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -11,7 +11,6 @@ import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
@@ -30,15 +29,14 @@ public class LobbyService implements FacadeLobbyService {
     private final FacadeGamesService gamesService;
     private final RestClient restClient;
 
+    private final LobbyEventPublisher lobbyEventPublisher;
 
-    private final ApplicationEventPublisher applicationEventPublisher;
-
-    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, ApplicationEventPublisher applicationEventPublisher) {
+    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
         this.userService = userService;
         this.gamesService = gamesService;
         this.restClient = builder.build();
-        this.applicationEventPublisher = applicationEventPublisher;
+        this.lobbyEventPublisher = lobbyEventPublisher;
     }
 
     public Lobby create(GameId gameId, UserId host) {
@@ -70,9 +68,14 @@ public class LobbyService implements FacadeLobbyService {
         var lobby=lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
+        var user= userService.findByIdOptional(userId)
+                        .orElseThrow(userId::notFound);
+
+        lobbyEventPublisher.userJoinedLobby(lobby, user);
         lobby.join(userId);
 
         lobbies.save(lobby);
+
 
         return lobby;
     }
@@ -131,6 +134,7 @@ public class LobbyService implements FacadeLobbyService {
                 gameUrl
         );
 
+        lobbyEventPublisher.lobbyStartgame(lobby);
         lobby.canStartGame(updatedGameStart);
         lobbies.save(lobby);
 
@@ -157,21 +161,31 @@ public class LobbyService implements FacadeLobbyService {
     }
 
     public Lobby leaveLobby(UserId userId, LobbyId lobbyId) {
-        userService.findByIdOptional(userId)
+        var leaver=userService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
-
 
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
+
+        var lastHost= lobby.getHost();
 
         boolean remove=lobby.leave(userId);
 
         if (remove) {
             lobbies.delete(lobby.getId());
-            applicationEventPublisher.publishEvent(new LobbyRemovedEvent(this, lobbyId));
-        } else {
-            lobbies.save(lobby);
+            lobbyEventPublisher.lobbyRemovedEventPublisher(lobbyId);
+            return lobby;
         }
+
+        var currentHost= lobby.getHost();
+
+        var currentHostUser=userService.findByIdOptional(currentHost)
+                .orElseThrow(currentHost::notFound);
+
+        lobbyEventPublisher.playerLeftLobbyEventPublisher(lobby,leaver,currentHostUser, lastHost);
+
+        lobbies.save(lobby);
+
         return lobby;
     }
 

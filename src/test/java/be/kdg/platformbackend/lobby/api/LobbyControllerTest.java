@@ -2,6 +2,7 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.chat.domain.Message;
+import be.kdg.platformbackend.chat.domain.MessageType;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
@@ -136,7 +137,7 @@ class LobbyControllerTest {
     class leaveLobby {
 
         @Test
-        public void shouldLeaveLobbyWhenMemberLeavesAndMessagesStillExists() throws Exception {
+        public void shouldLeaveLobbyWhenMemberLeavesAndSystemMessageSend() throws Exception {
             // Arrange
             var host= testHelper.createRandomUser();
             List<User> members=testHelper.createRandomUsers(4);
@@ -180,12 +181,14 @@ class LobbyControllerTest {
 
             assertTrue(dataBankMessages.containsAll(messages));
 
+            assertTrue(dataBankMessages.stream().anyMatch(m -> m.messageType().equals(MessageType.SYSTEM)));
+
 
             assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
         }
 
         @Test
-        public void shouldLeaveLobbyWhenHostLeavesAndMessagesStillExists() throws Exception {
+        public void shouldLeaveLobbyWhenHostLeavesAndSystemMessageSend() throws Exception {
             // Arrange
             var host= testHelper.createRandomUser();
             List<User> members=testHelper.createRandomUsers(4);
@@ -221,6 +224,8 @@ class LobbyControllerTest {
             List<Message> dataBankMessages= testHelper.findAllMessagesByLobbyId(lobby.getId());
 
             assertTrue(dataBankMessages.containsAll(messages));
+
+            assertTrue(dataBankMessages.stream().anyMatch(m -> m.messageType().equals(MessageType.SYSTEM)));
 
             assertTrue(testHelper.findLobbyByLobbyId(lobby.getId()).isPresent());
         }

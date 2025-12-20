@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.chat.application.eventListeners;
+package be.kdg.platformbackend.chat.application.listeners;
 
 import be.kdg.platformbackend.chat.application.ChatService;
 import be.kdg.platformbackend.lobby.application.events.LobbyRemovedEvent;

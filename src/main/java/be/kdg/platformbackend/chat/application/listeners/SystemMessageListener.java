@@ -3,10 +3,12 @@ package be.kdg.platformbackend.chat.application.listeners;
 import be.kdg.platformbackend.chat.application.ChatService;
 import be.kdg.platformbackend.chat.domain.ChatException;
 import be.kdg.platformbackend.chat.domain.MessageType;
-import be.kdg.platformbackend.chat.domain.listener.SystemMessageMessage;
+import be.kdg.platformbackend.chat.application.event.SystemMessageEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
+
+import static org.springframework.transaction.event.TransactionPhase.BEFORE_COMMIT;
 
 @Slf4j
 @Component
@@ -19,13 +21,13 @@ public class SystemMessageListener {
         this.chatService = chatService;
     }
 
-    @TransactionalEventListener
-    public void onSystemMessage(SystemMessageMessage systemMessageMessage) {
+    @TransactionalEventListener(phase = BEFORE_COMMIT)
+    public void onSystemMessage(SystemMessageEvent systemMessageEvent) {
         try {
-            chatService.createMessage(systemMessageMessage.getMessage(),
+            chatService.createMessage(systemMessageEvent.getMessage(),
                     null,
-                    systemMessageMessage.getChatId(),
-                    systemMessageMessage.getChatType(),
+                    systemMessageEvent.getChatId(),
+                    systemMessageEvent.getChatType(),
                     MessageType.SYSTEM
             );
         } catch (ChatException chatException) {
