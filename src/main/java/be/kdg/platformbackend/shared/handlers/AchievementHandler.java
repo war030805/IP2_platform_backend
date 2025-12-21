@@ -40,7 +40,7 @@ public class AchievementHandler {
                 .filter(a -> a.getAchievementId().equals(achievement.getId()))
                 .findFirst()
                 .orElseGet(() -> {
-                    UserAchievement created = new UserAchievement(achievement.getId());
+                    UserAchievement created = new UserAchievement(achievement.getId(), 10, dto.unlockedAt());
                     user.getUserAchievements().add(created);
                     return created;
                 });
