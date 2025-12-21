@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.analytics.application.AnalyticsService;
 import be.kdg.platformbackend.lobby.application.LobbyService;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.NotificationService;
@@ -57,6 +58,8 @@ class GamesServiceTest {
         userRepository = mock(UserRepository.class);
         userAchievementRepository = mock(UserAchievementRepository.class);
         purchaseRepository= mock(PurchaseRepository.class);
+
+        facadeShopAnalyticsService= mock(AnalyticsService.class);
 
         userService= new UserService(
                 userRepository,
