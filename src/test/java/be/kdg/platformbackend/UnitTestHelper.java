@@ -34,9 +34,14 @@ public class UnitTestHelper {
         );
     }
 
-    public static User createRandomUser() {
+    public static User createOnlineRandomUser() {
+        return createRandomUser(UserStatus.ONLINE, LocalDateTime.now());
+
+    }
+
+    public static User createRandomUser(UserStatus userStatus, LocalDateTime lastSeenTime) {
         return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,
-                UserStatus.ONLINE, LocalDateTime.now());
+                userStatus, lastSeenTime);
 
     }
 
@@ -70,7 +75,7 @@ public class UnitTestHelper {
         );
     }
 
-    public static Lobby createPublicLobby(User user, Game game) {
+    public static Lobby createAwaitingPublicLobby(User user, Game game) {
         return new Lobby(
                 LobbyId.random(),
                 game.getId(),
@@ -80,12 +85,26 @@ public class UnitTestHelper {
         );
     }
 
-    public static Lobby createPublicLobby(User user, Game game, List<User> members) {
+    public static Lobby createAwaitingPublicLobby(User user, Game game, List<User> members) {
         return new Lobby(
                 LobbyId.random(),
                 game.getId(),
                 user.getId(),
                 LobbyStatus.AWAITING_PLAYERS,
+                game.getMaxPlayers(),
+                game.getMinPlayers(),
+                new HashSet<>(members.stream().map(User::getId).toList()),
+                "",
+                false
+        );
+    }
+
+    public static Lobby createPublicLobby(User user, Game game, List<User> members, LobbyStatus lobbyStatus) {
+        return new Lobby(
+                LobbyId.random(),
+                game.getId(),
+                user.getId(),
+                lobbyStatus,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
                 new HashSet<>(members.stream().map(User::getId).toList()),
@@ -103,9 +122,15 @@ public class UnitTestHelper {
         );
     }
 
-    public static List<User> createRandomUsers(int count) {
+    public static List<User> createRandomOnlineUsers(int count) {
         return Arrays.stream(new Object[count])
-                .map(ignored -> createRandomUser())
+                .map(ignored -> createOnlineRandomUser())
+                .toList();
+    }
+
+    public static List<User> createRandomUsers(int count, UserStatus userStatus,LocalDateTime lastSeenTime) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomUser(userStatus, lastSeenTime))
                 .toList();
     }
 }

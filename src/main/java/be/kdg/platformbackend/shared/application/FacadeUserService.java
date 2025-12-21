@@ -8,6 +8,7 @@ import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 

@@ -3,6 +3,7 @@ package be.kdg.platformbackend.lobby.infrastructure;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
+import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -70,4 +71,13 @@ public class DbLobbyRepository implements LobbyRepository {
                 .map(JpaLobbyEntity::toDomain)
                 .toList();
     }
+
+    @Override
+    public List<Lobby> findAllLobbiesStillAwaitingPlayers() {
+         return jpaLobbyRepository.findAllByStatus(LobbyStatus.AWAITING_PLAYERS)
+                 .stream()
+                 .map(JpaLobbyEntity::toDomain)
+                 .toList();
+    }
+
 }
