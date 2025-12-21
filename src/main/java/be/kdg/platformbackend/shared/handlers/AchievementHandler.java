@@ -20,8 +20,7 @@ public class AchievementHandler {
     }
 
     @RabbitListener(queues = "#{@platformMessagingProperties.achievements.queue}")
-    void onAchievementReceived(AchievementAcquiredDto dto) {
-
+    void onAchievementAcquired(AchievementAcquiredDto dto) {
         var user = userService.findByIdOptional(new UserId(dto.playerId()))
                 .orElseThrow(() -> new NotFoundException("User not found: " + dto.playerId()));
 
@@ -34,7 +33,7 @@ public class AchievementHandler {
                 .filter(a -> a.getAchievementId().equals(achievement.getId()))
                 .findFirst()
                 .orElseGet(() -> {
-                    UserAchievement created = new UserAchievement(achievement.getId(), 10, dto.unlockedAt());
+                    UserAchievement created = new UserAchievement(achievement.getId(), 0, dto.unlockedAt());
                     user.getUserAchievements().add(created);
                     return created;
                 });
