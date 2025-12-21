@@ -70,12 +70,6 @@ public class GamesService implements FacadeGamesService {
 
         var purchase = purchases.makePurchase(purchaseId, user.getId(), games);
 
-        users.makePurchaseGames(
-                user.getId(),
-                games.stream()
-                        .flatMap(g -> g.getAchievements().stream())
-                        .toList()
-        );
         notifications.sendPurchaseConfirmation(customerEmail, games);
         return purchase;
     }

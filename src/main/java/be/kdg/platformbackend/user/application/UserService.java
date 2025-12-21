@@ -2,9 +2,6 @@ package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
-import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.shop.domain.game.Game;
-import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
@@ -57,35 +54,10 @@ public class UserService implements FacadeUserService {
     }
 
     @Override
-    public Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId achievementId, UserId userId) {
-        return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId);
-    }
-
-    public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
-        User user= users.findById(userId)
-                .orElseThrow(userId::notFound);
-
-        user.achievementProgress(achievementId, progress);
-
-        users.save(user);
-    }
-
-    @Override
-    public Optional<User> addOwnedGames(UserId id, List<GameId> gameIds) {
-        return findByIdOptional(id)
+    public void addOwnedGames(UserId id, List<GameId> gameIds) {
+        findByIdOptional(id)
                 .map(u -> {
                     u.addOwnedGames(gameIds);
-
-                    users.save(u);
-                    return u;
-                });
-    }
-
-    @Override
-    public Optional<User> makePurchaseGames(UserId userId, List<Achievement> achievements) {
-        return findByIdOptional(userId)
-                .map(u -> {
-                    u.addUserAchievement(achievements);
 
                     users.save(u);
                     return u;
