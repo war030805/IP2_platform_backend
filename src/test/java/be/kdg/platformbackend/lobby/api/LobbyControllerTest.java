@@ -2,6 +2,7 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
+import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.user.domain.User;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
@@ -37,6 +39,9 @@ class LobbyControllerTest {
 
     @Autowired
     private TestHelper testHelper;
+
+    @MockitoBean
+    private FacadeUserAnalyticsService facadeUserAnalyticsService; // als ergens gebruikt
 
     @AfterEach
     void tearDown() {
