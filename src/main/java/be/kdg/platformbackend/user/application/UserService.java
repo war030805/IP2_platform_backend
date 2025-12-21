@@ -1,7 +1,9 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
@@ -135,5 +137,23 @@ public class UserService implements FacadeUserService {
         return userAchievementRepository
                 .findAllUserAchievementsByGameAndUser(new GameId(gameId), userId)
                 .orElse(List.of());
+    }
+
+    public void processAcquiredAchievement(AchievementAcquiredDto dto, Achievement achievement) {
+        User user = users.findById(new UserId(dto.playerId()))
+                .orElseThrow(() -> new NotFoundException("User not found: " + dto.playerId()));
+
+        UserAchievement ua = user.getUserAchievements().stream()
+                .filter(a -> a.getAchievementId().equals(achievement.getId()))
+                .findFirst()
+                .orElseGet(() -> {
+                    UserAchievement created = new UserAchievement(achievement.getId(), 0, dto.unlockedAt());
+                    user.getUserAchievements().add(created);
+                    return created;
+                });
+
+        ua.markAsAcquired(achievement.getMaxProgress());
+
+        users.save(user);
     }
 }
