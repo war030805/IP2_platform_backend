@@ -2,6 +2,7 @@ package be.kdg.platformbackend;
 
 import be.kdg.platformbackend.chat.domain.ChatType;
 import be.kdg.platformbackend.chat.domain.Message;
+import be.kdg.platformbackend.chat.domain.MessageType;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
 import be.kdg.platformbackend.friends.domain.Friendship;
@@ -9,6 +10,7 @@ import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
@@ -37,10 +39,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-import java.util.UUID;
+import java.util.*;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
@@ -153,7 +152,7 @@ public class TestHelper {
         return entity.toDomain();
     }
 
-    public Lobby createLobby(User user, Game game) {
+    public Lobby createPublicLobby(User user, Game game) {
         var lobby= new JpaLobbyEntity(
                 UUID.randomUUID(),
                 game.getId().id(),
@@ -162,14 +161,15 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
-                null
+                null,
+                false
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
     }
 
 
-    public Lobby createLobby(User host, Game game, List<User> members) {
+    public Lobby createPublicLobby(User host, Game game, List<User> members) {
         var lobby= new JpaLobbyEntity(
                 UUID.randomUUID(),
                 game.getId().id(),
@@ -180,7 +180,8 @@ public class TestHelper {
                 LobbyStatus.AWAITING_PLAYERS,
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
-                null
+                null,
+                false
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -315,7 +316,8 @@ public class TestHelper {
                 genRandomString(),
                 sendTime,
                 sender.getId().id(),
-                ChatType.FRIENDS
+                ChatType.FRIENDS,
+                MessageType.PERSON
         );
 
 
@@ -332,12 +334,78 @@ public class TestHelper {
                 genRandomString(),
                 sendTime,
                 sender.getId().id(),
-                ChatType.LOBBY
+                ChatType.LOBBY,
+                MessageType.PERSON
         );
 
 
         jpaMessageRepository.save(message);
 
         return message.toDomain();
+    }
+
+    public Lobby createPrivateLobby(User host, Game game) {
+        var lobby= new JpaLobbyEntity(
+                UUID.randomUUID(),
+                game.getId().id(),
+                host.getId().id(),
+                List.of(),
+                LobbyStatus.AWAITING_PLAYERS,
+                game.getMaxPlayers(),
+                game.getMinPlayers(),
+                null,
+                true
+        );
+        jpaLobbyRepository.save(lobby);
+        return lobby.toDomain();
+    }
+
+    public List<User> createRandomUsers(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomUser())
+                .toList();
+    }
+
+    public List<Message> createRandomMessages(Lobby lobby, List<User> users, int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var randomIndex= random.nextInt(users.size());
+                    var randomUser= users.get(randomIndex);
+
+                    return createRandomMessage(randomUser, lobby, LocalDateTime.now());
+                })
+                .toList();
+    }
+
+    @Transactional
+    public List<Message> findAllMessagesByLobbyId(LobbyId id) {
+        return jpaMessageRepository.findAllByChatIdAndType(id.id(), ChatType.LOBBY)
+                .stream()
+                .map(JpaMessageEntity::toDomain)
+                .toList();
+    }
+
+    @Transactional
+    public Optional<Lobby> findLobbyByLobbyId(LobbyId id) {
+        return jpaLobbyRepository.findById(id.id())
+                .map(JpaLobbyEntity::toDomain);
+    }
+
+    public List<Lobby> createRandomPublicLobbiesForGame(int count, Game game) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var host= createRandomUser();
+                    return createPublicLobby(host, game);
+                })
+                .toList();
+    }
+
+    public List<Lobby> createRandomPrivateLobbiesForGame(int count, Game game) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var host= createRandomUser();
+                    return createPrivateLobby(host, game);
+                })
+                .toList();
     }
 }

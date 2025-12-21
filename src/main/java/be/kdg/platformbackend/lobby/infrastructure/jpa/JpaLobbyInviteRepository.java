@@ -15,4 +15,11 @@ public interface JpaLobbyInviteRepository extends JpaRepository<JpaLobbyInviteEn
             WHERE li.seen= :seen AND li.invitedId= :invitedId AND li.inviteDateTime > :localDateTime
             """)
     List<JpaLobbyInviteEntity> findLobbyInvitesByUserIdSeenInlastTime(UUID invitedId, boolean seen, LocalDateTime localDateTime);
+
+    @Query("""
+            SELECT li
+            FROM JpaLobbyInviteEntity li
+            WHERE li.invitedId= :userId AND li.lobbyId= :lobbyId
+            """)
+    List<JpaLobbyInviteEntity> findLobbyInvitesByUserIdAndLobbyId(UUID userId, UUID lobbyId);
 }

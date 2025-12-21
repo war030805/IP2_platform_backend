@@ -2,7 +2,6 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyInviteDto;
-import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,7 +48,7 @@ class LobbyInviteControllerTest {
 
         var game = testHelper.createGame();
 
-        var lobby = testHelper.createLobby(inviter, game);
+        var lobby = testHelper.createPublicLobby(inviter, game);
 
         mockMvc.perform(post("/api/lobby-invite")
                         .with(testHelper.getKeySecured(inviter.getId()))
@@ -76,7 +75,7 @@ class LobbyInviteControllerTest {
 
         var game = testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user, game);
+        var lobby = testHelper.createPublicLobby(user, game);
 
         testHelper.createLobbyInvite(user, invited, lobby);
 
@@ -100,7 +99,7 @@ class LobbyInviteControllerTest {
 
         var game = testHelper.createGame();
 
-        var lobby = testHelper.createLobby(inviter, game);
+        var lobby = testHelper.createPublicLobby(inviter, game);
 
         mockMvc.perform(post("/api/lobby-invite")
                         .with(testHelper.getKeySecured(inviter.getId()))
@@ -145,7 +144,7 @@ class LobbyInviteControllerTest {
 
         var game = testHelper.createGame();
 
-        var lobby = testHelper.createLobby(inviter, game);
+        var lobby = testHelper.createPublicLobby(inviter, game);
 
         testHelper.createLobbyInvite(inviter, invited, lobby);
         testHelper.createLobbyInvite(inviter, invited, lobby);
@@ -190,7 +189,7 @@ class LobbyInviteControllerTest {
 
         var game = testHelper.createGame();
 
-        var lobby = testHelper.createLobby(inviter, game);
+        var lobby = testHelper.createPublicLobby(inviter, game);
 
         testHelper.createLobbyInvite(inviter, invited, lobby);
         testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusSeconds(20));

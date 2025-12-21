@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.lobby.api;
 
-import be.kdg.platformbackend.lobby.api.dto.LobbyCreateDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
 import be.kdg.platformbackend.lobby.api.dto.LobbyViewModel;
 import be.kdg.platformbackend.lobby.application.LobbyService;
@@ -25,10 +24,15 @@ public class LobbyController {
         this.lobbyService = lobbyService;
     }
 
-    @PostMapping
-    public ResponseEntity<Void> addLobby(@RequestBody LobbyCreateDto lobbyCreateDto) {
-        lobbyService.create(new GameId(UUID.fromString(lobbyCreateDto.gameId())), new UserId(UUID.fromString(lobbyCreateDto.host())));
-        return ResponseEntity.ok().build();
+    @PostMapping("/{gameId}/game")
+    public ResponseEntity<LobbyDto> addLobby(
+            @PathVariable UUID gameId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby=lobbyService.create(new GameId(gameId), UserId.createFromToken(token));
+        return ResponseEntity.ok(
+                LobbyDto.fromDomain(lobby)
+        );
     }
 
     @GetMapping("/{host}/{gameId}")
@@ -72,13 +76,13 @@ public class LobbyController {
 
 
     @GetMapping("/{gameId}/game")
-    public ResponseEntity<List<LobbyDto>> getAllLobbiesFromGame(
+    public ResponseEntity<List<LobbyDto>> getAllPublicLobbiesFromGame(
             @AuthenticationPrincipal Jwt token,
             @PathVariable UUID gameId
     ) {
         var gameIdObject = new GameId(gameId);
         var playerId = UserId.createFromToken(token);
-        List<Lobby> lobbies = lobbyService.getAllLobbiesFromGameId(gameIdObject, playerId);
+        List<Lobby> lobbies = lobbyService.getAllPublicLobbiesFromGameId(gameIdObject, playerId);
 
         return ResponseEntity.ok(lobbies.stream()
                 .map(LobbyDto::fromDomain)
@@ -92,6 +96,36 @@ public class LobbyController {
             @PathVariable UUID lobbyId
     ){
         return ResponseEntity.ok(LobbyDto.fromDomain(lobbyService.getLobby(new LobbyId(lobbyId))));
+    }
+
+
+    @PostMapping("/{lobbyId}/private")
+    public ResponseEntity<LobbyDto> setPrivate(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby = lobbyService.setLobbyPrivate(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
+    }
+
+    @PostMapping("/{lobbyId}/public")
+    public ResponseEntity<LobbyDto> setPublic(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var lobby = lobbyService.setLobbyPublic(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
+    }
+
+
+    @PostMapping("/{lobbyId}/leave")
+    public ResponseEntity<LobbyDto> leaveLobby(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID lobbyId
+    ) {
+        Lobby lobby=lobbyService.leaveLobby(UserId.fromToken(token), new LobbyId(lobbyId));
+
+        return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
     }
 
 }

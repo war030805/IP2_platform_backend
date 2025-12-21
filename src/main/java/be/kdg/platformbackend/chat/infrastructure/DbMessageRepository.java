@@ -7,10 +7,12 @@ import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageEntity;
 import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Slf4j
 @Repository
 public class DbMessageRepository implements MessageRepository {
     private final JpaMessageRepository jpaMessageRepository;
@@ -39,5 +41,10 @@ public class DbMessageRepository implements MessageRepository {
                 .stream()
                 .map(JpaMessageEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public void deleteAllMessagesByLobbyId(LobbyId lobbyId) {
+        jpaMessageRepository.deleteByChatIdAndType(lobbyId.id(), ChatType.LOBBY);
     }
 }

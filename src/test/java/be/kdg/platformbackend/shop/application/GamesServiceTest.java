@@ -19,6 +19,7 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepositor
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.thymeleaf.TemplateEngine;
@@ -32,7 +33,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@SpringBootTest
 class GamesServiceTest {
+
+
     private GamesRepository gamesRepository;
     private UserRepository userRepository;
     private UserAchievementRepository userAchievementRepository;
