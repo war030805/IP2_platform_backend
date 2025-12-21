@@ -147,7 +147,6 @@ class UserControllerTest {
         var user = testHelper.createUser();
         var achievement = testHelper.createAchievement(game, "name1", "des1", 100, 10);
 
-        // This creates the link directly in the DB to avoid Session conflicts
         testHelper.createUserAchievement(user, achievement, 100);
 
         // Act & Assert
@@ -157,7 +156,6 @@ class UserControllerTest {
                                 .accept(MediaType.APPLICATION_JSON))
                 .andDo(print())
                 .andExpect(status().isOk())
-                // Corrected: id matches the achievement ID in UserAchievementDto
                 .andExpect(jsonPath("$[0].id").value(achievement.getId().id().toString()))
                 .andExpect(jsonPath("$[0].currentProgress").value(100))
                 .andExpect(jsonPath("$[0].unlockedAt").exists());
@@ -171,7 +169,6 @@ class UserControllerTest {
         var user2 = testHelper.createUser("user2", "name2", "mail2", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
         var achievement = testHelper.createAchievement(game, "name1", "des1", 100, 10);
 
-        // Setup progress for both - direct link creation
         testHelper.createUserAchievement(user1, achievement, 50);
         testHelper.createUserAchievement(user2, achievement, 5);
 
@@ -183,7 +180,6 @@ class UserControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].currentProgress").value(50))
-                // Ensure we got the right achievement ID
                 .andExpect(jsonPath("$[0].id").value(achievement.getId().id().toString()));
     }
 

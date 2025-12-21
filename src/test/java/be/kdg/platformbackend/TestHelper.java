@@ -224,7 +224,6 @@ public class TestHelper {
     ) {
         user.addAchievementProgress(achievement, progress);
 
-        // persist via aggregate root
         jpaUserRepository.save(JpaUserEntity.fromDomain(user));
 
         return getUser(user.getId());
@@ -232,14 +231,13 @@ public class TestHelper {
 
     @Transactional
     public void createUserAchievement(User user, Achievement achievement, int currentProgress) {
-        // Use getReference to avoid loading the whole User/Profile tree into the session
         var jpaUser = jpaUserRepository.getReferenceById(user.getId().id());
         var jpaAchievement = jpaAchievementsRepository.getReferenceById(achievement.getId().id());
 
         var userAchievement = new JpaUserAchievementEntity(
                 new JpaUserAchievementId(jpaUser.toDomain().getId(), jpaAchievement.toDomain().getId()),
                 currentProgress,
-                LocalDateTime.now() // This is your 'unlockedAt' trigger
+                LocalDateTime.now()
         );
 
         jpaUserAchievementRepository.save(userAchievement);

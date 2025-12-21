@@ -36,7 +36,7 @@ class GamesControllerTest {
     void shouldGetAllAchievementsByGameId() throws Exception {
         // Arrange
         var game = testHelper.createGame();
-        var otherGame = testHelper.createGame("testGame", "testing desc", "http://test.com", List.of(GameGenre.ADVENTURE), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)), new Money(BigDecimal.valueOf(0)), "http://", "http://", 2, 2); // To check isolation
+        var otherGame = testHelper.createGame("testGame", "testing desc", "http://test.com", List.of(GameGenre.ADVENTURE), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(10)), new Money(BigDecimal.valueOf(0)), "http://", "http://", 2, 2);
 
         testHelper.createAchievement(game, "Explorer", "Find 10 locations", 100, 10);
         testHelper.createAchievement(game, "Warrior", "Kill 50 enemies", 50, 20);
