@@ -63,4 +63,11 @@ public class DbLobbyRepository implements LobbyRepository {
     public void delete(LobbyId id) {
         jpaLobbyRepository.deleteById(id.id());
     }
+
+    @Override
+    public List<Lobby> findAllPublicLobbiesByGameId(GameId gameId) {
+        return jpaLobbyRepository.findAllLobbiesByGameIdAndPrivateLobby(gameId.id(), false).stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
+    }
 }

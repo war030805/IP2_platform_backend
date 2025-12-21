@@ -76,13 +76,13 @@ public class LobbyController {
 
 
     @GetMapping("/{gameId}/game")
-    public ResponseEntity<List<LobbyDto>> getAllLobbiesFromGame(
+    public ResponseEntity<List<LobbyDto>> getAllPublicLobbiesFromGame(
             @AuthenticationPrincipal Jwt token,
             @PathVariable UUID gameId
     ) {
         var gameIdObject = new GameId(gameId);
         var playerId = UserId.createFromToken(token);
-        List<Lobby> lobbies = lobbyService.getAllLobbiesFromGameId(gameIdObject, playerId);
+        List<Lobby> lobbies = lobbyService.getAllPublicLobbiesFromGameId(gameIdObject, playerId);
 
         return ResponseEntity.ok(lobbies.stream()
                 .map(LobbyDto::fromDomain)

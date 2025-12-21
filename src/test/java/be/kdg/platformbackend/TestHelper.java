@@ -373,4 +373,22 @@ public class TestHelper {
         return jpaLobbyRepository.findById(id.id())
                 .map(JpaLobbyEntity::toDomain);
     }
+
+    public List<Lobby> createRandomPublicLobbiesForGame(int count, Game game) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var host= createRandomUser();
+                    return createPublicLobby(host, game);
+                })
+                .toList();
+    }
+
+    public List<Lobby> createRandomPrivateLobbiesForGame(int count, Game game) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var host= createRandomUser();
+                    return createPrivateLobby(host, game);
+                })
+                .toList();
+    }
 }

@@ -503,4 +503,52 @@ class LobbyControllerTest {
             return null;
         }
     }
+
+    @Nested
+    class getAllPublicLobbiesFromGame {
+        @Test
+        public void shouldGetAllLobbiesWhenAllLobbiesArePublic() throws Exception {
+            var lobbies=10;
+            var game= testHelper.createGame();
+            var asker= testHelper.createRandomUser();
+            testHelper.createRandomPublicLobbiesForGame(lobbies, game);
+
+            mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
+                            .with(testHelper.getKeySecured(asker.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(lobbies-1));
+        }
+
+
+        @Test
+        public void shouldGet404WhenAskerNotExists() throws Exception {
+            var lobbies=10;
+            var game= testHelper.createGame();
+            testHelper.createRandomPublicLobbiesForGame(lobbies, game);
+
+            mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
+                            .with(testHelper.getKeySecured(UserId.random()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void shouldGet10LobbiesWhen10LobbiesArePublic() throws Exception {
+            var publicLobbies=10;
+            var game= testHelper.createGame();
+            var asker= testHelper.createRandomUser();
+            testHelper.createRandomPublicLobbiesForGame(publicLobbies, game);
+            testHelper.createRandomPrivateLobbiesForGame(10, game);
+
+            mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
+                            .with(testHelper.getKeySecured(asker.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(publicLobbies-1));
+        }
+    }
 }
