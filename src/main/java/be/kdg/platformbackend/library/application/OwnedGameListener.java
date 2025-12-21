@@ -29,11 +29,6 @@ public class OwnedGameListener {
 
         user.addOwnedGame(gamePurchaseEvent.getGameId());
 
-        List<Achievement> achievements= achievementsRepository
-                .findAllByGameId(gamePurchaseEvent.getGameId());
-
-        user.addUserAchievement(achievements);
-
         userRepository.save(user);
     }
 }

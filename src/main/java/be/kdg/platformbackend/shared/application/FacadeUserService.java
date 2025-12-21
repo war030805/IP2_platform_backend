@@ -1,10 +1,8 @@
 package be.kdg.platformbackend.shared.application;
 
-import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,8 +13,6 @@ public interface FacadeUserService {
     Optional<User> findByIdOptional(UserId host);
 
     Optional<User> findByUserEmailOptional(String customerEmail);
-
-    Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId id, UserId userId);
 
     void addOwnedGames(UserId id, List<GameId> gameIds);
 }

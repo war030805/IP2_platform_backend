@@ -6,6 +6,8 @@ import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import jakarta.persistence.*;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "user_achievements")
 public class JpaUserAchievementEntity {
@@ -17,38 +19,36 @@ public class JpaUserAchievementEntity {
     @Column(nullable = false)
     private int currentProgress;
 
-    @Column(nullable = false)
-    private int maxProgress; // omdat we niet willen koppelen met achievements doen we het zo
-
+    private LocalDateTime unlockedAt;
 
     protected JpaUserAchievementEntity() {
     } // for JPA
 
-    public JpaUserAchievementEntity(JpaUserAchievementId id, int maxProgress, int currentProgress) {
+    public JpaUserAchievementEntity(JpaUserAchievementId id, int currentProgress, LocalDateTime unlockedAt) {
         this.id = id;
-        this.maxProgress = maxProgress;
         this.currentProgress = currentProgress;
+        this.unlockedAt = unlockedAt;
     }
 
     public static JpaUserAchievementEntity fromDomain(UserAchievement userAchievement, User user) {
         return new JpaUserAchievementEntity(
                 new JpaUserAchievementId(user.getId(),userAchievement.getAchievementId()),
-                userAchievement.getMaxProgress(),
-                userAchievement.getCurrentProgress()
+                userAchievement.getCurrentProgress(),
+                userAchievement.getUnlockedAt()
         );
     }
 
 
     public UserAchievement toDomain() {
         return new UserAchievement(
+                new AchievementId(id.getAchievementId()),
                 currentProgress,
-                maxProgress,
-                new AchievementId(id.getAchievementId())
+                unlockedAt
         );
     }
 
     public void updateFromDomain(UserAchievement domain) {
         this.currentProgress = domain.getCurrentProgress();
-        this.maxProgress = domain.getMaxProgress();
+        this.unlockedAt = domain.getUnlockedAt();
     }
 }

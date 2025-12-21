@@ -3,15 +3,16 @@ package be.kdg.platformbackend.user.infrastructure.userAchievement.jpa;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface JpaUserAchievementRepository extends JpaRepository<JpaUserAchievementEntity, UUID> {
-
     @Query("""
-            SELECT ua
-            FROM JpaUserAchievementEntity ua
-            WHERE ua.id.achievementId= :achievementId and ua.id.userId= :userId
-            """)
-    Optional<JpaUserAchievementEntity> findAllUserAchievementsByAchievementAndUser(UUID userId, UUID achievementId);
+    SELECT ua
+    FROM JpaUserAchievementEntity ua
+    JOIN JpaAchievementEntity a ON ua.id.achievementId = a.id
+    WHERE a.game.id = :gameId AND ua.id.userId = :userId
+""")
+    Optional<List<JpaUserAchievementEntity>> findAllByGameIdAndUserId(UUID gameId, UUID userId);
 }

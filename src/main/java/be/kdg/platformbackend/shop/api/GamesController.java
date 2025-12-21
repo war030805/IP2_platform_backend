@@ -1,16 +1,11 @@
 package be.kdg.platformbackend.shop.api;
 
+import be.kdg.platformbackend.shop.api.dto.AchievementDto;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
-import be.kdg.platformbackend.shop.api.dto.GameUrlDto;
-import be.kdg.platformbackend.shop.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.shop.application.GamesService;
-import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,20 +36,20 @@ public class GamesController {
         return ResponseEntity.ok(GameDto.from(gamesService.findGameById(new GameId(gameId))));
     }
 
-    @GetMapping("/{gameId}/userAchievements")
-    public ResponseEntity<List<UserAchievementDto>> getAllAchievementsByGameAndUser(
-            @PathVariable UUID gameId,
-            @AuthenticationPrincipal Jwt token
+    @GetMapping("/{gameId}/achievements")
+    public ResponseEntity<List<AchievementDto>> getAllAchievementsByGameId(
+            @PathVariable UUID gameId
     ) {
-        UserId userId= UserId.fromToken(token);
         GameId gamIdObj= new GameId(gameId);
 
         gamesService.findGameById(gamIdObj);//om te kijken dat de game wel bestaat
 
-        List<UserAchievementDto> userAchievementDtos=
-                achievementService.getAllAchievementsByGameAndUser(userId, gamIdObj);
+        List<AchievementDto> dtos = achievementService.getAllAchievementsByGame(gamIdObj)
+                .stream()
+                .map(AchievementDto::fromDomain)
+                .toList();
 
-        return ResponseEntity.ok(userAchievementDtos);
+        return ResponseEntity.ok(dtos);
     }
 
 }
