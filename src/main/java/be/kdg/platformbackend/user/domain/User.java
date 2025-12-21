@@ -90,7 +90,7 @@ public class User {
         );
     }
 
-    public void AchievementProgress(AchievementId achievementId, int progress) {
+    public void achievementProgress(AchievementId achievementId, int progress) {
         var achievement= userAchievements.stream()
                 .filter(a -> a.getAchievementId().equals(achievementId))
                 .findFirst()
@@ -132,5 +132,13 @@ public class User {
 
     public void updateProfileVisibilitySettings(ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progress) {
         this.profileVisibilitySettings.updateSettings(statistics, achievements, progress);
+    }
+
+    public boolean stillOnlineOrSeenInLastTime(LocalDateTime checkTime) {
+        if (status.equals(UserStatus.OFFLINE)) {
+            return false;
+        }
+
+        return lastSeen.isAfter(checkTime);
     }
 }

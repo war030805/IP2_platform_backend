@@ -7,7 +7,12 @@ VALUES
      'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00'),
 
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'bio', 2, 'testUser2',
-     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00');
+     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00'),
+
+    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'bio', 5, 'testUser3',
+     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00'),
+    ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', 'bio', 5, 'janeDoe',
+     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00');
 
 INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
 VALUES
@@ -75,15 +80,9 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0);
-
-INSERT INTO lobbies(id, game_id, host, status, max_players, min_players)
-VALUES ('27269471-3dd7-4447-8bf3-9c9a41f53d48',
-        '508f2de4-4743-42b2-9a31-e2d259d0856b',
-        'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        'AWAITING_PLAYERS', 2, 2),
-       ('a2211ce0-6a86-42af-8172-0451eaf39b81','12db2244-9995-46e8-8ddb-32f692e7777c',
-        'a8befecd-694e-4748-b00c-a80fbf7b909e','AWAITING_PLAYERS',2,2);
+                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
+                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0),
+                                                            ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
 
 INSERT INTO achievements (id, name, description, max_progress, points, game_id)
 VALUES

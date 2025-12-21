@@ -237,7 +237,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var messageText = "hallo";
 
@@ -268,7 +268,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var messageText = "hallo";
 
@@ -322,7 +322,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var messageText = "hallo";
 
@@ -351,7 +351,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         Message message1 = testHelper.createRandomMessage(user1, lobby, LocalDateTime.now().minusSeconds(10));
         Message message2 = testHelper.createRandomMessage(user2, lobby, LocalDateTime.now());
@@ -377,7 +377,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         // Act & Assert
         mockMvc.perform(get("/api/chat/{chatId}/lobby", lobby.getId().id().toString())
@@ -409,7 +409,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var asker= testHelper.createRandomUser();
 
@@ -430,7 +430,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var friendship= testHelper.createFriendship(user1, user2);
 
@@ -467,7 +467,7 @@ class ChatControllerTest {
 
         var game= testHelper.createGame();
 
-        var lobby = testHelper.createLobby(user1, game);
+        var lobby = testHelper.createPublicLobby(user1, game);
 
         var friendship= testHelper.createFriendship(user1, user2);
 

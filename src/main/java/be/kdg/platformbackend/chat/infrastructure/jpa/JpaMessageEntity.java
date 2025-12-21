@@ -1,9 +1,6 @@
 package be.kdg.platformbackend.chat.infrastructure.jpa;
 
-import be.kdg.platformbackend.chat.domain.ChatId;
-import be.kdg.platformbackend.chat.domain.ChatType;
-import be.kdg.platformbackend.chat.domain.Message;
-import be.kdg.platformbackend.chat.domain.MessageId;
+import be.kdg.platformbackend.chat.domain.*;
 import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.*;
 
@@ -26,43 +23,57 @@ public class JpaMessageEntity {
     @Column(nullable = false)
     private LocalDateTime sendTime;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private UUID sender;
 
     @Enumerated(EnumType.STRING)
     private ChatType chatType;
 
+    @Enumerated(EnumType.STRING)
+    private MessageType messageType;
+
     protected JpaMessageEntity() {
     } // for JPA
 
-    public JpaMessageEntity(UUID id, UUID chatId, String messageText, LocalDateTime sendTime, UUID sender, ChatType chatType) {
+    public JpaMessageEntity(UUID id, UUID chatId, String messageText, LocalDateTime sendTime, UUID sender, ChatType chatType, MessageType messageType) {
         this.id = id;
         this.chatId = chatId;
         this.messageText = messageText;
         this.sendTime = sendTime;
         this.sender = sender;
         this.chatType= chatType;
+        this.messageType= messageType;
     }
 
     public static JpaMessageEntity fromDomain(Message message) {
+        UUID senderId= null;
+        if (message.sender()!=null) {
+            senderId=message.sender().id();
+        }
         return new JpaMessageEntity(
                 message.messageId().id(),
                 message.friendshipId().id(),
                 message.messageText(),
                 message.sendTime(),
-                message.sender().id(),
-                message.chatType()
+                senderId,
+                message.chatType(),
+                message.messageType()
         );
     }
 
     public Message toDomain() {
+        UserId senderId= null;
+        if (sender!=null) {
+            senderId=new UserId(sender);
+        }
         return new Message(
                 new MessageId(id),
                 new ChatId(chatId),
                 messageText,
                 sendTime,
-                new UserId(sender),
-                chatType
+                senderId,
+                chatType,
+                messageType
         );
     }
 }

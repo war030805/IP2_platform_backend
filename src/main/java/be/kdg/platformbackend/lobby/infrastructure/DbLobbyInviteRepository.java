@@ -1,8 +1,10 @@
 package be.kdg.platformbackend.lobby.infrastructure;
 
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
+import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteRepository;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -47,5 +49,13 @@ public class DbLobbyInviteRepository implements LobbyInviteRepository {
     public Optional<LobbyInvite> findById(LobbyInviteId lobbyInviteId) {
         return jpaLobbyInviteRepository.findById(lobbyInviteId.id())
                 .map(JpaLobbyInviteEntity::toDomain);
+    }
+
+    @Override
+    public List<LobbyInvite> findLobbyInvitesByUserIdAndLobbyId(UserId userId, LobbyId lobbyId) {
+        return jpaLobbyInviteRepository.findLobbyInvitesByUserIdAndLobbyId(userId.id(), lobbyId.id())
+                .stream()
+                .map(JpaLobbyInviteEntity::toDomain)
+                .toList();
     }
 }
