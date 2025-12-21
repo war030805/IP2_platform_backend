@@ -38,8 +38,9 @@ public class GameRegistrationHandler {
                                 new GameId(gameRegistrationEventDto.id()),
                                 a.name(),
                                 a.description(),
+                                a.maxProgress(),
                                 a.points(),
-                                a.maxProgress()
+                                a.type()
                         ))
                         .toList();
 

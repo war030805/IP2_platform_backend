@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.api;
 
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
+import be.kdg.platformbackend.user.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
@@ -10,8 +11,8 @@ import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -105,5 +106,18 @@ public class UserController {
             throw new UnauthorizedAccessToUserProfile("You do not have access to edit this user profile");
         }
         userService.updateProfileVisibilitySettings(new UserId(userId), visibilityDto.statistics(), visibilityDto.achievements(), visibilityDto.progress());
+    }
+
+    @GetMapping("/{gameId}/userAchievements")
+    public ResponseEntity<List<UserAchievementDto>> getUserAchievements(@PathVariable UUID gameId, @AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+
+        List<UserAchievement> userAchievements = userService.getAllUserAchievementsByGameAndUser(gameId, userId);
+
+
+        List<UserAchievementDto> dtos = userAchievements.stream()
+                .map(UserAchievementDto::fromDomain)
+                .toList();
+        return ResponseEntity.ok(dtos);
     }
 }

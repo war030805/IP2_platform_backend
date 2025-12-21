@@ -80,22 +80,22 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-                                                            ('a8befecd-694e-4748-b00c-a80fbf7b909e', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0),
+                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
+                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '8496c496-a884-48ed-9bb3-7c3aa50fb8ca', 0),
                                                             ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
 
-INSERT INTO achievements (id, name, description, max_progress, points, game_id)
+INSERT INTO achievements (id, name, description, max_progress, points, type ,game_id)
 VALUES
-    ('ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'loop', 'des', 100, 10,
+    ('ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'loop', 'des', 1, 10, 'DEFAULT',
      '12db2244-9995-46e8-8ddb-32f692e7777c'),
 
-    ('a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 'sprint', 'des2', 30, 10,
+    ('a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 'sprint', 'des2', 100, 10, 'DEFAULT',
      '12db2244-9995-46e8-8ddb-32f692e7777c');
 
-INSERT INTO user_achievements (user_id, achievement_id, current_progress, max_progress)
+INSERT INTO user_achievements (user_id, achievement_id, current_progress, unlocked_at)
 VALUES
-    ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 50, 100),
-    ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 17, 30);
+    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 1,  '2025-12-01 10:00:00'),
+    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 50,  null);
 
 INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
 VALUES

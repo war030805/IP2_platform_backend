@@ -8,6 +8,7 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsReposi
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class DbAchievementsRepository implements AchievementsRepository {
@@ -24,5 +25,11 @@ public class DbAchievementsRepository implements AchievementsRepository {
                  .stream()
                  .map(JpaAchievementEntity::toDomain)
                  .toList();
+    }
+
+    @Override
+    public Optional<Achievement> findAchievementByNameAndDescriptionOptional(String name, String description) {
+        return jpaAchievementsRepository.findByNameAndDescription(name, description)
+                .map(JpaAchievementEntity::toDomain);
     }
 }

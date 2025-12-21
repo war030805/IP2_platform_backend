@@ -1,10 +1,9 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.shop.domain.game.Game;
-import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
@@ -20,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -56,35 +56,10 @@ public class UserService implements FacadeUserService {
     }
 
     @Override
-    public Optional<UserAchievement> getAllUserAchievementsByGameAndUserOptional(AchievementId achievementId, UserId userId) {
-        return userAchievementRepository.findAllUserAchievementsByAchievementAndUser(achievementId, userId);
-    }
-
-    public void updateAchievementProgress(UserId userId, AchievementId achievementId, int progress) {
-        User user= users.findById(userId)
-                .orElseThrow(userId::notFound);
-
-        user.achievementProgress(achievementId, progress);
-
-        users.save(user);
-    }
-
-    @Override
-    public Optional<User> addOwnedGames(UserId id, List<GameId> gameIds) {
-        return findByIdOptional(id)
+    public void addOwnedGames(UserId id, List<GameId> gameIds) {
+        findByIdOptional(id)
                 .map(u -> {
                     u.addOwnedGames(gameIds);
-
-                    users.save(u);
-                    return u;
-                });
-    }
-
-    @Override
-    public Optional<User> makePurchaseGames(UserId userId, List<Achievement> achievements) {
-        return findByIdOptional(userId)
-                .map(u -> {
-                    u.addUserAchievement(achievements);
 
                     users.save(u);
                     return u;
@@ -156,5 +131,29 @@ public class UserService implements FacadeUserService {
             user.setOffline();
             users.save(user);
         }
+    }
+
+    public List<UserAchievement> getAllUserAchievementsByGameAndUser(UUID gameId, UserId userId) {
+        return userAchievementRepository
+                .findAllUserAchievementsByGameAndUser(new GameId(gameId), userId)
+                .orElse(List.of());
+    }
+
+    public void processAcquiredAchievement(AchievementAcquiredDto dto, Achievement achievement) {
+        User user = users.findById(new UserId(dto.playerId()))
+                .orElseThrow(() -> new NotFoundException("User not found: " + dto.playerId()));
+
+        UserAchievement ua = user.getUserAchievements().stream()
+                .filter(a -> a.getAchievementId().equals(achievement.getId()))
+                .findFirst()
+                .orElseGet(() -> {
+                    UserAchievement created = new UserAchievement(achievement.getId(), 0, dto.unlockedAt());
+                    user.getUserAchievements().add(created);
+                    return created;
+                });
+
+        ua.markAsAcquired(achievement.getMaxProgress());
+
+        users.save(user);
     }
 }

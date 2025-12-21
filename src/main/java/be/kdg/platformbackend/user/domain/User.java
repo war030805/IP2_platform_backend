@@ -3,7 +3,6 @@ package be.kdg.platformbackend.user.domain;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
@@ -83,20 +82,18 @@ public class User {
         this.lastSeen = LocalDateTime.now();
     }
 
-    public void addUserAchievement(List<Achievement> achievements) {
-        this.userAchievements.addAll(achievements.stream()
-                .map(a -> new UserAchievement(0, a.getMaxProgress(), a.getId()))
-                .toList()
-        );
-    }
+    public void addAchievementProgress(Achievement achievement, int amount) {
 
-    public void achievementProgress(AchievementId achievementId, int progress) {
-        var achievement= userAchievements.stream()
-                .filter(a -> a.getAchievementId().equals(achievementId))
+        UserAchievement ua = userAchievements.stream()
+                .filter(a -> a.getAchievementId().equals(achievement.getId()))
                 .findFirst()
-                .orElseThrow(achievementId::notFound);
+                .orElseGet(() -> {
+                    UserAchievement created = new UserAchievement(achievement.getId());
+                    userAchievements.add(created);
+                    return created;
+                });
 
-        achievement.updateProgress(progress);
+        ua.addProgress(amount, achievement.getMaxProgress());
     }
 
     public void addOwnedGame(GameId gameId) {

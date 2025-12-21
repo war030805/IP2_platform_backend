@@ -7,32 +7,30 @@ import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
 
 @Entity
+@Getter
 public class Achievement {
     @Identity
-    @Getter
     private final AchievementId id;
 
-    @Getter
-    private GameId gameId;
+    private final GameId gameId;
 
-    @Getter
-    private String name;
+    private final String name;
 
-    @Getter
-    private String description;
+    private final String description;
 
-    @Getter
-    private int maxProgress;
+    private final int maxProgress;
 
-    @Getter
-    private int points;
+    private final int points;
 
-    public Achievement(AchievementId id, GameId gameId, String name, String description, int maxProgress, int points) {
+    private final AchievementType achievementType;
+
+    public Achievement(AchievementId id, GameId gameId, String name, String description, int maxProgress, int points, AchievementType achievementType) {
         this.id = id;
         this.gameId = gameId;
         this.name = name;
         this.description = description;
         this.maxProgress = maxProgress;
         this.points = points;
+        this.achievementType = achievementType;
     }
 }

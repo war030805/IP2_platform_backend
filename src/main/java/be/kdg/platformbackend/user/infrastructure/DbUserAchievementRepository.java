@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.user.infrastructure;
 
-import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
@@ -20,8 +20,10 @@ public class DbUserAchievementRepository implements UserAchievementRepository {
     }
 
     @Override
-    public Optional<UserAchievement> findAllUserAchievementsByAchievementAndUser(AchievementId achievementId, UserId userId) {
-        return jpaUserAchievementRepository.findAllUserAchievementsByAchievementAndUser(userId.id(), achievementId.id())
-                .map(JpaUserAchievementEntity::toDomain);
+    public Optional<List<UserAchievement>> findAllUserAchievementsByGameAndUser(GameId gameId, UserId userId) {
+        return jpaUserAchievementRepository.findAllByGameIdAndUserId(gameId.id(), userId.id())
+                .map(jpaEntities -> jpaEntities.stream()
+                        .map(JpaUserAchievementEntity::toDomain)
+                        .toList());
     }
 }

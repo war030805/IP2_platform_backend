@@ -1,26 +1,26 @@
 package be.kdg.platformbackend.shop.api.dto;
 
 import be.kdg.platformbackend.shop.domain.game.Achievement;
-import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
+import be.kdg.platformbackend.shop.domain.game.AchievementType;
 
 import java.util.UUID;
 
-public record UserAchievementDto(
+public record AchievementDto(
         UUID id,
         String name,
         String description,
-        int maxProgress,
         int points,
-        int currentProgress
+        int maxProgress,
+        AchievementType type
 ) {
-    public static UserAchievementDto fromDomain(Achievement achievement, UserAchievement userAchievement) {
-        return new UserAchievementDto(
+    public static AchievementDto fromDomain(Achievement achievement) {
+        return new AchievementDto(
                 achievement.getId().id(),
                 achievement.getName(),
                 achievement.getDescription(),
-                achievement.getMaxProgress(),
                 achievement.getPoints(),
-                userAchievement.getCurrentProgress()
+                achievement.getMaxProgress(),
+                achievement.getAchievementType()
         );
     }
 }

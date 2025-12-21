@@ -2,28 +2,40 @@ package be.kdg.platformbackend.user.domain.userAchievent;
 
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import lombok.Getter;
-import lombok.Setter;
 import org.jmolecules.ddd.annotation.Entity;
+
+import java.time.LocalDateTime;
 
 @Getter
 @Entity
 public class UserAchievement {
     private final AchievementId achievementId;
-
-    @Setter
     private int currentProgress;
-    private final int maxProgress; //omdat we niet willen koppelen met achievements doen we het zo
+    private final LocalDateTime unlockedAt;
 
-    public UserAchievement(int currentProgress, int maxProgress, AchievementId achievementId) {
-        this.currentProgress = currentProgress;
-        this.maxProgress = maxProgress;
+    public UserAchievement(AchievementId achievementId) {
         this.achievementId = achievementId;
+        this.currentProgress = 0;
+        this.unlockedAt = null;
     }
 
-    public void updateProgress(int progress) {
-        if (progress > maxProgress) {
-            throw new IllegalArgumentException("Progress exceeds max progress");
+    public UserAchievement(AchievementId achievementId, int currentProgress, LocalDateTime unlockedAt) {
+        this.achievementId = achievementId;
+        this.currentProgress = currentProgress;
+        this.unlockedAt = unlockedAt;
+    }
+
+    public void addProgress(int amount, int maxProgress) {
+        currentProgress = Math.min(currentProgress + amount, maxProgress);
+    }
+
+    public boolean isUnlocked() {
+        return unlockedAt != null;
+    }
+
+    public void markAsAcquired(int maxProgress) {
+        if (currentProgress < maxProgress) {
+            currentProgress = maxProgress;
         }
-        this.currentProgress = progress;
     }
 }
