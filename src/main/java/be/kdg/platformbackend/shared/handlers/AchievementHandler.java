@@ -6,8 +6,6 @@ import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 
@@ -21,12 +19,8 @@ public class AchievementHandler {
         this.achievementService = achievementService;
     }
 
-    private static final Logger logger = LoggerFactory.getLogger(AchievementHandler.class);
-
-
     @RabbitListener(queues = "#{@platformMessagingProperties.achievements.queue}")
     void onAchievementReceived(AchievementAcquiredDto dto) {
-        logger.info("Processing achievement: {}", dto);
 
         var user = userService.findByIdOptional(new UserId(dto.playerId()))
                 .orElseThrow(() -> new NotFoundException("User not found: " + dto.playerId()));
