@@ -40,11 +40,11 @@ public class ChatServiceTest {
     @Test
     public void shouldMakeSystemLobbyMessage() {
         //Arrange
-        User user= UnitTestHelper.createRandomUser();
+        User user= UnitTestHelper.createOnlineRandomUser();
 
         var game= UnitTestHelper.createRandomGame();
 
-        var lobby=UnitTestHelper.createPublicLobby(user, game);
+        var lobby=UnitTestHelper.createAwaitingPublicLobby(user, game);
 
         String messageText= String.format("%s left", user.getDisplayName());
         ChatType chatType= ChatType.LOBBY;
@@ -69,7 +69,7 @@ public class ChatServiceTest {
     @Test
     public void shouldNotMakeSystemLobbyMessageWhenLobbyNotFound() {
         //Arrange
-        User user= UnitTestHelper.createRandomUser();
+        User user= UnitTestHelper.createOnlineRandomUser();
 
 
         String messageText= String.format("%s left", user.getDisplayName());
@@ -95,11 +95,11 @@ public class ChatServiceTest {
     @Test
     public void shouldNotMakeSystemLobbyMessageWhenNotSystemMessage() {
         //Arrange
-        User user= UnitTestHelper.createRandomUser();
+        User user= UnitTestHelper.createOnlineRandomUser();
 
         var game= UnitTestHelper.createRandomGame();
 
-        var lobby=UnitTestHelper.createPublicLobby(user, game);
+        var lobby=UnitTestHelper.createAwaitingPublicLobby(user, game);
 
         String messageText= String.format("%s left", user.getDisplayName());
         ChatType chatType= ChatType.LOBBY;
@@ -126,8 +126,8 @@ public class ChatServiceTest {
     @Test
     public void shouldMakeSystemFriendMessage() {
         //Arrange
-        User user1= UnitTestHelper.createRandomUser();
-        User user2= UnitTestHelper.createRandomUser();
+        User user1= UnitTestHelper.createOnlineRandomUser();
+        User user2= UnitTestHelper.createOnlineRandomUser();
 
         var friendship=UnitTestHelper.createFriendship(user1, user2);
 
@@ -156,8 +156,8 @@ public class ChatServiceTest {
     public void shouldNotMakeSystemFriendMessageWhenNotSystemMessage() {
         //Arrange
         //Arrange
-        User user1= UnitTestHelper.createRandomUser();
-        User user2= UnitTestHelper.createRandomUser();
+        User user1= UnitTestHelper.createOnlineRandomUser();
+        User user2= UnitTestHelper.createOnlineRandomUser();
 
         var friendship=UnitTestHelper.createFriendship(user1, user2);
 
@@ -183,7 +183,7 @@ public class ChatServiceTest {
     @Test
     public void shouldNotMakeSystemFriendMessageWhenFriendshipNotFound() {
         //Arrange
-        User user= UnitTestHelper.createRandomUser();
+        User user= UnitTestHelper.createOnlineRandomUser();
 
 
         String messageText= String.format("%s left", user.getDisplayName());

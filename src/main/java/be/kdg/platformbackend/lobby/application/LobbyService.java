@@ -12,6 +12,7 @@ import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -181,14 +183,25 @@ public class LobbyService implements FacadeLobbyService {
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        var lastHost= lobby.getHost();
-
-        boolean remove=lobby.leave(userId);
+        var remove= leaveLobby(lobby, leaver);
 
         if (remove) {
-            lobbies.delete(lobby.getId());
-            lobbyEventPublisher.lobbyRemovedEventPublisher(lobbyId);
-            return lobby;
+            lobbies.delete(lobbyId);
+        } else {
+            lobbies.save(lobby);
+        }
+
+        return lobby;
+    }
+
+    private boolean leaveLobby(Lobby lobby, User leaver) {
+        var lastHost= lobby.getHost();
+
+        boolean remove=lobby.leave(leaver.getId());
+
+        if (remove) {
+            lobbyEventPublisher.lobbyRemovedEventPublisher(lobby.getId());
+            return true;
         }
 
         var currentHost= lobby.getHost();
@@ -198,11 +211,8 @@ public class LobbyService implements FacadeLobbyService {
 
         lobbyEventPublisher.playerLeftLobbyEventPublisher(lobby,leaver,currentHostUser, lastHost);
 
-        lobbies.save(lobby);
-
-        return lobby;
+        return false;
     }
-
     @Override
     public Optional<Lobby> findByIdOptional(LobbyId lobbyId) {
         return lobbies.findById(lobbyId);
@@ -239,4 +249,31 @@ public class LobbyService implements FacadeLobbyService {
 
         return lobby;
     }
+
+    public void checkMembersStillInLobbies() {
+        this.lobbies.findAllLobbiesStillAwaitingPlayers().forEach(this::checkMembersStillInLobby);
+    }
+
+    private void checkMembersStillInLobby(Lobby lobby) {
+        var members= lobby.getMembersWithHost();
+
+        var remove= false;
+        for (var memberId: members) {
+            var checkTime= LocalDateTime.now().minusMinutes(1).minusSeconds(15);
+            var member=userService.findByIdOptional(memberId)
+                    .orElseThrow(memberId::notFound);
+
+            if (member.stillOnlineOrSeenInLastTime(checkTime)) continue;
+
+
+            remove=leaveLobby(lobby, member) || remove;
+        }
+
+        if (remove) {
+            lobbies.delete(lobby.getId());
+        } else {
+            lobbies.save(lobby);
+        }
+    }
+
 }
