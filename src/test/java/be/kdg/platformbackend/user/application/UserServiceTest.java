@@ -3,6 +3,8 @@ package be.kdg.platformbackend.user.application;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.AchievementType;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
@@ -19,15 +21,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -46,155 +44,21 @@ public class UserServiceTest {
     }
 
     @Test
-    public void shouldUpDateProgressWhenCurrentProgressIsValid() {
+    void shouldCreateUserAchievementAndUpdateProgress() {
         // Arrange
-        AchievementId achievementId = AchievementId.random();
-        int maxProgress = 100;
-        int currentProgress = 0;
-        var userAchievement = new UserAchievement(currentProgress, maxProgress, achievementId);
         UserId userId = UserId.random();
+        Achievement achievement = achievement(100);
+        User user = baseUser(userId);
 
-        var username = "username";
-        var displayName = "displayName";
-        var email = "email";
-        var bio = "bio";
-        var level = 1;
-
-        var status = UserStatus.ONLINE;
-        var lastSeen = LocalDateTime.now();
-
-        var user = new User(
-                userId,
-                username,
-                displayName,
-                email,
-                bio,
-                level,
-                status,
-                lastSeen,
-                List.of(userAchievement),
-                new ArrayList<>(),
-                new HashSet<>(),
-                new ProfileVisibilitySettings(userId)
-        );
-
-        given(userRepository.findById(userId)).willReturn(Optional.of(user));
-
-        int changeProgress = 10;
         // Act
-        sut.updateAchievementProgress(userId, achievementId, changeProgress);
+        user.addAchievementProgress(achievement, 10);
 
         // Assert
-        var assertUserAchievement = new UserAchievement(changeProgress, maxProgress, achievementId);
-
-        var assertUser = new User(
-                userId,
-                username,
-                displayName,
-                email,
-                bio,
-                level,
-                status,
-                lastSeen,
-                List.of(userAchievement),
-                new ArrayList<>(),
-                new HashSet<>(),
-                new ProfileVisibilitySettings(userId)
-        );
-
-        assertThat(user)
-                .usingRecursiveComparison()
-                .isEqualTo(assertUser);
+        UserAchievement ua = user.getUserAchievements().getFirst();
+        assertThat(ua.getAchievementId()).isEqualTo(achievement.getId());
+        assertThat(ua.getCurrentProgress()).isEqualTo(10);
+        assertThat(ua.getUnlockedAt()).isNull();
     }
-
-    @Test
-    public void shouldNotUpDateProgressWhenUserNotExists() {
-        // Arrange
-        AchievementId achievementId = AchievementId.random();
-        UserId userId = UserId.random();
-
-        given(userRepository.findById(userId)).willReturn(Optional.empty());
-
-        int changeProgress = 10;
-
-        // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.updateAchievementProgress(userId, achievementId, changeProgress));
-
-    }
-
-    @Test
-    public void shouldNotUpDateProgressWhenUserAchievementNotExists() {
-        // Arrange
-        AchievementId achievementId = AchievementId.random();
-        UserId userId = UserId.random();
-
-        var username = "username";
-        var displayName = "displayName";
-        var email = "email";
-        var bio = "bio";
-        var level = 1;
-
-        var status = UserStatus.ONLINE;
-        var lastSeen = LocalDateTime.now();
-
-        var user = new User(
-                userId,
-                username,
-                displayName,
-                email,
-                bio,
-                level,
-                status,
-                lastSeen
-        );
-
-        given(userRepository.findById(userId)).willReturn(Optional.of(user));
-
-        int changeProgress = 10;
-        // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.updateAchievementProgress(userId, achievementId, changeProgress));
-    }
-
-    @Test
-    public void shouldNotUpDateProgressWhenCurrentProgressIsNotValid() {
-        // Arrange
-        AchievementId achievementId = AchievementId.random();
-        int maxProgress = 100;
-        int currentProgress = 0;
-        var userAchievement = new UserAchievement(currentProgress, maxProgress, achievementId);
-        UserId userId = UserId.random();
-
-        var username = "username";
-        var displayName = "displayName";
-        var email = "email";
-        var bio = "bio";
-        var level = 1;
-
-        var status = UserStatus.ONLINE;
-        var lastSeen = LocalDateTime.now();
-
-        var user = new User(
-                userId,
-                username,
-                displayName,
-                email,
-                bio,
-                level,
-                status,
-                lastSeen,
-                List.of(userAchievement),
-                new ArrayList<>(),
-                new HashSet<>(),
-                new ProfileVisibilitySettings(userId)
-        );
-
-        given(userRepository.findById(userId)).willReturn(Optional.of(user));
-
-        int changeProgress = 10000;
-        // Act & Assert
-        assertThrows(IllegalArgumentException.class, () -> sut.updateAchievementProgress(userId, achievementId, changeProgress));
-    }
-
 
     @Test
     void shouldUpdateOwnedGameHoursWhenExists() {
@@ -333,5 +197,30 @@ public class UserServiceTest {
 
         // Act & Assert
         assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
+    }
+
+    private User baseUser(UserId userId) {
+        return new User(
+                userId,
+                "username",
+                "display",
+                "email",
+                "bio",
+                1,
+                UserStatus.ONLINE,
+                LocalDateTime.now()
+        );
+    }
+
+    private Achievement achievement(int maxProgress) {
+        return new Achievement(
+                AchievementId.random(),
+                GameId.random(),
+                "Test achievement",
+                "Description",
+                maxProgress,
+                10,
+                AchievementType.WIN
+        );
     }
 }

@@ -24,7 +24,6 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
-import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
@@ -210,22 +209,40 @@ public class TestHelper {
                 description,
                 maxProgress,
                 points,
+                AchievementType.WIN,
                 jpaGame
         );
         jpaAchievementsRepository.save(achievement);
         return achievement.toDomain();
     }
 
-    public UserAchievement createUserAchievement(User user, Achievement achievement, int currentProgress) {
+    public User addAchievementProgress(
+            User user,
+            Achievement achievement,
+            int progress
+    ) {
+        user.addAchievementProgress(achievement, progress);
+
+        // persist via aggregate root
+        jpaUserRepository.save(JpaUserEntity.fromDomain(user));
+
+        return getUser(user.getId());
+    }
+
+    @Transactional
+    public void createUserAchievement(User user, Achievement achievement, int currentProgress) {
+        // Use getReference to avoid loading the whole User/Profile tree into the session
+        var jpaUser = jpaUserRepository.getReferenceById(user.getId().id());
+        var jpaAchievement = jpaAchievementsRepository.getReferenceById(achievement.getId().id());
+
         var userAchievement = new JpaUserAchievementEntity(
-                new JpaUserAchievementId(user.getId(), achievement.getId()),
-                achievement.getMaxProgress(),
-                currentProgress
+                new JpaUserAchievementId(jpaUser.toDomain().getId(), jpaAchievement.toDomain().getId()),
+                currentProgress,
+                LocalDateTime.now() // This is your 'unlockedAt' trigger
         );
 
         jpaUserAchievementRepository.save(userAchievement);
-
-        return userAchievement.toDomain();
+        userAchievement.toDomain();
     }
 
     @Transactional

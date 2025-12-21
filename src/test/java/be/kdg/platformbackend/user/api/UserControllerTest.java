@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -135,6 +138,53 @@ class UserControllerTest {
         assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getStatistics());
         assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getAchievements());
         assertEquals(ProfileVisibility.FRIENDS_ONLY, updatedUser.getProfileVisibilitySettings().getProgress());
+    }
+
+    @Test
+    void shouldGet1AchievementByGameAndUserWhen1GameHas1Achievement() throws Exception {
+        // Arrange
+        var game = testHelper.createGame();
+        var user = testHelper.createUser();
+        var achievement = testHelper.createAchievement(game, "name1", "des1", 100, 10);
+
+        // This creates the link directly in the DB to avoid Session conflicts
+        testHelper.createUserAchievement(user, achievement, 100);
+
+        // Act & Assert
+        mockMvc.perform(
+                        get("/api/users/{gameId}/userAchievements", game.getId().id())
+                                .with(testHelper.getKeySecured(user.getId()))
+                                .accept(MediaType.APPLICATION_JSON))
+                .andDo(print())
+                .andExpect(status().isOk())
+                // Corrected: id matches the achievement ID in UserAchievementDto
+                .andExpect(jsonPath("$[0].id").value(achievement.getId().id().toString()))
+                .andExpect(jsonPath("$[0].currentProgress").value(100))
+                .andExpect(jsonPath("$[0].unlockedAt").exists());
+    }
+
+    @Test
+    void shouldGetOnlyOwnAchievementWhenMultipleUsersExist() throws Exception {
+        // Arrange
+        var game = testHelper.createGame();
+        var user1 = testHelper.createUser();
+        var user2 = testHelper.createUser("user2", "name2", "mail2", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+        var achievement = testHelper.createAchievement(game, "name1", "des1", 100, 10);
+
+        // Setup progress for both - direct link creation
+        testHelper.createUserAchievement(user1, achievement, 50);
+        testHelper.createUserAchievement(user2, achievement, 5);
+
+        // Act & Assert (authenticated as user1)
+        mockMvc.perform(
+                        get("/api/users/{gameId}/userAchievements", game.getId().id())
+                                .with(testHelper.getKeySecured(user1.getId()))
+                                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].currentProgress").value(50))
+                // Ensure we got the right achievement ID
+                .andExpect(jsonPath("$[0].id").value(achievement.getId().id().toString()));
     }
 
 }
