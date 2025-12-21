@@ -276,4 +276,11 @@ public class LobbyService implements FacadeLobbyService {
         }
     }
 
+
+    public List<Lobby> getAllPublicLobbiesFromGameId(GameId gameId, UserId playerId) {
+        userService.findByIdOptional(playerId)
+                .orElseThrow(playerId::notFound);
+
+        return lobbies.findAllPublicLobbiesByGameId(gameId);
+    }
 }

@@ -20,4 +20,7 @@ public interface LobbyRepository {
     void delete(LobbyId id);
 
     List<Lobby> findAllLobbiesStillAwaitingPlayers();
+
+
+    List<Lobby> findAllPublicLobbiesByGameId(GameId gameId);
 }

@@ -19,4 +19,7 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
                 WHERE l.status = :status
             """)
     List<JpaLobbyEntity> findAllByStatus(LobbyStatus status);
+
+
+    List<JpaLobbyEntity> findAllLobbiesByGameIdAndPrivateLobby(UUID gameId, boolean privateLobby);
 }

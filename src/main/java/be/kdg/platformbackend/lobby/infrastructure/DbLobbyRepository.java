@@ -66,6 +66,13 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
+    public List<Lobby> findAllPublicLobbiesByGameId(GameId gameId) {
+        return jpaLobbyRepository.findAllLobbiesByGameIdAndPrivateLobby(gameId.id(), false).stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
+    }
+
+    @Override
     public List<Lobby> findAllLobbiesStillAwaitingPlayers() {
          return jpaLobbyRepository.findAllByStatus(LobbyStatus.AWAITING_PLAYERS)
                  .stream()
