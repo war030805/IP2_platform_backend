@@ -10,10 +10,11 @@ import org.springframework.stereotype.Component;
 @Setter
 @ConfigurationProperties(prefix = "messaging.platform")
 public class PlatformMessagingProperties {
-    private String exchange; // platform-exchange
+    private String exchange;// platform-exchange
     private Achievements achievements; // achievement_key + achievement_queue
     private AchievementProgress achievementProgress;
-    private Analytics analytics;
+    private UserAnalytics userAnalytics;
+    private ShopAnalytics shopAnalytics;
     private GameRegistration gameRegistration;
 
     @Getter
@@ -32,7 +33,7 @@ public class PlatformMessagingProperties {
 
     @Getter
     @Setter
-    public static class Analytics{
+    public static class UserAnalytics{
         private String exchange;
         private UserActivity userActivity;
     }
@@ -40,6 +41,20 @@ public class PlatformMessagingProperties {
     @Getter
     @Setter
     public static class UserActivity{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class ShopAnalytics{
+        private String exchange;
+        private GameRevenue gameRevenue;
+    }
+
+    @Getter
+    @Setter
+    public static class GameRevenue{
         private String key;
         private String queue;
     }

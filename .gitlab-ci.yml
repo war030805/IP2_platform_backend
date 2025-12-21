@@ -27,11 +27,15 @@ test:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
   script:
-    - ./gradlew test
+    - ./gradlew test --info --stacktrace
   artifacts:
+    when: always
     reports:
       junit:
         - build/test-results/test/TEST-*.xml
+    paths:
+      - build/reports/tests/test/
+      - build/test-results/test/
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

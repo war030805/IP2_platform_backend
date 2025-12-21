@@ -9,8 +9,10 @@ import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeLobbyService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -23,6 +25,7 @@ import org.springframework.web.client.RestClient;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -33,15 +36,17 @@ public class LobbyService implements FacadeLobbyService {
 
     private final FacadeUserService userService;
     private final FacadeGamesService gamesService;
+    private final FacadeUserAnalyticsService userAnalyticsService;
     private final RestClient restClient;
 
     private final LobbyEventPublisher lobbyEventPublisher;
 
-    public LobbyService(LobbyRepository lobbies, LobbyInviteRepository lobbyInviteRepository, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyEventPublisher lobbyEventPublisher) {
+    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
         this.lobbyInviteRepository = lobbyInviteRepository;
         this.userService = userService;
         this.gamesService = gamesService;
+        this.userAnalyticsService = userAnalyticsService;
         this.restClient = builder.build();
         this.lobbyEventPublisher = lobbyEventPublisher;
     }
@@ -51,7 +56,7 @@ public class LobbyService implements FacadeLobbyService {
                 .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
-        var game= gamesService.findGameByIdOptional(gameId)
+        var game = gamesService.findGameByIdOptional(gameId)
                 .orElseThrow(gameId::notFound);
 
         Lobby lobby = new Lobby(
@@ -63,16 +68,17 @@ public class LobbyService implements FacadeLobbyService {
         );
 
         this.lobbies.save(lobby);
+        this.userAnalyticsService.sendUserActivityToAnalyticsPlatform(host.toString(), LocalDateTime.now(), null, null);
 
         return lobby;
     }
 
     public Lobby findByGameIdAndHost(GameId gameId, UserId host) {
-        return this.lobbies.findByGameIdPlayerOne(gameId.id(),host.id()).orElse(null);
+        return this.lobbies.findByGameIdPlayerOne(gameId.id(), host.id()).orElse(null);
     }
 
     public Lobby joinLobby(UserId userId, LobbyId lobbyId) {
-        var lobby=lobbies.findById(lobbyId)
+        var lobby = lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
         var user= userService.findByIdOptional(userId)
@@ -101,11 +107,11 @@ public class LobbyService implements FacadeLobbyService {
                 .orElseThrow(lobbyId::notFound);
 
         if (!lobby.getHost().equals(host)) {
-            throw new LobbyException("only hostId can start game");
+            throw new LobbyException("only host can start game");
         }
 
         lobby.canStartGame();
-        var game= gamesService.findGameByIdOptional(lobby.getGameId())
+        var game = gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
 
         GameStart gameStart;
@@ -153,8 +159,16 @@ public class LobbyService implements FacadeLobbyService {
         lobbyEventPublisher.lobbyStartgame(lobby);
         lobby.canStartGame(updatedGameStart);
         lobbies.save(lobby);
+        sendUserActivityAnalytics(host, lobby, game);
 
         return updatedGameStart.urlFrontEnd();
+    }
+
+    private void sendUserActivityAnalytics(UserId host, Lobby lobby, Game game) {
+        lobby.getMembers().forEach(member ->
+            userAnalyticsService.sendUserActivityToAnalyticsPlatform(member.id().toString(), LocalDateTime.now(), lobby.getGameId().toString(), game.getName())
+        );
+        userAnalyticsService.sendUserActivityToAnalyticsPlatform(host.toString(), LocalDateTime.now(), lobby.getGameId().toString(), game.getName());
     }
 
 

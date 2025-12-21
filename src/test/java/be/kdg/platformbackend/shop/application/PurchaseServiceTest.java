@@ -1,5 +1,8 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.analytics.application.AnalyticsService;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameGenre;
@@ -34,7 +37,8 @@ class PurchaseServiceTest {
     @BeforeEach
     void setUp() {
         purchaseRepository = mock(PurchaseRepository.class);
-        purchaseService = new PurchaseService(purchaseRepository);
+        FacadeShopAnalyticsService facadeShopAnalyticsService = mock(FacadeShopAnalyticsService.class);
+        purchaseService = new PurchaseService(purchaseRepository, facadeShopAnalyticsService);
 
         genres = List.of(GameGenre.values());
     }

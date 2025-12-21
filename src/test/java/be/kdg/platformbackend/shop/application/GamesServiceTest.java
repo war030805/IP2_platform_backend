@@ -1,6 +1,8 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.analytics.application.AnalyticsService;
 import be.kdg.platformbackend.lobby.application.LobbyService;
+import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
@@ -46,6 +48,7 @@ class GamesServiceTest {
     private PurchaseService purchaseService;
     private NotificationService notificationService;
     private LobbyService lobbyService;
+    private FacadeShopAnalyticsService facadeShopAnalyticsService;
 
 
 
@@ -60,13 +63,16 @@ class GamesServiceTest {
         userAchievementRepository = mock(UserAchievementRepository.class);
         purchaseRepository= mock(PurchaseRepository.class);
 
+        facadeShopAnalyticsService= mock(AnalyticsService.class);
+
         userService= new UserService(
                 userRepository,
                 userAchievementRepository
         );
 
         purchaseService= new PurchaseService(
-                purchaseRepository
+                purchaseRepository,
+                facadeShopAnalyticsService
         );
 
 

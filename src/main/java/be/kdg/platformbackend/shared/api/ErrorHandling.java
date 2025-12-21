@@ -38,7 +38,7 @@ public class ErrorHandling {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleAllExceptions(final Exception ex){
-        ErrorResponse errorResponse = new ErrorResponse("Internal server error");
+        ErrorResponse errorResponse = new ErrorResponse("Internal server error "+ ex.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
     }
 

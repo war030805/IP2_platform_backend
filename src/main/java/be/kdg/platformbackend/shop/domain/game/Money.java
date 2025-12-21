@@ -19,4 +19,8 @@ public record Money(BigDecimal amount) {
     public Money multiply(final int amount) {
         return new Money(this.amount.multiply(BigDecimal.valueOf(amount)));
     }
+
+    public double getAmmountAsDouble() {
+        return this.amount.doubleValue();
+    }
 }
