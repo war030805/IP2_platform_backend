@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/api/analytics/platform-analytics").permitAll()
                         .requestMatchers(HttpMethod.DELETE,"/api/friendship/**").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/friendship/**").authenticated()
+                        .requestMatchers("/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));
