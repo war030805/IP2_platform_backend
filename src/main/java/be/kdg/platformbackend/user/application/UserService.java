@@ -153,7 +153,6 @@ public class UserService implements FacadeUserService {
                 });
 
         ua.markAsAcquired(achievement.getMaxProgress());
-        users.save(user);
         user.addTotalPoints(achievement.getPoints());
         users.save(user);
     }
