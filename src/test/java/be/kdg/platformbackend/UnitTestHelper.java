@@ -19,7 +19,7 @@ import java.util.*;
 public class UnitTestHelper {
 
 
-    public static User createUser(String username, String displayname, String email, String bio,double level,UserStatus status, LocalDateTime lastSeen) {
+    public static User createUser(String username, String displayname, String email, String bio,double level, int totalPoints, UserStatus status, LocalDateTime lastSeen) {
         UserId userId = new UserId(UUID.randomUUID());
 
         return new User(
@@ -29,6 +29,7 @@ public class UnitTestHelper {
                 email,
                 bio,
                 level,
+                totalPoints,
                 status,
                 lastSeen
         );
@@ -40,7 +41,7 @@ public class UnitTestHelper {
     }
 
     public static User createRandomUser(UserStatus userStatus, LocalDateTime lastSeenTime) {
-        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,
+        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0, 10,
                 userStatus, lastSeenTime);
 
     }

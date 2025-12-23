@@ -157,7 +157,7 @@ class GamesServiceTest {
         String email = "test@example.com";
         UUID gameId = UUID.randomUUID();
 
-        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, UserStatus.OFFLINE, LocalDateTime.MIN);
+        User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, 10, UserStatus.OFFLINE, LocalDateTime.MIN);
 
         Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                 "blablabla", "", genres, 5, GameStatus.AVAILABLE,

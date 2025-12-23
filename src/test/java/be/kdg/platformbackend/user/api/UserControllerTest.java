@@ -93,7 +93,7 @@ class UserControllerTest {
         // Arrange
         User user = testHelper.createUser();
         var userId = user.getId();
-        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "bio",1,UserStatus.ONLINE, LocalDateTime.now());
+        User otherUser = testHelper.createUser("B", "OtherUser", "Other User", "bio",1,10,UserStatus.ONLINE, LocalDateTime.now());
 
         // Act & Assert
         mockMvc.perform(
@@ -166,7 +166,7 @@ class UserControllerTest {
         // Arrange
         var game = testHelper.createGame();
         var user1 = testHelper.createUser();
-        var user2 = testHelper.createUser("user2", "name2", "mail2", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+        var user2 = testHelper.createUser("user2", "name2", "mail2", "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
         var achievement = testHelper.createAchievement(game, "name1", "des1", 100, 10);
 
         testHelper.createUserAchievement(user1, achievement, 50);
