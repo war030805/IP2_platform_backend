@@ -1,18 +1,18 @@
-INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen)
+INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen, total_points)
 VALUES
     ('28f7519b-5ab7-4848-b971-2b5a66b3273f', 'Just a test user :D', 1, 'TestUser67',
-     'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00'),
+     'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00', 1000),
 
     ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio', 3, 'testUser1',
-     'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00'),
+     'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00', 1000),
 
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'bio', 2, 'testUser2',
-     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00'),
+     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00', 1000),
 
-    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'bio', 5, 'testUser3',
-     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00'),
+    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'bio', 5, 'testUser3',
+     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00', 1000),
     ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', 'bio', 5, 'janeDoe',
-     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00');
+     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00', 1000);
 
 INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
 VALUES
@@ -80,8 +80,8 @@ INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
                                                             ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('12db7349-9995-46e8-8ddb-32f692e7000c', '8496c496-a884-48ed-9bb3-7c3aa50fb8ca', 0),
+                                                            ('7393cbf3-44e7-4507-89c7-cccad3fab283', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
+                                                            ('7393cbf3-44e7-4507-89c7-cccad3fab283', '8496c496-a884-48ed-9bb3-7c3aa50fb8ca', 0),
                                                             ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
 
 INSERT INTO achievements (id, name, description, max_progress, points, type ,game_id)
@@ -94,8 +94,8 @@ VALUES
 
 INSERT INTO user_achievements (user_id, achievement_id, current_progress, unlocked_at)
 VALUES
-    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 1,  '2025-12-01 10:00:00'),
-    ('12db7349-9995-46e8-8ddb-32f692e7000c', 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 50,  null);
+    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 1,  '2025-12-01 10:00:00'),
+    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 50,  null);
 
 INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
 VALUES
