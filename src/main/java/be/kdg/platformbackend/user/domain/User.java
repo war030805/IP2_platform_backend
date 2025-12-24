@@ -23,6 +23,7 @@ public class User {
     private String email;
     private String bio;
     private double level;
+    private int totalPoints;
     private UserStatus status;
     private LocalDateTime lastSeen;
     private Set<GameId> favouriteGames = new HashSet<>();
@@ -30,13 +31,14 @@ public class User {
     private List<OwnedGame> ownedGames = new ArrayList<>();
     private ProfileVisibilitySettings profileVisibilitySettings;
 
-    public User(UserId userId, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
+    public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
         this.id=userId;
         this.username = username;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
         this.level = level;
+        this.totalPoints = totalPoints;
         this.status=status;
         this.lastSeen=lastSeen;
         this.userAchievements=new ArrayList<>(userAchievements);
@@ -45,13 +47,14 @@ public class User {
         this.profileVisibilitySettings=profileVisibilitySettings;
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, double level, UserStatus status, LocalDateTime lastSeen) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen) {
         this.id=id;
         this.username = username;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
         this.level=level;
+        this.totalPoints=totalPoints;
         this.status = status != null ? status : UserStatus.OFFLINE;
         this.lastSeen = lastSeen != null ? lastSeen :  LocalDateTime.of(1970, 1, 1, 0, 0);
         this.profileVisibilitySettings=ProfileVisibilitySettings.defaultSettings(this.getId());
@@ -137,5 +140,9 @@ public class User {
         }
 
         return lastSeen.isAfter(checkTime);
+    }
+
+    public void addTotalPoints(int points) {
+        this.totalPoints += points;
     }
 }

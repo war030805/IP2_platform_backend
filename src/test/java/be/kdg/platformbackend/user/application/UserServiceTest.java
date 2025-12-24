@@ -68,7 +68,7 @@ public class UserServiceTest {
 
 
         OwnedGame ownedGame = new OwnedGame(gameId, 10);
-        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now(),
+        var user = new User(userId, "test", "test", "email", "bio", 1,10,  UserStatus.ONLINE, LocalDateTime.now(),
                 new ArrayList<>(),
                 List.of(ownedGame),
                 new HashSet<>(),
@@ -107,7 +107,7 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now());
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -128,7 +128,7 @@ public class UserServiceTest {
         favorites.add(gameId);
 
         var user = new User(
-                userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE,
+                userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE,
                 LocalDateTime.now(),
                 new ArrayList<>(),
                 new ArrayList<>(),
@@ -155,7 +155,7 @@ public class UserServiceTest {
         favorites.add(gameId);
 
         var user = new User(
-                userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE,
+                userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE,
                 LocalDateTime.now(),
                 new ArrayList<>(),
                 new ArrayList<>(),
@@ -179,7 +179,7 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user = new User(userId, "test", "test", "email", "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now());
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -207,6 +207,7 @@ public class UserServiceTest {
                 "email",
                 "bio",
                 1,
+                10,
                 UserStatus.ONLINE,
                 LocalDateTime.now()
         );

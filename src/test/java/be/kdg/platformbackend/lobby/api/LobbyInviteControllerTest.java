@@ -44,7 +44,7 @@ class LobbyInviteControllerTest {
     void shouldCreateLobbyInvite() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
-                "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+                "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
 
         var game = testHelper.createGame();
 
@@ -71,7 +71,7 @@ class LobbyInviteControllerTest {
     void shouldNotCreateLobbyInviteWhenInviterNotExists() throws Exception {
         var user = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
-                "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+                "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
 
         var game = testHelper.createGame();
 
@@ -119,7 +119,7 @@ class LobbyInviteControllerTest {
     void shouldNotCreateLobbyInviteWhenLobbyNotExists() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
-                "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+                "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
 
         mockMvc.perform(post("/api/lobby-invite")
                         .with(testHelper.getKeySecured(inviter.getId()))
@@ -140,7 +140,7 @@ class LobbyInviteControllerTest {
     void shouldGet2InvitesWhenInvitesInLast10SecondsAndSeenToTrue() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
-                "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+                "bio", 1,10, UserStatus.ONLINE, LocalDateTime.now());
 
         var game = testHelper.createGame();
 
@@ -185,7 +185,7 @@ class LobbyInviteControllerTest {
     void shouldGet1InvitesWhen1InviteInLast10SecondsAndSeenToTrue() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
-                "bio", 1, UserStatus.ONLINE, LocalDateTime.now());
+                "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
 
         var game = testHelper.createGame();
 

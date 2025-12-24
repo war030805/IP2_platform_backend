@@ -128,10 +128,10 @@ public class TestHelper {
     }
 
     public User createUser() {
-        return createUser("username", "dis", "email","bio",1,UserStatus.ONLINE, LocalDateTime.now());
+        return createUser("username", "dis", "email","bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
     }
 
-    public User createUser(String username, String displayname, String email, String bio,double level,UserStatus status, LocalDateTime lastSeen) {
+    public User createUser(String username, String displayname, String email, String bio,double level, int totalPoints, UserStatus status, LocalDateTime lastSeen) {
         UserId userId = new UserId(UUID.randomUUID());
 
         User domainUser = new User(
@@ -141,6 +141,7 @@ public class TestHelper {
                 email,
                 bio,
                 level,
+                totalPoints,
                 status,
                 lastSeen
         );
@@ -278,7 +279,7 @@ public class TestHelper {
     }
 
     public User createRandomUser() {
-        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,
+        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,0,
                 UserStatus.ONLINE, LocalDateTime.now());
 
     }

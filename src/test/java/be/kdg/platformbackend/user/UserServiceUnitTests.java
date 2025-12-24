@@ -32,7 +32,7 @@ class UserServiceUnitTests {
     void shouldCreateUser() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act
         sut.create(user);
@@ -47,7 +47,7 @@ class UserServiceUnitTests {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -75,7 +75,7 @@ class UserServiceUnitTests {
     void shouldUpdateUser() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
 
         // Act
         sut.update(user);
@@ -88,7 +88,7 @@ class UserServiceUnitTests {
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, UserStatus.ONLINE, LocalDateTime.now());
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
 
 
         // Act & Assert
