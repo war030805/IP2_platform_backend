@@ -9,12 +9,10 @@ public class CosmeticStyle {
     private final String primaryColor;
     private final String secondaryColor;
     private final String imageUrl;
-    private final String cssClass;
 
-    public CosmeticStyle(String primaryColor, String secondaryColor, String imageUrl, String cssClass) {
+    public CosmeticStyle(String primaryColor, String secondaryColor, String imageUrl) {
         this.primaryColor = primaryColor;
         this.secondaryColor = secondaryColor;
         this.imageUrl = imageUrl;
-        this.cssClass = cssClass;
     }
 }

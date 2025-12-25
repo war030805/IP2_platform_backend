@@ -5,8 +5,7 @@ import be.kdg.platformbackend.cosmetic.domain.CosmeticStyle;
 public record CosmeticStyleDto(
         String primaryColor,
         String secondaryColor,
-        String imageUrl,
-        String cssClass
+        String imageUrl
 ) {
     public static CosmeticStyleDto from(CosmeticStyle style) {
         if (style == null) return null;
@@ -14,8 +13,7 @@ public record CosmeticStyleDto(
         return new CosmeticStyleDto(
                 style.getPrimaryColor(),
                 style.getSecondaryColor(),
-                style.getImageUrl(),
-                style.getCssClass()
+                style.getImageUrl()
         );
     }
 }

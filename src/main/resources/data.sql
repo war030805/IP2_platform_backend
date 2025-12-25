@@ -114,3 +114,17 @@ VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
         'a8207180-13fa-410e-8def-8583f394e5bf',
         '28f7519b-5ab7-4848-b971-2b5a66b3273f',
         '2025-12-02 22:01:00');
+
+INSERT INTO cosmetic_items (id, name, description, price, type, rarity, primary_color, secondary_color, image_url)
+VALUES('11111111-1111-1111-1111-111111111111', 'adventurer Alex', 'A fun and adventurous profile icon.', 100, 'ICON', 'COMMON', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Alex'),
+      ('22222222-2222-2222-2222-222222222222', 'Cool Casey', 'A cool, laid-back avatar for your profile.', 150, 'ICON', 'RARE', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Casey'),
+      ('33333333-3333-3333-3333-333333333333', 'Happy Harper', 'A cheerful profile icon to brighten your day.', 200, 'ICON', 'EPIC', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Harper'),
+      ('44444444-4444-4444-4444-444444444444', 'Mystic Morgan', 'A mysterious and stylish avatar.', 300, 'ICON', 'RARE', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Morgan'),
+      ('55555555-5555-5555-5555-555555555555', 'Legendary Lee', 'A legendary icon for elite profiles.', 500, 'ICON', 'LEGENDARY', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Lee'),
+
+      ('66666666-6666-6666-6666-666666666666', 'Midnight Blue', 'A solid deep blue background for your profile.', 50, 'BACKGROUND', 'COMMON', '#1e3a8a', NULL, NULL),
+      ('77777777-7777-7777-7777-777777777777', 'Sunset Glow', 'A beautiful warm gradient from orange to pink.', 250, 'BACKGROUND', 'EPIC', '#f59e0b', '#ec4899', NULL),
+
+      ('99999999-9999-9999-9999-999999999999', 'Starter Circle', 'A simple bronze frame for beginners.', 75, 'FRAME', 'COMMON', NULL, NULL, '/images/frames/frame_1.png'),
+      ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Silver Shield', 'A sleek silver border to protect your avatar.', 225, 'FRAME', 'RARE', NULL, NULL, '/images/frames/frame_2.png'),
+      ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Royal Gold', 'The ultimate golden frame for champions.', 600, 'FRAME', 'LEGENDARY', NULL, NULL, '/images/frames/frame_3.png');

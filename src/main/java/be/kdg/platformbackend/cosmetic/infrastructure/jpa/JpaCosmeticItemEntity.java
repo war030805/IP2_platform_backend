@@ -26,12 +26,11 @@ public class JpaCosmeticItemEntity {
     private String primaryColor;
     private String secondaryColor;
     private String imageUrl;
-    private String cssClass;
 
     protected JpaCosmeticItemEntity() {
     } // for JPA
 
-    public JpaCosmeticItemEntity(UUID id, String name, String description, int price, CosmeticType type, CosmeticRarity rarity, String primaryColor, String secondaryColor, String imageUrl, String cssClass) {
+    public JpaCosmeticItemEntity(UUID id, String name, String description, int price, CosmeticType type, CosmeticRarity rarity, String primaryColor, String secondaryColor, String imageUrl) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -41,7 +40,6 @@ public class JpaCosmeticItemEntity {
         this.primaryColor = primaryColor;
         this.secondaryColor = secondaryColor;
         this.imageUrl = imageUrl;
-        this.cssClass = cssClass;
     }
 
     public static JpaCosmeticItemEntity fromDomain(be.kdg.platformbackend.cosmetic.domain.CosmeticItem cosmeticItem) {
@@ -54,8 +52,7 @@ public class JpaCosmeticItemEntity {
                 cosmeticItem.getRarity(),
                 cosmeticItem.getStyle().getPrimaryColor(),
                 cosmeticItem.getStyle().getSecondaryColor(),
-                cosmeticItem.getStyle().getImageUrl(),
-                cosmeticItem.getStyle().getCssClass()
+                cosmeticItem.getStyle().getImageUrl()
         );
     }
 
@@ -70,8 +67,7 @@ public class JpaCosmeticItemEntity {
                 new CosmeticStyle(
                         entity.primaryColor,
                         entity.secondaryColor,
-                        entity.imageUrl,
-                        entity.cssClass
+                        entity.imageUrl
                 )
         );
     }
