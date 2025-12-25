@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.cosmetic.infrastructure.jpa;
+package be.kdg.platformbackend.cosmetic.infrastructure.jpa.cosmeticItem;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

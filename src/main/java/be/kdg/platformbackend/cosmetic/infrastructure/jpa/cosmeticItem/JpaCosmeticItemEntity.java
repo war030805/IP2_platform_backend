@@ -1,9 +1,10 @@
-package be.kdg.platformbackend.cosmetic.infrastructure.jpa;
+package be.kdg.platformbackend.cosmetic.infrastructure.jpa.cosmeticItem;
 
-import be.kdg.platformbackend.cosmetic.domain.CosmeticItem;
-import be.kdg.platformbackend.cosmetic.domain.CosmeticRarity;
-import be.kdg.platformbackend.cosmetic.domain.CosmeticStyle;
-import be.kdg.platformbackend.cosmetic.domain.CosmeticType;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRarity;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticStyle;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticType;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItemId;
 import jakarta.persistence.*;
 
 import java.util.UUID;
@@ -42,7 +43,7 @@ public class JpaCosmeticItemEntity {
         this.imageUrl = imageUrl;
     }
 
-    public static JpaCosmeticItemEntity fromDomain(be.kdg.platformbackend.cosmetic.domain.CosmeticItem cosmeticItem) {
+    public static JpaCosmeticItemEntity fromDomain(CosmeticItem cosmeticItem) {
         return new JpaCosmeticItemEntity(
                 cosmeticItem.getItemId().id(),
                 cosmeticItem.getName(),
@@ -58,7 +59,7 @@ public class JpaCosmeticItemEntity {
 
     public static CosmeticItem toDomain(JpaCosmeticItemEntity entity) {
         return new CosmeticItem(
-                new be.kdg.platformbackend.cosmetic.domain.CosmeticItemId(entity.id),
+                new CosmeticItemId(entity.id),
                 entity.name,
                 entity.description,
                 entity.price,

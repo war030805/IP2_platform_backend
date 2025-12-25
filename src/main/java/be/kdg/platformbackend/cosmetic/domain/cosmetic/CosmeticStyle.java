@@ -1,4 +1,4 @@
-package be.kdg.platformbackend.cosmetic.domain;
+package be.kdg.platformbackend.cosmetic.domain.cosmetic;
 
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.ValueObject;

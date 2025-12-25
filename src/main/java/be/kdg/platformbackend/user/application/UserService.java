@@ -156,4 +156,17 @@ public class UserService implements FacadeUserService {
         user.addTotalPoints(achievement.getPoints());
         users.save(user);
     }
+
+    @Override
+    public void subtractPoints(UserId userId, int points) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (user.getTotalPoints() < points) {
+            throw new IllegalStateException("Not enough points");
+        }
+
+        user.subtractPoints(points);
+        users.save(user);
+    }
 }

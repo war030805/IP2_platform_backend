@@ -18,4 +18,5 @@ public interface FacadeUserService {
 
     void addOwnedGames(UserId id, List<GameId> gameIds);
     void processAcquiredAchievement(AchievementAcquiredDto dto, Achievement achievement);
+    void subtractPoints(UserId userId, int points);
 }

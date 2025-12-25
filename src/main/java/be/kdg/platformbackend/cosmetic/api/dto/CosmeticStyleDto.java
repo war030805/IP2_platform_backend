@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.cosmetic.api.dto;
 
-import be.kdg.platformbackend.cosmetic.domain.CosmeticStyle;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticStyle;
 
 public record CosmeticStyleDto(
         String primaryColor,

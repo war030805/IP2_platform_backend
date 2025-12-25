@@ -1,12 +1,14 @@
 package be.kdg.platformbackend.cosmetic.infrastructure;
 
-import be.kdg.platformbackend.cosmetic.domain.CosmeticItem;
-import be.kdg.platformbackend.cosmetic.domain.CosmeticRepository;
-import be.kdg.platformbackend.cosmetic.infrastructure.jpa.JpaCosmeticItemEntity;
-import be.kdg.platformbackend.cosmetic.infrastructure.jpa.JpaCosmeticRepository;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRepository;
+import be.kdg.platformbackend.cosmetic.infrastructure.jpa.cosmeticItem.JpaCosmeticItemEntity;
+import be.kdg.platformbackend.cosmetic.infrastructure.jpa.cosmeticItem.JpaCosmeticRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class DbCosmeticRepository implements CosmeticRepository {
@@ -22,5 +24,11 @@ public class DbCosmeticRepository implements CosmeticRepository {
                 .stream()
                 .map(JpaCosmeticItemEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Optional<CosmeticItem> findById(UUID cosmeticId) {
+        return jpaCosmeticRepository.findById(cosmeticId)
+                .map(JpaCosmeticItemEntity::toDomain);
     }
 }

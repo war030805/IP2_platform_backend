@@ -1,6 +1,6 @@
 package be.kdg.platformbackend.cosmetic.api.dto;
 
-import be.kdg.platformbackend.cosmetic.domain.CosmeticItem;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
 
 public record CosmeticItemDto(
         String id,
@@ -14,7 +14,7 @@ public record CosmeticItemDto(
 
     public static CosmeticItemDto from(CosmeticItem item) {
         return new CosmeticItemDto(
-                item.getItemId().toString(),
+                item.getItemId().id().toString(),
                 item.getName(),
                 item.getDescription(),
                 item.getPrice(),
