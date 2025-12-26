@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.cosmetic.api;
 
 import be.kdg.platformbackend.cosmetic.api.dto.CosmeticItemDto;
+import be.kdg.platformbackend.cosmetic.api.dto.EquippedCosmeticItemDto;
 import be.kdg.platformbackend.cosmetic.application.CosmeticService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
@@ -55,5 +56,11 @@ public class CosmeticController {
         cosmeticService.equipCosmeticItem(userId, cosmeticId);
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/users/{userId}/equipped")
+    public ResponseEntity<List<EquippedCosmeticItemDto>> getEquippedCosmetics(@PathVariable UUID userId) {
+        List<EquippedCosmeticItemDto> equipped = cosmeticService.getEquippedItemsByUserId(userId);
+        return ResponseEntity.ok(equipped);
     }
 }

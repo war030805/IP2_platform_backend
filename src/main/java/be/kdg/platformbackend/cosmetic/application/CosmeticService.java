@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.cosmetic.application;
 
+import be.kdg.platformbackend.cosmetic.api.dto.EquippedCosmeticItemDto;
 import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
 import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmetic;
@@ -70,5 +71,29 @@ public class CosmeticService {
                 .map(uc -> cosmeticRepository.findById(uc.getCosmeticItemId().id())
                         .orElseThrow(() -> new IllegalArgumentException("Cosmetic item not found")))
                 .collect(Collectors.toList());
+    }
+
+    public List<EquippedCosmeticItemDto> getEquippedItemsByUserId(UUID userId) {
+        var userIdObj = new UserId(userId);
+        facadeUserService.findByIdOptional(userIdObj).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        var equippedItems = userCosmeticRepository.findEquippedByUserId(userIdObj);
+
+        if (equippedItems == null || equippedItems.isEmpty()) {
+            return List.of();
+        }
+
+        return equippedItems.stream().map(uc -> {
+            var item = cosmeticRepository.findById(uc.getCosmeticItemId().id())
+                    .orElseThrow(() -> new IllegalArgumentException("Cosmetic item not found"));
+            return new EquippedCosmeticItemDto(
+                    item.getItemId().id(),
+                    item.getName(),
+                    item.getCosmeticType(),
+                    true,
+                    item.getStyle().getImageUrl(),
+                    item.getStyle().getPrimaryColor(),
+                    item.getStyle().getSecondaryColor()
+            );
+        }).collect(Collectors.toList());
     }
 }

@@ -50,4 +50,12 @@ public class DbUserCosmeticItemRepository implements UserCosmeticRepository {
                 .map(JpaUserCosmeticItemEntity::toDomain)
                 .toList();
     }
+
+    @Override
+    public List<UserCosmetic> findEquippedByUserId(UserId userId) {
+        return jpaUserCosmeticItemRepository.findByIdUserIdAndEquippedIsTrue(userId.id())
+                .stream()
+                .map(JpaUserCosmeticItemEntity::toDomain)
+                .toList();
+    }
 }

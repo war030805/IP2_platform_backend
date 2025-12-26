@@ -20,4 +20,6 @@ public interface JpaUserCosmeticItemRepository extends JpaRepository<JpaUserCosm
     List<JpaUserCosmeticItemEntity> findByIdUserIdAndCosmeticType(UUID userId, CosmeticType cosmeticType);
 
     List<JpaUserCosmeticItemEntity> findByIdUserId(UUID id);
+
+    List<JpaUserCosmeticItemEntity> findByIdUserIdAndEquippedIsTrue(UUID userId);
 }

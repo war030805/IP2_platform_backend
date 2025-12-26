@@ -16,4 +16,6 @@ public interface UserCosmeticRepository {
     List<UserCosmetic> findByUserIdAndType(UserId userId, CosmeticType cosmeticType);
 
     List<UserCosmetic> findByUserId(UserId userId);
+
+    List<UserCosmetic> findEquippedByUserId(UserId userId);
 }
