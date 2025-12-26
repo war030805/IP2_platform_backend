@@ -2,6 +2,7 @@ package be.kdg.platformbackend.shop.infrastructure;
 
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsRepository;
@@ -30,6 +31,12 @@ public class DbAchievementsRepository implements AchievementsRepository {
     @Override
     public Optional<Achievement> findAchievementByNameAndDescriptionOptional(String name, String description) {
         return jpaAchievementsRepository.findByNameAndDescription(name, description)
+                .map(JpaAchievementEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Achievement> findByAchievementId(AchievementId achievementId) {
+        return jpaAchievementsRepository.findById(achievementId.id())
                 .map(JpaAchievementEntity::toDomain);
     }
 }
