@@ -37,4 +37,23 @@ public class CosmeticController {
 
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/user")
+    public ResponseEntity<List<CosmeticItemDto>> getAllCosmeticsForUser(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.createFromToken(token);
+        var cosmetics = cosmeticService.getAllCosmeticsByUserId(userId);
+        return ResponseEntity.ok(cosmetics.stream().map(CosmeticItemDto::from).toList());
+    }
+
+    @PatchMapping("{cosmeticId}/equip")
+    public ResponseEntity<Void> equipCosmeticItem(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID cosmeticId
+    ) {
+        var userId = UserId.createFromToken(token);
+
+        cosmeticService.equipCosmeticItem(userId, cosmeticId);
+
+        return ResponseEntity.ok().build();
+    }
 }

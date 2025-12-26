@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -45,5 +46,29 @@ public class CosmeticService {
         facadeUserService.subtractPoints(userId, cosmeticItem.getPrice());
 
         userCosmeticRepository.save(new UserCosmetic(userId, cosmeticItem.getItemId(),false));
+    }
+
+    public void equipCosmeticItem(UserId userId, UUID cosmeticId) {
+        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        var userCosmetic = userCosmeticRepository.findByIdUserIdAndIdCosmeticItemId(userId, cosmeticId);
+        var cosmeticItem = cosmeticRepository.findById(cosmeticId)
+                .orElseThrow(() -> new IllegalArgumentException("Cosmetic item not found"));
+        var sameTypeCosmetics = userCosmeticRepository.findByUserIdAndType(userId, cosmeticItem.getCosmeticType());
+        for (var c : sameTypeCosmetics) {
+            c.unequip();
+            userCosmeticRepository.save(c);
+        }
+
+        userCosmetic.equip();
+        userCosmeticRepository.save(userCosmetic);
+    }
+
+    public List<CosmeticItem> getAllCosmeticsByUserId(UserId userId) {
+        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        var userCosmetics = userCosmeticRepository.findByUserId(userId);
+        return userCosmetics.stream()
+                .map(uc -> cosmeticRepository.findById(uc.getCosmeticItemId().id())
+                        .orElseThrow(() -> new IllegalArgumentException("Cosmetic item not found")))
+                .collect(Collectors.toList());
     }
 }

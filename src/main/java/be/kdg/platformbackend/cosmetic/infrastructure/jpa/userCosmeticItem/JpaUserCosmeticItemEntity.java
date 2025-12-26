@@ -1,6 +1,8 @@
 package be.kdg.platformbackend.cosmetic.infrastructure.jpa.userCosmeticItem;
 
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItemId;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmetic;
+import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -33,9 +35,10 @@ public class JpaUserCosmeticItemEntity {
             );
         }
 
-        public static JpaUserCosmeticItemEntity toDomain(JpaUserCosmeticItemEntity entity) {
-            return new JpaUserCosmeticItemEntity(
-                    entity.id,
+        public static UserCosmetic toDomain(JpaUserCosmeticItemEntity entity) {
+            return new UserCosmetic(
+                    new UserId(entity.id.getUserId()),
+                    new CosmeticItemId(entity.id.getCosmeticItemId()),
                     entity.equipped
             );
         }
