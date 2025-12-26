@@ -7,6 +7,7 @@ import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
 import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
+import be.kdg.platformbackend.user.application.UserAchievementService;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -25,10 +26,12 @@ import java.util.UUID;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userService;
+    private final UserAchievementService userAchievementService;
     private final GamesService gamesService;
 
-    public UserController(UserService userService, GamesService gamesService) {
+    public UserController(UserService userService, UserAchievementService userAchievementService, GamesService gamesService) {
         this.userService = userService;
+        this.userAchievementService = userAchievementService;
         this.gamesService = gamesService;
     }
 
@@ -109,11 +112,24 @@ public class UserController {
     }
 
     @GetMapping("/{gameId}/userAchievements")
-    public ResponseEntity<List<UserAchievementDto>> getUserAchievements(@PathVariable UUID gameId, @AuthenticationPrincipal Jwt token) {
+    public ResponseEntity<List<UserAchievementDto>> getUserAchievementsFromGame(@PathVariable UUID gameId, @AuthenticationPrincipal Jwt token) {
         var userId = UserId.fromToken(token);
 
-        List<UserAchievement> userAchievements = userService.getAllUserAchievementsByGameAndUser(gameId, userId);
+        List<UserAchievement> userAchievements = userAchievementService.getAllUserAchievementsByGameAndUser(gameId, userId);
 
+
+        List<UserAchievementDto> dtos = userAchievements.stream()
+                .map(UserAchievementDto::fromDomain)
+                .toList();
+        return ResponseEntity.ok(dtos);
+    }
+
+    @GetMapping("/{asked}/allUserAchievements")
+    public ResponseEntity<List<UserAchievementDto>> getUserAchievementsWithAsker(@AuthenticationPrincipal Jwt token,
+                                                                                 @PathVariable UUID asked) {
+        var asker = UserId.fromToken(token);
+
+        List<UserAchievement> userAchievements = userAchievementService.getAllUserAchievementsByUserWithAsker(asker, new UserId(asked));
 
         List<UserAchievementDto> dtos = userAchievements.stream()
                 .map(UserAchievementDto::fromDomain)

@@ -164,6 +164,7 @@ public class FriendshipService implements FacadeFriendshipService {
         friendshipRepository.deleteFriendship(friendship);
     }
 
+    @Override
     public boolean areFriends(UserId userId, UserId otherUserId) {
         return friendshipRepository.existsByUsers(userId, otherUserId);
     }

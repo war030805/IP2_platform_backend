@@ -40,7 +40,7 @@ public class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        sut = new UserService(userRepository, userAchievementRepository);
+        sut = new UserService(userRepository);
     }
 
     @Test
