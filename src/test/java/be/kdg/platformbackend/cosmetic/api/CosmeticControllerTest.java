@@ -54,7 +54,7 @@ class CosmeticControllerTest {
 
         // Act & Assert
         mockMvc.perform(post("/api/cosmetics/{cosmeticId}/purchase", cosmeticId)
-                        .with(jwt().jwt(builder -> builder.subject(userId.toString())))) // Simuleer JWT token
+                        .with(jwt().jwt(builder -> builder.subject(userId.toString()))))
                 .andExpect(status().isOk());
 
         verify(cosmeticService).purchaseCosmeticItem(any(UserId.class), eq(cosmeticId));
