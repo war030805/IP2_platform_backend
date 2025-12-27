@@ -1,10 +1,13 @@
 package be.kdg.platformbackend.shop.infrastructure;
 
 import be.kdg.platformbackend.shop.domain.PurchaseRepository;
+import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import be.kdg.platformbackend.shop.infrastructure.jpa.shop.JpaPurchaseEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.shop.JpaPurchaseRepository;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public class DbPurchaseRepository implements PurchaseRepository {
@@ -19,5 +22,11 @@ public class DbPurchaseRepository implements PurchaseRepository {
         JpaPurchaseEntity jpaPurchaseEntity = JpaPurchaseEntity.fromDomain(purchase);
 
         jpaPurchaseRepository.save(jpaPurchaseEntity);
+    }
+
+    @Override
+    public Optional<Purchase> findById(PurchaseId purchaseId) {
+        return jpaPurchaseRepository.findById(purchaseId.id())
+                .map(JpaPurchaseEntity::toDomain);
     }
 }

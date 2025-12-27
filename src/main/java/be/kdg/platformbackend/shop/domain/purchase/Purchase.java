@@ -31,12 +31,16 @@ public class Purchase {
 
     @Getter
     private final Money totalPrice;
-    public Purchase(PurchaseId id, UserId userId, List<GameId> gameIds, LocalDateTime purchaseDate, Money totalPrice) {
+
+    @Getter
+    private boolean completed;
+    public Purchase(PurchaseId id, UserId userId, List<GameId> gameIds, LocalDateTime purchaseDate, Money totalPrice, boolean completed) {
         this.id = id;
         this.userId = userId;
         this.gameIds = gameIds;
         this.purchaseDate = purchaseDate;
         this.totalPrice = totalPrice;
+        this.completed=completed;
     }
 
     public static Money calculateTotalPrice(List<Game> games) {
@@ -53,5 +57,15 @@ public class Purchase {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         return new Money(total);
+    }
+
+    public void complete() {
+        completed=true;
+    }
+
+    public void isBuyer(UserId userId) {
+        if (!userId.equals(this.userId)) {
+            throw new PurchaseException(String.format("%s is not buyer", userId.id()));
+        }
     }
 }
