@@ -4,6 +4,8 @@ import be.kdg.platformbackend.shop.api.dto.AchievementDto;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -50,6 +52,16 @@ public class GamesController {
                 .toList();
 
         return ResponseEntity.ok(dtos);
+    }
+
+    @GetMapping("/{achievementId}/achievement")
+    public ResponseEntity<AchievementDto> getAchievement(
+            @PathVariable UUID achievementId
+    ) {
+
+        Achievement achievement= achievementService.getAchievementById(new AchievementId(achievementId));
+
+        return ResponseEntity.ok(AchievementDto.fromDomain(achievement));
     }
 
 }

@@ -3,6 +3,7 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.application.FacadeAchievementService;
 import be.kdg.platformbackend.shop.domain.AchievementsRepository;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,5 +27,11 @@ public class AchievementService implements FacadeAchievementService {
     @Override
     public Optional<Achievement> findAchievementByNameAndDescriptionOptional(String name, String description) {
         return achievementsRepository.findAchievementByNameAndDescriptionOptional(name, description);
+    }
+
+    public Achievement getAchievementById(AchievementId achievementId) {
+        return achievementsRepository.findByAchievementId(achievementId)
+                .orElseThrow(achievementId::notFound);
+
     }
 }

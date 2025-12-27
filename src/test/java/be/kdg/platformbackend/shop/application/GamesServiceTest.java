@@ -66,8 +66,7 @@ class GamesServiceTest {
         facadeShopAnalyticsService= mock(AnalyticsService.class);
 
         userService= new UserService(
-                userRepository,
-                userAchievementRepository
+                userRepository
         );
 
         purchaseService= new PurchaseService(

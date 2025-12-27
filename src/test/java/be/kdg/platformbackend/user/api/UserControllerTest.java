@@ -6,6 +6,7 @@ import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,11 +18,11 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @SpringBootTest
@@ -181,6 +182,247 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].currentProgress").value(50))
                 .andExpect(jsonPath("$[0].id").value(achievement.getId().id().toString()));
+    }
+
+    @Nested
+    class GetUserAchievements {
+        @Test
+        public void shouldGetAllAchievementsWhenOwnerIsAskerAndIsPrivate() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+
+            //statistics, achievements, progression
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.PRIVATE;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var user= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            testHelper.createRandomUserAchievement(user, achievement1game1);
+            testHelper.createRandomUserAchievement(user, achievement2game1);
+
+            testHelper.createRandomUserAchievement(user, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", user.getId().id().toString())
+                                    .with(testHelper.getKeySecured(user.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(3));
+        }
+
+        @Test
+        public void shouldGetAllAchievementsWhenAreFriendsAndFriendsOnly() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.FRIENDS_ONLY;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            var asker = testHelper.createRandomUser();
+
+            testHelper.createFriendship(asked, asker);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(3));
+        }
+
+        @Test
+        public void shouldGetNoAchievementsWhenAreFriendsAndPrivate() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.PRIVATE;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            var asker = testHelper.createRandomUser();
+
+            testHelper.createFriendship(asked, asker);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        public void shouldGetNoAchievementsWhenAreNotFriendsAndFriendsOnly() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.FRIENDS_ONLY;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            var asker = testHelper.createRandomUser();
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        public void shouldGetAllAchievementsWhenAreNotFriendsAndPrivate() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.PRIVATE;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            var asker = testHelper.createRandomUser();
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
+        }
+
+        @Test
+        public void shouldGetAllAchievementsWhenAreNotFriendsAndPublic() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.PUBLIC;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            var asker = testHelper.createRandomUser();
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(3));
+        }
+
+        @Test
+        public void should404WhenAskerNotExists() throws Exception {
+            // Arrange
+            var game1= testHelper.createRandomGame();
+            var game2= testHelper.createRandomGame();
+
+            var achievement1game1= testHelper.createRandomAchievement(game1);
+            var achievement2game1= testHelper.createRandomAchievement(game1);
+
+            var achievement1game2= testHelper.createRandomAchievement(game2);
+
+            var visStatistics= ProfileVisibility.PUBLIC;
+            var visAchievements= ProfileVisibility.PRIVATE;
+            var visProgression= ProfileVisibility.PUBLIC;
+            var asked= testHelper.createRandomUser(visStatistics, visAchievements, visProgression);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game1);
+            testHelper.createRandomUserAchievement(asked, achievement2game1);
+
+            testHelper.createRandomUserAchievement(asked, achievement1game2);
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", asked.getId().id().toString())
+                                    .with(testHelper.getKeySecured(UserId.random()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void should404WhenAskedNotExists() throws Exception {
+            // Arrange
+            var asker = testHelper.createRandomUser();
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/users/{asked}/allUserAchievements", UUID.randomUUID().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isNotFound());
+        }
     }
 
 }
