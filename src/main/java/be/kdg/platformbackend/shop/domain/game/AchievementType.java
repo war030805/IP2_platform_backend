@@ -5,4 +5,5 @@ public enum AchievementType {
     WIN,
     LOSE,
     DRAW,
+    PLAY
 }

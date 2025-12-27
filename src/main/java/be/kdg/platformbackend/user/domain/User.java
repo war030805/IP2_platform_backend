@@ -145,4 +145,8 @@ public class User {
     public void addTotalPoints(int points) {
         this.totalPoints += points;
     }
+
+    public void subtractPoints(int points) {
+        this.totalPoints -= points;
+    }
 }
