@@ -6,7 +6,6 @@ import be.kdg.platformbackend.library.application.OwnedGameService;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.GamesService;
-import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -32,7 +31,7 @@ public class OwnedGameController {
     }
 
     @GetMapping("/{userId}/{gameId}")
-    public ResponseEntity<OwnedGameDto> getOwnedGameByUserIdAndGameId(@PathVariable UUID userId,  @PathVariable UUID gameId) {
+    public ResponseEntity<OwnedGameDto> getOwnedGameByUserIdAndGameId(@PathVariable UUID userId, @PathVariable UUID gameId) {
         OwnedGame ownedGame = this.ownedGameService.getOwnedGameByUserIdAndGameId(new UserId(userId), new GameId(gameId));
         return ResponseEntity.ok(new OwnedGameDto(
                 userId.toString(),
@@ -45,15 +44,16 @@ public class OwnedGameController {
     public ResponseEntity<List<OwnedGameViewModel>> getOwnedGameByUserId(@AuthenticationPrincipal Jwt token) {
         List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesByUserId(new UserId(UUID.fromString(token.getSubject())));
 
-        List<OwnedGameViewModel> ownedGameViewModes =  ownedGames.stream()
+        List<OwnedGameViewModel> ownedGameViewModes = ownedGames.stream()
                 .map(ownedGame -> {
-                    var game= gamesService.findGameByIdOptional(ownedGame.getGameId())
+                    var game = gamesService.findGameByIdOptional(ownedGame.getGameId())
                             .orElseThrow(ownedGame.getGameId()::notFound);
                     return new OwnedGameViewModel(
-                                    GameDto.from(game),
-                                    token.getSubject(),
-                                    ownedGame.getHoursPlayed()
-                            );
+                            GameDto.from(game),
+                            token.getSubject(),
+                            ownedGame.getHoursPlayed(),
+                            ownedGame.getLastPlayedTime()
+                    );
                 }).toList();
 
 

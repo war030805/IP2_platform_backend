@@ -40,7 +40,7 @@ public class UserServiceTest {
 
     @BeforeEach
     void setUp() {
-        sut = new UserService(userRepository, userAchievementRepository);
+        sut = new UserService(userRepository);
     }
 
     @Test
@@ -67,7 +67,7 @@ public class UserServiceTest {
         var gameId = GameId.random();
 
 
-        OwnedGame ownedGame = new OwnedGame(gameId, 10);
+        OwnedGame ownedGame = new OwnedGame(gameId, 10, LocalDateTime.now());
         var user = new User(userId, "test", "test", "email", "bio", 1,10,  UserStatus.ONLINE, LocalDateTime.now(),
                 new ArrayList<>(),
                 List.of(ownedGame),

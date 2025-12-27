@@ -25,11 +25,9 @@ import java.util.UUID;
 @Transactional
 public class UserService implements FacadeUserService {
     private final UserRepository users;
-    private final UserAchievementRepository userAchievementRepository;
 
-    public UserService(UserRepository users, UserAchievementRepository userAchievementRepository) {
+    public UserService(UserRepository users) {
         this.users = users;
-        this.userAchievementRepository = userAchievementRepository;
     }
 
     public void create(User user){
@@ -133,11 +131,7 @@ public class UserService implements FacadeUserService {
         }
     }
 
-    public List<UserAchievement> getAllUserAchievementsByGameAndUser(UUID gameId, UserId userId) {
-        return userAchievementRepository
-                .findAllUserAchievementsByGameAndUser(new GameId(gameId), userId)
-                .orElse(List.of());
-    }
+
 
     public void processAcquiredAchievement(AchievementAcquiredDto dto, Achievement achievement) {
         User user = users.findById(new UserId(dto.playerId()))

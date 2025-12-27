@@ -100,7 +100,7 @@ public class User {
     }
 
     public void addOwnedGame(GameId gameId) {
-        ownedGames.add(new OwnedGame(gameId,0));
+        ownedGames.add(new OwnedGame(gameId,0, null));
     }
 
     public void updateOwnedGame(GameId gameId, int hoursPlayed) {

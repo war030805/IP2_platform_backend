@@ -10,6 +10,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.Getter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "owned_games")
 public class JpaOwnedGameEntity {
@@ -19,17 +21,22 @@ public class JpaOwnedGameEntity {
     @Column
     private int hoursPlayed;
 
+    @Column(nullable = true)
+    private LocalDateTime lastPlayedTime;
+
     protected JpaOwnedGameEntity() {}
 
-    public JpaOwnedGameEntity(UserId userId, GameId gameId, int hoursPlayed) {
+    public JpaOwnedGameEntity(UserId userId, GameId gameId, int hoursPlayed, LocalDateTime lastPlayedTime) {
         id= new JpaOwnedGameId(userId, gameId);
         this.hoursPlayed = hoursPlayed;
+        this.lastPlayedTime= lastPlayedTime;
     }
 
     public OwnedGame toDomain() {
         return new OwnedGame(
                 new GameId(id.getGameId()),
-                this.hoursPlayed
+                this.hoursPlayed,
+                lastPlayedTime
         );
     }
 
@@ -37,7 +44,8 @@ public class JpaOwnedGameEntity {
         return new JpaOwnedGameEntity(
                 user.getId(),
                 ownedGame.getGameId(),
-                ownedGame.getHoursPlayed()
+                ownedGame.getHoursPlayed(),
+                ownedGame.getLastPlayedTime()
         );
     }
 

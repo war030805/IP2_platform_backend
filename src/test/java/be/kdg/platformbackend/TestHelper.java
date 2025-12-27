@@ -23,9 +23,12 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsRepository;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
+import be.kdg.platformbackend.user.domain.ProfileVisibility;
+import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
+import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserRepository;
 import be.kdg.platformbackend.user.infrastructure.userAchievement.jpa.JpaUserAchievementEntity;
@@ -153,6 +156,34 @@ public class TestHelper {
         return entity.toDomain();
     }
 
+    public User createUser(String username, String displayname, String email, String bio,double level, int totalPoints,
+                           UserStatus status, LocalDateTime lastSeen,
+                           ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progression) {
+        UserId userId = UserId.random();
+
+        User domainUser = new User(
+                userId,
+                username,
+                displayname,
+                email,
+                bio,
+                level,
+                totalPoints,
+                status,
+                lastSeen,
+                List.of(),
+                List.of(),
+                Set.of(),
+                new ProfileVisibilitySettings(userId, statistics, achievements, progression)
+        );
+
+        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
+
+        jpaUserRepository.save(entity);
+
+        return entity.toDomain();
+    }
+
     public Lobby createPublicLobby(User user, Game game) {
         var lobby= new JpaLobbyEntity(
                 UUID.randomUUID(),
@@ -231,7 +262,7 @@ public class TestHelper {
     }
 
     @Transactional
-    public void createUserAchievement(User user, Achievement achievement, int currentProgress) {
+    public UserAchievement createUserAchievement(User user, Achievement achievement, int currentProgress) {
         var jpaUser = jpaUserRepository.getReferenceById(user.getId().id());
         var jpaAchievement = jpaAchievementsRepository.getReferenceById(achievement.getId().id());
 
@@ -242,7 +273,7 @@ public class TestHelper {
         );
 
         jpaUserAchievementRepository.save(userAchievement);
-        userAchievement.toDomain();
+        return userAchievement.toDomain();
     }
 
     @Transactional
@@ -281,6 +312,12 @@ public class TestHelper {
     public User createRandomUser() {
         return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,0,
                 UserStatus.ONLINE, LocalDateTime.now());
+
+    }
+
+    public User createRandomUser(ProfileVisibility statistics, ProfileVisibility achievements, ProfileVisibility progression) {
+        return createUser(genRandomString(), genRandomString(), genRandomString(), genRandomString(), 0,0,
+                UserStatus.ONLINE, LocalDateTime.now(), statistics, achievements, progression);
 
     }
 
@@ -406,5 +443,29 @@ public class TestHelper {
                     return createPrivateLobby(host, game);
                 })
                 .toList();
+    }
+
+    public Achievement createRandomAchievement(Game game) {
+        return createAchievement(
+                game,
+                genRandomString(),
+                genRandomString(),
+                random.nextInt(1000),
+                random.nextInt(1000)
+        );
+    }
+
+    @Transactional
+    public UserAchievement createRandomUserAchievement(User user, Achievement achievement) {
+        return createUserAchievement(
+                user,
+                achievement,
+                random.nextInt(achievement.getMaxProgress())
+        );
+    }
+
+    public Game createRandomGame() {
+        return createGame(genRandomString(), genRandomString(), genRandomString(), List.of(), random.nextInt(5),
+                GameStatus.AVAILABLE, Money.ZERO, Money.ZERO, "", "", 10, 5);
     }
 }
