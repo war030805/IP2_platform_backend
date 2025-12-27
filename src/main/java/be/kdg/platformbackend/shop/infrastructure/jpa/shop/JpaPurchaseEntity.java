@@ -1,12 +1,16 @@
 package be.kdg.platformbackend.shop.infrastructure.jpa.shop;
 
+import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.Purchase;
+import be.kdg.platformbackend.user.domain.UserId;
 import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -47,8 +51,22 @@ public class JpaPurchaseEntity {
                 purchase.getGameIds().stream()
                         .map(GameId::id)
                         .map(UUID::toString)
-                        .collect(Collectors.joining(",")),                purchase.getPurchaseDate(),
+                        .collect(Collectors.joining(",")),
+                purchase.getPurchaseDate(),
                 purchase.getTotalPrice().amount()
+        );
+    }
+
+    public Purchase toDomain() {
+        return new Purchase(
+                new PurchaseId(id),
+                new UserId(userId),
+                Arrays.stream(gameIds.split(","))
+                        .map(UUID::fromString)
+                        .map(GameId::new)
+                        .toList()
+                purchaseDate,
+                new Money(totalPrice)
         );
     }
 }

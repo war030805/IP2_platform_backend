@@ -93,10 +93,7 @@ class GamesServiceTest {
 
 
         gamesService = new GamesService(
-                gamesRepository,
-                userService,
-                purchaseService,
-                notificationService
+                gamesRepository
         );
         genres = List.of(GameGenre.values());
 

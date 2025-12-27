@@ -20,19 +20,10 @@ import java.util.stream.Collectors;
 @Transactional
 public class GamesService implements FacadeGamesService {
     private final GamesRepository games;
-    private final FacadeUserService users;
-
-    private final PurchaseService purchases;
-
-    private final NotificationService notifications;
 
 
-    public GamesService(GamesRepository games, FacadeUserService users,
-                        PurchaseService purchases, NotificationService notifications) {
+    public GamesService(GamesRepository games) {
         this.games = games;
-        this.users = users;
-        this.purchases = purchases;
-        this.notifications = notifications;
     }
 
 
@@ -53,25 +44,10 @@ public class GamesService implements FacadeGamesService {
         return games.findById(gameId.id());
     }
 
-    public List<Game> findGamesById(List<UUID> gameIds) {
+    public List<Game> findGamesById(List<GameId> gameIds) {
         return gameIds.stream()
-                .map(id -> findGameById(new GameId(id)))
-                .collect(Collectors.toList());
-    }
-
-    public Purchase completePurchase(UUID purchaseId, String customerEmail, List<UUID> gameIds) {
-        var user = users.findByUserEmailOptional(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
-
-        var games = findGamesById(gameIds);
-
-        users.addOwnedGames(user.getId(), gameIds.stream()
-                .map(GameId::new)
-                .toList());
-
-        var purchase = purchases.makePurchase(purchaseId, user.getId(), games);
-
-        notifications.sendPurchaseConfirmation(customerEmail, games);
-        return purchase;
+                .map(this::findGameById)
+                .toList();
     }
 
 

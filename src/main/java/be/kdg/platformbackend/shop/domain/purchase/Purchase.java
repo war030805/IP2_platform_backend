@@ -31,12 +31,16 @@ public class Purchase {
 
     @Getter
     private final Money totalPrice;
-    public Purchase(PurchaseId id, UserId userId, List<GameId> gameIds, LocalDateTime purchaseDate, Money totalPrice) {
+
+    @Getter
+    private boolean completed;
+    public Purchase(PurchaseId id, UserId userId, List<GameId> gameIds, LocalDateTime purchaseDate, Money totalPrice, boolean completed) {
         this.id = id;
         this.userId = userId;
         this.gameIds = gameIds;
         this.purchaseDate = purchaseDate;
         this.totalPrice = totalPrice;
+        this.completed=completed;
     }
 
     public static Money calculateTotalPrice(List<Game> games) {
