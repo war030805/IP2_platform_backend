@@ -64,6 +64,13 @@ public class CosmeticService {
         userCosmeticRepository.save(userCosmetic);
     }
 
+    public void unequipCosmeticItem(UserId userId, UUID cosmeticId) {
+        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        var userCosmetic = userCosmeticRepository.findByIdUserIdAndIdCosmeticItemId(userId, cosmeticId);
+        userCosmetic.unequip();
+        userCosmeticRepository.save(userCosmetic);
+    }
+
     public List<CosmeticItem> getAllCosmeticsByUserId(UserId userId) {
         facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
         var userCosmetics = userCosmeticRepository.findByUserId(userId);

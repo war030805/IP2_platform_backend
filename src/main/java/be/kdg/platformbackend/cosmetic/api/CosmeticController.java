@@ -58,6 +58,18 @@ public class CosmeticController {
         return ResponseEntity.ok().build();
     }
 
+    @PatchMapping("{cosmeticId}/unequip")
+    public ResponseEntity<Void> unequipCosmeticItem(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID cosmeticId
+    ) {
+        var userId = UserId.createFromToken(token);
+
+        cosmeticService.unequipCosmeticItem(userId, cosmeticId);
+
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/users/{userId}/equipped")
     public ResponseEntity<List<EquippedCosmeticItemDto>> getEquippedCosmetics(@PathVariable UUID userId) {
         List<EquippedCosmeticItemDto> equipped = cosmeticService.getEquippedItemsByUserId(userId);
