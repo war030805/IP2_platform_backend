@@ -18,6 +18,10 @@ public record PurchaseId(UUID id) implements NotFoundThrower {
         return new PurchaseId(UUID.fromString(session.getClientReferenceId()));
     }
 
+    public static PurchaseId random() {
+        return new PurchaseId(UUID.randomUUID());
+    }
+
     @Override
     public String notFoundMessage() {
         return createNotFoundMessageFromNameAndId("Purchase", id);

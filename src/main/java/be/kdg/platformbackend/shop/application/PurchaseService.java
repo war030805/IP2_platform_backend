@@ -3,7 +3,6 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
-import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -21,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -53,10 +51,9 @@ public class PurchaseService {
         this.notifications = notifications;
     }
 
-    public Purchase makePurchase(PurchaseId purchaseId, UserId userId, List<Game> games) {
+    public void makePurchase(PurchaseId purchaseId, UserId userId, List<Game> games) {
         Purchase purchase = new Purchase(purchaseId, userId, games.stream().map(Game::getId).toList(), LocalDateTime.now(), calculateTotalPrice(games), false);
         this.purchases.save(purchase);
-        return purchase;
     }
 
     public PaymentResponse createCheckoutSession(UserId userId, List<GameId> gameIds) {
@@ -110,7 +107,7 @@ public class PurchaseService {
 
         makePurchase(purchaseId, userId, games);
 
-        Session session = null;
+        Session session;
         try {
             session = Session.create(paramBuilder.build());
         } catch (StripeException e) {
@@ -119,31 +116,42 @@ public class PurchaseService {
         return new PaymentResponse(session.getId(), session.getUrl());
     }
 
-    public void completePurchase(PurchaseId purchaseId, String customerEmail, List<GameId> gameIds) {
-        var user = userService.findByUserEmailOptional(customerEmail).orElseThrow(() -> new NotFoundException("user not found"));
-
-        var games = gamesService.findGamesById(gameIds);
-
+    public void completePurchase(PurchaseId purchaseId) {
         Purchase purchase=purchases.findById(purchaseId)
-                        .orElseThrow(purchaseId:)
+                        .orElseThrow(purchaseId::notFound);
 
-        userService.addOwnedGames(user.getId(), gameIds);
+        var userId= purchase.getUserId();
+
+        var user= userService.findByIdOptional(userId)
+                        .orElseThrow(userId::notFound);
+
+        userService.addOwnedGames(user.getId(), purchase.getGameIds());
+
+        var games= gamesService.findGamesById(purchase.getGameIds());
 
         games.forEach(game -> shopAnalyticsService.sendPurchaseActivityToAnalyticsPlatform(game.getId().toString(),game.getName(),LocalDateTime.now(),game.getPrice().getAmmountAsDouble()));
 
-        notifications.sendPurchaseConfirmation(customerEmail, games);
+
+        purchase.complete();
+
+        purchases.save(purchase);
+
+        notifications.sendPurchaseConfirmation(user.getEmail(), games);
     }
 
     public void handleEvent(Event event) {
         if ("checkout.session.completed".equals(event.getType())) {
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
-
-            String gameIdsStr = session.getMetadata().get("gameIds");
-            List<UUID> gameIds = Arrays.stream(gameIdsStr.split(","))
-                    .map(UUID::fromString)
-                    .toList();
-
-            completePurchase(PurchaseId.fromSession(session), session.getCustomerEmail(), gameIds);
+            completePurchase(PurchaseId.fromSession(session));
         }
+    }
+
+    public boolean isCompleted(PurchaseId purchaseId, UserId userId) {
+        var purchase=purchases.findById(purchaseId)
+                .orElseThrow(purchaseId::notFound);
+
+        purchase.isBuyer(userId);
+
+        return purchase.isCompleted();
     }
 }

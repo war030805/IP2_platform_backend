@@ -58,4 +58,14 @@ public class Purchase {
 
         return new Money(total);
     }
+
+    public void complete() {
+        completed=true;
+    }
+
+    public void isBuyer(UserId userId) {
+        if (!userId.equals(this.userId)) {
+            throw new PurchaseException(String.format("%s is not buyer", userId.id()));
+        }
+    }
 }

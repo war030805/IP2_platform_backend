@@ -10,9 +10,8 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name="purchases")
@@ -24,8 +23,8 @@ public class JpaPurchaseEntity {
     @Column(nullable = false)
     private UUID userId;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String gameIds;
+    @ElementCollection
+    private List<UUID> gameIds;
 
     @Column(nullable = false)
     private LocalDateTime purchaseDate;
@@ -33,15 +32,18 @@ public class JpaPurchaseEntity {
     @Column(nullable = false)
     private BigDecimal totalPrice;
 
+    private boolean completed;
+
     public JpaPurchaseEntity() {
     }
 
-    public JpaPurchaseEntity(UUID id, UUID userId, String gameIds, LocalDateTime purchaseDate, BigDecimal totalPrice) {
+    public JpaPurchaseEntity(UUID id, UUID userId, List<UUID> gameIds, LocalDateTime purchaseDate, BigDecimal totalPrice, boolean completed) {
         this.id = id;
         this.userId = userId;
         this.gameIds = gameIds;
         this.purchaseDate = purchaseDate;
         this.totalPrice = totalPrice;
+        this.completed= completed;
     }
 
     public static JpaPurchaseEntity fromDomain(Purchase purchase) {
@@ -50,10 +52,10 @@ public class JpaPurchaseEntity {
                 purchase.getUserId().id(),
                 purchase.getGameIds().stream()
                         .map(GameId::id)
-                        .map(UUID::toString)
-                        .collect(Collectors.joining(",")),
+                        .toList(),
                 purchase.getPurchaseDate(),
-                purchase.getTotalPrice().amount()
+                purchase.getTotalPrice().amount(),
+                purchase.isCompleted()
         );
     }
 
@@ -61,12 +63,12 @@ public class JpaPurchaseEntity {
         return new Purchase(
                 new PurchaseId(id),
                 new UserId(userId),
-                Arrays.stream(gameIds.split(","))
-                        .map(UUID::fromString)
+                gameIds.stream()
                         .map(GameId::new)
-                        .toList()
+                        .toList(),
                 purchaseDate,
-                new Money(totalPrice)
+                new Money(totalPrice),
+                completed
         );
     }
 }

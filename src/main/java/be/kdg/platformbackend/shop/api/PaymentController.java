@@ -2,6 +2,7 @@ package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.shop.application.PurchaseService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.PaymentResponse;
 import be.kdg.platformbackend.user.domain.UserId;
 import com.stripe.model.Event;
@@ -53,6 +54,15 @@ public class PaymentController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("");
         }
+    }
+
+    @GetMapping("/{purchaseId}")
+    public ResponseEntity<Boolean> isCompleted(
+            @PathVariable UUID purchaseId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        var userId=UserId.createFromToken(token);
+        return ResponseEntity.ok(purchaseService.isCompleted(new PurchaseId(purchaseId), userId));
     }
 }
 
