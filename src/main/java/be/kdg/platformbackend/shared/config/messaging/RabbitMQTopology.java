@@ -71,4 +71,16 @@ public class RabbitMQTopology {
                 .to(platformExchange())
                 .with(messagingProperties.getGameRegistration().getKey());
     }
+
+    @Bean
+    Queue gameSessionQueue() {
+        return new Queue(messagingProperties.getGameSession().getQueue(), true);
+    }
+
+    @Bean
+    Binding gameSessionBinding() {
+        return BindingBuilder.bind(gameSessionQueue())
+                .to(platformExchange())
+                .with(messagingProperties.getGameSession().getKey());
+    }
 }

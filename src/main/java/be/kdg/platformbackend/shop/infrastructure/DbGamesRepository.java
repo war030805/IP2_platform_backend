@@ -51,4 +51,9 @@ public class DbGamesRepository implements GamesRepository {
     public Optional<Game> findByNameExcludeGameId(String name, GameId excludeGameId) {
         return jpaGameRepository.findByNameAndIdNot(name, excludeGameId.id()).map(JpaGameEntity::toDomain);
     }
+
+    @Override
+    public Optional<Game> findByName(String name) {
+        return jpaGameRepository.findByName(name).map(JpaGameEntity::toDomain);
+    }
 }

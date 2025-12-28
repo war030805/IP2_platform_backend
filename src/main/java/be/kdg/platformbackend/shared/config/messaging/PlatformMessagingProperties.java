@@ -16,6 +16,7 @@ public class PlatformMessagingProperties {
     private UserAnalytics userAnalytics;
     private ShopAnalytics shopAnalytics;
     private GameRegistration gameRegistration;
+    private GameSession gameSession;
 
     @Getter
     @Setter
@@ -62,6 +63,13 @@ public class PlatformMessagingProperties {
     @Getter
     @Setter
     public static class GameRegistration{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class GameSession{
         private String key;
         private String queue;
     }

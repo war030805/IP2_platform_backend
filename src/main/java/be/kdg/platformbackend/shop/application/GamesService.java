@@ -1,20 +1,15 @@
 package be.kdg.platformbackend.shop.application;
 
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
-import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.shop.domain.purchase.Purchase;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -57,5 +52,10 @@ public class GamesService implements FacadeGamesService {
 
     public Optional<Game> findGameByNameExcludeGameId(String name, GameId excludeGameId) {
         return games.findByNameExcludeGameId(name, excludeGameId);
+    }
+
+    @Override
+    public Optional<Game> findGameByNameOptional(String name) {
+        return games.findByName(name);
     }
 }
