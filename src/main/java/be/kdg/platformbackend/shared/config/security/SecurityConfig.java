@@ -32,21 +32,21 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers(HttpMethod.POST,"/api/users").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/users/*").permitAll()
-                        .requestMatchers(HttpMethod.PUT,"/api/users/**").authenticated()
-                        .requestMatchers(HttpMethod.GET,"/api/games/**").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/games/favorites").authenticated()
-                        .requestMatchers(HttpMethod.POST,"/api/games").authenticated()
-                        .requestMatchers(HttpMethod.DELETE,"/api/games").authenticated()
-                        .requestMatchers(HttpMethod.POST,"/api/payments/paid").permitAll()
-                        .requestMatchers(HttpMethod.GET,"/api/analytics/platform-analytics").permitAll()
-                        .requestMatchers(HttpMethod.DELETE,"/api/friendship/**").authenticated()
-                        .requestMatchers(HttpMethod.POST,"/api/friendship/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/users/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/games/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/games/favorites").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/games").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/games").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/payments/paid").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/analytics/platform-analytics").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/friendship/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/friendship/**").authenticated()
                         .requestMatchers("/actuator/**").permitAll()
-                        .anyRequest().authenticated()
-                ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));
+                        .anyRequest().authenticated())
+                .sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
 
@@ -54,7 +54,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of(frontEndUrl));
+        config.setAllowedOrigins(List.of(frontEndUrl, String.format("https://%s", frontEndUrl)));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

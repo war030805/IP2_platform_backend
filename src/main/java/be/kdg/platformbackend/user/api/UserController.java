@@ -36,7 +36,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> addUser(@RequestBody UserDto user) {
+    public ResponseEntity<Void> addUser(@RequestBody UserDto user, @AuthenticationPrincipal Jwt token) {
         userService.create(user.toDomain());
         return ResponseEntity.ok().build();
     }
