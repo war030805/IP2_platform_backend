@@ -23,7 +23,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("frontend.port")
+    @Value("${frontend.port}")
     private String frontEndUrl;
 
     @Bean
