@@ -69,7 +69,7 @@ class GameSessionServiceTest {
                 "2025-12-29T10:00:00",
                 null,
                 null,
-                GameSessionStatus.ONGOING
+                GameSessionStatus.STARTED
         );
 
         Game game = mock(Game.class);
@@ -129,7 +129,7 @@ class GameSessionServiceTest {
                 null,
                 null,
                 null,
-                GameSessionStatus.ONGOING
+                GameSessionStatus.STARTED
         );
 
         // Act & Assert
@@ -153,7 +153,7 @@ class GameSessionServiceTest {
                 null,
                 null,
                 null,
-                GameSessionStatus.ONGOING
+                GameSessionStatus.STARTED
         );
 
         // Act & Assert
@@ -178,7 +178,7 @@ class GameSessionServiceTest {
                 null,
                 null,
                 null,
-                GameSessionStatus.ONGOING
+                GameSessionStatus.STARTED
         );
 
         Game game = mock(Game.class);
