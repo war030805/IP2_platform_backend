@@ -1,7 +1,7 @@
 package be.kdg.platformbackend.statistics.domain;
 
 public enum GameSessionStatus {
-    ONGOING,
+    STARTED,
     COMPLETED,
     ABANDONED
 }
