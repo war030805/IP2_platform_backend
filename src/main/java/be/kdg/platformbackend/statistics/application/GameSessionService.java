@@ -30,7 +30,6 @@ public class GameSessionService {
     }
 
     public void createGameSession(GameSessionRegisterDto dto) {
-        // 1. Laden of aanmaken
         GameSession gameSession = gameSessionRepository.findById(new SessionId(dto.gameSessionId()))
                 .orElseGet(() -> {
                     Game foundGame = (dto.gameId() != null)
@@ -50,7 +49,6 @@ public class GameSessionService {
                     );
                 });
 
-        // 2. Deelnemers bijwerken
         if (dto.playerIds() != null && !dto.playerIds().isEmpty()) {
             List<UserId> validatedParticipants = dto.playerIds().stream()
                     .map(uuid -> {
@@ -62,7 +60,6 @@ public class GameSessionService {
             gameSession.updateParticipants(validatedParticipants);
         }
 
-        // 3. Status bijwerken (Einde & Winnaar)
         if (dto.endTime() != null) {
             gameSession.endSession(LocalDateTime.parse(dto.endTime()));
         }
@@ -71,7 +68,6 @@ public class GameSessionService {
             gameSession.assignWinner(new UserId(dto.winnerPlayerId()));
         }
 
-        // 4. Bewaren
         gameSessionRepository.save(gameSession);
     }
 }
