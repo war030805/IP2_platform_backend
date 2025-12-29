@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface JpaGameRepository extends JpaRepository<JpaGameEntity, UUID> {
     Optional<JpaGameEntity> findByNameAndIdNot(String name, UUID id);
+
+    Optional<JpaGameEntity> findByName(String name);
 }
