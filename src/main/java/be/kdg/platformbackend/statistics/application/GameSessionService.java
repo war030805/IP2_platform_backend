@@ -45,7 +45,8 @@ public class GameSessionService {
                             new ArrayList<>(),
                             dto.startTime() != null ? LocalDateTime.parse(dto.startTime()) : LocalDateTime.now(),
                             null,
-                            null
+                            null,
+                            dto.status()
                     );
                 });
 
@@ -62,6 +63,10 @@ public class GameSessionService {
 
         if (dto.endTime() != null) {
             gameSession.endSession(LocalDateTime.parse(dto.endTime()));
+        }
+
+        if (dto.status() != null) {
+            gameSession.updateStatus(dto.status());
         }
 
         if (dto.winnerPlayerId() != null) {

@@ -7,6 +7,7 @@ import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.domain.GameSession;
 import be.kdg.platformbackend.statistics.domain.GameSessionRepository;
+import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import be.kdg.platformbackend.statistics.domain.SessionId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -67,7 +68,8 @@ class GameSessionServiceTest {
                 List.of(userId),
                 "2025-12-29T10:00:00",
                 null,
-                null
+                null,
+                GameSessionStatus.ONGOING
         );
 
         Game game = mock(Game.class);
@@ -98,7 +100,8 @@ class GameSessionServiceTest {
                 List.of(userId),
                 null,
                 "2025-12-29T11:00:00",
-                userId
+                userId,
+                GameSessionStatus.COMPLETED
         );
 
         GameSession existingSession = mock(GameSession.class);
@@ -125,7 +128,8 @@ class GameSessionServiceTest {
                 null,
                 null,
                 null,
-                null
+                null,
+                GameSessionStatus.ONGOING
         );
 
         // Act & Assert
@@ -148,7 +152,8 @@ class GameSessionServiceTest {
                 List.of(unknownUserId),
                 null,
                 null,
-                null
+                null,
+                GameSessionStatus.ONGOING
         );
 
         // Act & Assert
@@ -172,7 +177,8 @@ class GameSessionServiceTest {
                 null,
                 null,
                 null,
-                null
+                null,
+                GameSessionStatus.ONGOING
         );
 
         Game game = mock(Game.class);
