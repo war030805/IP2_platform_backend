@@ -147,7 +147,7 @@ public class LobbyService implements FacadeLobbyService {
         if (gameStart==null) {
             throw new LobbyException("could not start game");
         }
-        String gameUrl = game.getFrontendStartUrl() + gameStart.urlFrontEnd();
+        String gameUrl = game.getFrontendStartUrl() + "/" + gameStart.urlFrontEnd();
 
         GameStart updatedGameStart = new GameStart(
                 gameStart.gameId(),
