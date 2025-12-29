@@ -14,6 +14,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.Event;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 
 import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTotalPrice;
 
+@Slf4j
 @Service
 @Transactional
 public class PurchaseService {
@@ -57,7 +59,7 @@ public class PurchaseService {
     }
 
     public PaymentResponse createCheckoutSession(UserId userId, List<GameId> gameIds) {
-
+        log.info("createCheckoutSession");
         var user = userService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
@@ -111,6 +113,7 @@ public class PurchaseService {
         try {
             session = Session.create(paramBuilder.build());
         } catch (StripeException e) {
+            log.error(e.getCode(), e);
             throw new RuntimeException(e);
         }
         return new PaymentResponse(session.getId(), session.getUrl());
@@ -140,7 +143,10 @@ public class PurchaseService {
     }
 
     public void handleEvent(Event event) {
+        log.info("handleEvent");
+        log.info(event.getType());
         if ("checkout.session.completed".equals(event.getType())) {
+            log.info("checkout.session.completed");
             Session session = (Session) event.getDataObjectDeserializer().getObject().orElseThrow();
             completePurchase(PurchaseId.fromSession(session));
         }

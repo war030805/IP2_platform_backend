@@ -7,6 +7,7 @@ import be.kdg.platformbackend.shop.domain.purchase.PaymentResponse;
 import be.kdg.platformbackend.user.domain.UserId;
 import com.stripe.model.Event;
 import com.stripe.net.Webhook;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,12 @@ import java.util.List;
 import java.util.UUID;
 
 
+@Slf4j
 @RestController
 @RequestMapping("/api/payments")
 public class PaymentController {
     private final PurchaseService purchaseService;
+
 
     @Value("${stripe.webhook.secret}")
     private String endpointSecret;
@@ -47,7 +50,9 @@ public class PaymentController {
             @RequestBody String payload,
             @RequestHeader("Stripe-Signature") String sigHeader
     ) {
+        log.info("paid in");
         try {
+            log.info("paid in {}", endpointSecret);
             Event event = Webhook.constructEvent(payload, sigHeader, endpointSecret);
             purchaseService.handleEvent(event);
             return ResponseEntity.ok("");
