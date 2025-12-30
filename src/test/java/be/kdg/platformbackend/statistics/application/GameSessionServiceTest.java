@@ -1,8 +1,8 @@
 package be.kdg.platformbackend.statistics.application;
 
 import be.kdg.platformbackend.shared.api.dto.GameSessionRegisterDto;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.domain.GameSession;
@@ -24,7 +24,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -32,10 +33,12 @@ import static org.mockito.Mockito.*;
 class GameSessionServiceTest {
     @Mock
     private GameSessionRepository gameSessionRepository;
+
     @Mock
     private FacadeGamesService facadeGamesService;
+
     @Mock
-    private FacadeUserService facadeUserService;
+    private FacadeFindByIdOptionalUserService findByIdOptionalUserService;
 
     @InjectMocks
     private GameSessionService gameSessionService;
@@ -77,7 +80,7 @@ class GameSessionServiceTest {
 
         when(gameSessionRepository.findById(sessionIdentifier)).thenReturn(Optional.empty());
         when(facadeGamesService.findGameByNameOptional("Chess")).thenReturn(Optional.of(game));
-        when(facadeUserService.findByIdOptional(userIdentifier)).thenReturn(Optional.of(mock(User.class)));
+        when(findByIdOptionalUserService.findByIdOptional(userIdentifier)).thenReturn(Optional.of(mock(User.class)));
 
         // Act
         gameSessionService.createGameSession(dto);
@@ -106,7 +109,7 @@ class GameSessionServiceTest {
 
         GameSession existingSession = mock(GameSession.class);
         when(gameSessionRepository.findById(sessionIdentifier)).thenReturn(Optional.of(existingSession));
-        when(facadeUserService.findByIdOptional(userIdentifier)).thenReturn(Optional.of(mock(User.class)));
+        when(findByIdOptionalUserService.findByIdOptional(userIdentifier)).thenReturn(Optional.of(mock(User.class)));
 
         // Act
         gameSessionService.createGameSession(dto);
@@ -161,7 +164,7 @@ class GameSessionServiceTest {
         when(game.getId()).thenReturn(gameIdentifier);
         when(gameSessionRepository.findById(sessionIdentifier)).thenReturn(Optional.empty());
         when(facadeGamesService.findGameByNameOptional("Chess")).thenReturn(Optional.of(game));
-        when(facadeUserService.findByIdOptional(unknownUserIdentifier)).thenReturn(Optional.empty());
+        when(findByIdOptionalUserService.findByIdOptional(unknownUserIdentifier)).thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () -> gameSessionService.createGameSession(dto));
         verify(gameSessionRepository, never()).save(any());

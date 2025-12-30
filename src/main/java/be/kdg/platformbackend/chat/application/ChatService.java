@@ -3,9 +3,9 @@ package be.kdg.platformbackend.chat.application;
 import be.kdg.platformbackend.chat.domain.*;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.FacadeLobbyService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,13 +17,13 @@ import java.util.List;
 public class ChatService {
     private final MessageRepository messageRepository;
     private final FacadeFriendshipService friendshipService;
-    private final FacadeUserService userService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final FacadeLobbyService lobbyService;
 
-    public ChatService(MessageRepository messageRepository, FacadeFriendshipService friendshipService, FacadeUserService userService, FacadeLobbyService lobbyService) {
+    public ChatService(MessageRepository messageRepository, FacadeFriendshipService friendshipService, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeLobbyService lobbyService) {
         this.messageRepository = messageRepository;
         this.friendshipService = friendshipService;
-        this.userService = userService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.lobbyService = lobbyService;
     }
 
@@ -62,7 +62,7 @@ public class ChatService {
 
             return;
         }
-        userService.findByIdOptional(posMember)
+        findByIdOptionalUserService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
         boolean friendShipIsRight=friendshipService.areFriendsOptional(friendshipId, posMember)
@@ -80,7 +80,7 @@ public class ChatService {
             return;
         }
 
-        userService.findByIdOptional(posMember)
+        findByIdOptionalUserService.findByIdOptional(posMember)
                 .orElseThrow(posMember::notFound);
 
         boolean isPartOfLobby= lobbyService.isPartOfLobbyOptional(posMember, lobbyId)

@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
+import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
@@ -11,7 +12,6 @@ import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
-import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,38 +19,48 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 @Transactional
 public class UserService implements FacadeUserService {
     private final UserRepository users;
+    private final FacadeFriendshipService friendshipService;
 
-    public UserService(UserRepository users) {
+    public UserService(
+            UserRepository users,
+            FacadeFriendshipService friendshipService //lazy omdat anders hebben we een loop hebben
+    ) {
         this.users = users;
+        this.friendshipService = friendshipService;
     }
 
     public void create(User user){
         this.users.create(user);
     }
 
+    public User findById(UserId asked, UserId asker) {
+        var user= this.users.findById(asked)
+                .orElseThrow(asked::notFound);
+
+        if (asker.equals(asked) || friendshipService.areFriends(asker, asked)) {
+            return user;
+        }
+
+        return user.createUserToSendWhenAreNotFriends();
+    }
+
+
     public User findById(UserId userId) {
         return this.users.findById(userId)
                 .orElseThrow(userId::notFound);
     }
 
-    @Override
-    public Optional<User> findByIdOptional(UserId userId) {
+    private Optional<User> findByIdOptional(UserId userId) {
         return users.findById(userId);
     }
 
     public void update(User user){
         this.users.update(user);
-    }
-
-    @Override
-    public Optional<User> findByUserEmailOptional(String customerEmail) {
-        return this.users.findByUserEmail(customerEmail);
     }
 
     @Override

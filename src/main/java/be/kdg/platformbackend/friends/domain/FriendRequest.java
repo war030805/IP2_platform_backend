@@ -1,9 +1,7 @@
 package be.kdg.platformbackend.friends.domain;
 
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
-import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
-import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.Entity;

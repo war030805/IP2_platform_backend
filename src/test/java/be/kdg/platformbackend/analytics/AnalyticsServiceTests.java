@@ -3,9 +3,7 @@ package be.kdg.platformbackend.analytics;
 import be.kdg.platformbackend.analytics.api.dto.GamePurchaseActivityDto;
 import be.kdg.platformbackend.analytics.api.dto.UserActivityDto;
 import be.kdg.platformbackend.analytics.application.AnalyticsService;
-import be.kdg.platformbackend.shared.config.messaging.PlatformMessagingProperties;
 import be.kdg.platformbackend.shared.infrastructure.messaging.RabbitMqMessagePublisher;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -14,8 +12,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
 
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 @AutoConfigureMockMvc

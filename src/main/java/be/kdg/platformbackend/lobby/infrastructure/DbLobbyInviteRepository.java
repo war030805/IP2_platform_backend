@@ -4,7 +4,6 @@ import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
-import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyInviteRepository;
 import be.kdg.platformbackend.user.domain.UserId;

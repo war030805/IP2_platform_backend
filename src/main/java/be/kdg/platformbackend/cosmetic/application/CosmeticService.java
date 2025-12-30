@@ -5,6 +5,7 @@ import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
 import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmetic;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmeticRepository;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,13 @@ import java.util.stream.Collectors;
 @Transactional
 public class CosmeticService {
     private final CosmeticRepository cosmeticRepository;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final FacadeUserService facadeUserService;
     private final UserCosmeticRepository userCosmeticRepository;
 
-    public CosmeticService(CosmeticRepository cosmeticRepository, FacadeUserService facadeUserService, UserCosmeticRepository userCosmeticRepository) {
+    public CosmeticService(CosmeticRepository cosmeticRepository, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeUserService facadeUserService, UserCosmeticRepository userCosmeticRepository) {
         this.cosmeticRepository = cosmeticRepository;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.facadeUserService = facadeUserService;
         this.userCosmeticRepository = userCosmeticRepository;
     }
@@ -32,7 +35,7 @@ public class CosmeticService {
     }
 
     public void purchaseCosmeticItem(UserId userId, UUID cosmeticId) {
-        facadeUserService.findByIdOptional(userId)
+        findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         var cosmeticItem = cosmeticRepository.findById(cosmeticId)
@@ -50,7 +53,7 @@ public class CosmeticService {
     }
 
     public void equipCosmeticItem(UserId userId, UUID cosmeticId) {
-        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        findByIdOptionalUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
         var userCosmetic = userCosmeticRepository.findByIdUserIdAndIdCosmeticItemId(userId, cosmeticId);
         var cosmeticItem = cosmeticRepository.findById(cosmeticId)
                 .orElseThrow(() -> new IllegalArgumentException("Cosmetic item not found"));
@@ -65,14 +68,14 @@ public class CosmeticService {
     }
 
     public void unequipCosmeticItem(UserId userId, UUID cosmeticId) {
-        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        findByIdOptionalUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
         var userCosmetic = userCosmeticRepository.findByIdUserIdAndIdCosmeticItemId(userId, cosmeticId);
         userCosmetic.unequip();
         userCosmeticRepository.save(userCosmetic);
     }
 
     public List<CosmeticItem> getAllCosmeticsByUserId(UserId userId) {
-        facadeUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        findByIdOptionalUserService.findByIdOptional(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
         var userCosmetics = userCosmeticRepository.findByUserId(userId);
         return userCosmetics.stream()
                 .map(uc -> cosmeticRepository.findById(uc.getCosmeticItemId().id())
@@ -82,7 +85,7 @@ public class CosmeticService {
 
     public List<EquippedCosmeticItemDto> getEquippedItemsByUserId(UUID userId) {
         var userIdObj = new UserId(userId);
-        facadeUserService.findByIdOptional(userIdObj).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        findByIdOptionalUserService.findByIdOptional(userIdObj).orElseThrow(() -> new IllegalArgumentException("User not found"));
         var equippedItems = userCosmeticRepository.findEquippedByUserId(userIdObj);
 
         if (equippedItems == null || equippedItems.isEmpty()) {

@@ -3,7 +3,10 @@ package be.kdg.platformbackend.user.infrastructure.userAchievement.jpa;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Getter;
 
 import java.time.LocalDateTime;

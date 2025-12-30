@@ -1,6 +1,10 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.friends.application.FriendshipService;
+import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
+import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
@@ -21,7 +25,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,9 +45,30 @@ public class UserServiceTest {
     @Mock
     private UserAchievementRepository userAchievementRepository;
 
+    @Mock
+    private FriendshipRepository friendshipRepository;
+
+    @Mock
+    private FriendRequestRepository friendRequestRepository;
+
+    @Mock
+    private NotificationService notificationService;
+
     @BeforeEach
     void setUp() {
-        sut = new UserService(userRepository);
+        var findByIdOptionalUserService= new FindByIdOptionalUserService(
+                userRepository
+        );
+        var friendService= new FriendshipService(
+                friendshipRepository,
+                friendRequestRepository,
+                findByIdOptionalUserService,
+                notificationService
+        );
+        sut = new UserService(
+                userRepository,
+                friendService
+        );
     }
 
     @Test

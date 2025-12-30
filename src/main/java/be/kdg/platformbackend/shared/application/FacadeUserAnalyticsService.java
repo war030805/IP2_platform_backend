@@ -1,7 +1,5 @@
 package be.kdg.platformbackend.shared.application;
 
-import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDateTime;
 
 public interface FacadeUserAnalyticsService {

@@ -1,7 +1,9 @@
 package be.kdg.platformbackend.shop.api;
 
 import be.kdg.platformbackend.TestHelper;
-import be.kdg.platformbackend.shop.domain.game.*;
+import be.kdg.platformbackend.shop.domain.game.GameGenre;
+import be.kdg.platformbackend.shop.domain.game.GameStatus;
+import be.kdg.platformbackend.shop.domain.game.Money;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

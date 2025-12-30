@@ -8,10 +8,10 @@ import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeLobbyService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
@@ -25,7 +25,6 @@ import org.springframework.web.client.RestClient;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -34,17 +33,17 @@ public class LobbyService implements FacadeLobbyService {
     private final LobbyRepository lobbies;
     private final LobbyInviteRepository lobbyInviteRepository;
 
-    private final FacadeUserService userService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final FacadeGamesService gamesService;
     private final FacadeUserAnalyticsService userAnalyticsService;
     private final RestClient restClient;
 
     private final LobbyEventPublisher lobbyEventPublisher;
 
-    public LobbyService(LobbyRepository lobbies, FacadeUserService userService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher) {
+    public LobbyService(LobbyRepository lobbies, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
         this.lobbyInviteRepository = lobbyInviteRepository;
-        this.userService = userService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.gamesService = gamesService;
         this.userAnalyticsService = userAnalyticsService;
         this.restClient = builder.build();
@@ -52,7 +51,7 @@ public class LobbyService implements FacadeLobbyService {
     }
 
     public Lobby create(GameId gameId, UserId host) {
-        userService.findByIdOptional(host)
+        findByIdOptionalUserService.findByIdOptional(host)
                 .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
@@ -81,7 +80,7 @@ public class LobbyService implements FacadeLobbyService {
         var lobby = lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        var user= userService.findByIdOptional(userId)
+        var user= findByIdOptionalUserService.findByIdOptional(userId)
                         .orElseThrow(userId::notFound);
 
         if (lobby.isPrivateLobby()) {
@@ -173,7 +172,7 @@ public class LobbyService implements FacadeLobbyService {
 
 
     public List<Lobby> getAllLobbiesFromGameId(GameId gameId, UserId playerId) {
-        userService.findByIdOptional(playerId)
+        findByIdOptionalUserService.findByIdOptional(playerId)
                 .orElseThrow(playerId::notFound);
 
         return lobbies.findByGameId(gameId);
@@ -191,7 +190,7 @@ public class LobbyService implements FacadeLobbyService {
     }
 
     public Lobby leaveLobby(UserId userId, LobbyId lobbyId) {
-        var leaver=userService.findByIdOptional(userId)
+        var leaver= findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
         var lobby= lobbies.findById(lobbyId)
@@ -220,7 +219,7 @@ public class LobbyService implements FacadeLobbyService {
 
         var currentHost= lobby.getHost();
 
-        var currentHostUser=userService.findByIdOptional(currentHost)
+        var currentHostUser= findByIdOptionalUserService.findByIdOptional(currentHost)
                 .orElseThrow(currentHost::notFound);
 
         lobbyEventPublisher.playerLeftLobbyEventPublisher(lobby,leaver,currentHostUser, lastHost);
@@ -236,7 +235,7 @@ public class LobbyService implements FacadeLobbyService {
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        userService.findByIdOptional(host)
+        findByIdOptionalUserService.findByIdOptional(host)
                         .orElseThrow(host::notFound);
 
         lobby.setPrivate(host);
@@ -252,7 +251,7 @@ public class LobbyService implements FacadeLobbyService {
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        userService.findByIdOptional(host)
+        findByIdOptionalUserService.findByIdOptional(host)
                 .orElseThrow(host::notFound);
 
         lobby.setPublic(host);
@@ -274,7 +273,7 @@ public class LobbyService implements FacadeLobbyService {
         var remove= false;
         for (var memberId: members) {
             var checkTime= LocalDateTime.now().minusMinutes(1).minusSeconds(15);
-            var member=userService.findByIdOptional(memberId)
+            var member= findByIdOptionalUserService.findByIdOptional(memberId)
                     .orElseThrow(memberId::notFound);
 
             if (member.stillOnlineOrSeenInLastTime(checkTime)) continue;
@@ -292,7 +291,7 @@ public class LobbyService implements FacadeLobbyService {
 
 
     public List<Lobby> getAllPublicLobbiesFromGameId(GameId gameId, UserId playerId) {
-        userService.findByIdOptional(playerId)
+        findByIdOptionalUserService.findByIdOptional(playerId)
                 .orElseThrow(playerId::notFound);
 
         return lobbies.findAllPublicLobbiesByGameId(gameId);

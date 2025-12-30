@@ -6,7 +6,7 @@ import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -38,7 +38,7 @@ class LobbyServiceTest {
     private LobbyService sut;
 
     @Mock
-    private FacadeUserService userService;
+    private FacadeFindByIdOptionalUserService findByIdOptionalUserService;
 
     @Mock
     private LobbyRepository lobbyRepository;
@@ -64,9 +64,9 @@ class LobbyServiceTest {
 
             var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
 
-            when(userService.findByIdOptional(leaver.getId())).thenReturn(Optional.of(leaver));
+            when(findByIdOptionalUserService.findByIdOptional(leaver.getId())).thenReturn(Optional.of(leaver));
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
+            when(findByIdOptionalUserService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
 
             // Act
             var returnLobby = sut.leaveLobby(leaver.getId(), lobby.getId());
@@ -92,9 +92,9 @@ class LobbyServiceTest {
             var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
 
 
-            when(userService.findByIdOptional(newHost.getId())).thenReturn(Optional.of(newHost));
+            when(findByIdOptionalUserService.findByIdOptional(newHost.getId())).thenReturn(Optional.of(newHost));
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
+            when(findByIdOptionalUserService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
 
             // Act
             var returnLobby = sut.leaveLobby(host.getId(), lobby.getId());
@@ -116,7 +116,7 @@ class LobbyServiceTest {
 
 
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
+            when(findByIdOptionalUserService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
 
             // Act
             sut.leaveLobby(host.getId(), lobby.getId());
@@ -136,7 +136,7 @@ class LobbyServiceTest {
             var lobbyId = LobbyId.random();
 
             when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.empty());
-            when(userService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
+            when(findByIdOptionalUserService.findByIdOptional(host.getId())).thenReturn(Optional.of(host));
 
             // Act & Assert
             Assertions.assertThrows(NotFoundException.class, () -> sut.leaveLobby(host.getId(), lobbyId));
@@ -154,7 +154,7 @@ class LobbyServiceTest {
             var leaverId = UserId.random();
 
 
-            when(userService.findByIdOptional(leaverId)).thenReturn(Optional.empty());
+            when(findByIdOptionalUserService.findByIdOptional(leaverId)).thenReturn(Optional.empty());
 
             // Act & Assert
             Assertions.assertThrows(NotFoundException.class, () -> sut.leaveLobby(leaverId, lobby.getId()));
@@ -212,11 +212,11 @@ class LobbyServiceTest {
             var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, allMembers);
 
             allMembers.forEach(m ->
-                    given(userService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
+                    given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
                             .willReturn(Optional.of(m))
             );
 
-            given(userService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
+            given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
                     .willReturn(Optional.of(host));
 
 
@@ -251,7 +251,7 @@ class LobbyServiceTest {
 
             var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game);
 
-            given(userService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
+            given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
                     .willReturn(Optional.of(host));
 
 
@@ -276,11 +276,11 @@ class LobbyServiceTest {
                 var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
 
                 members.forEach(m ->
-                        given(userService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
+                        given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
                                 .willReturn(Optional.of(m))
                 );
 
-                given(userService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
+                given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
                         .willReturn(Optional.of(host));
 
 

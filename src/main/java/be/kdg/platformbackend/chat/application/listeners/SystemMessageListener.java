@@ -1,9 +1,9 @@
 package be.kdg.platformbackend.chat.application.listeners;
 
 import be.kdg.platformbackend.chat.application.ChatService;
+import be.kdg.platformbackend.chat.application.event.SystemMessageEvent;
 import be.kdg.platformbackend.chat.domain.ChatException;
 import be.kdg.platformbackend.chat.domain.MessageType;
-import be.kdg.platformbackend.chat.application.event.SystemMessageEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;

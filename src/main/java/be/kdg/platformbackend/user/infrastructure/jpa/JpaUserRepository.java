@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
-import be.kdg.platformbackend.user.domain.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;

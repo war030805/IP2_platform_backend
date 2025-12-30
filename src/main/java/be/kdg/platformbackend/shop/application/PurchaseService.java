@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
@@ -34,6 +35,7 @@ public class PurchaseService {
     private final PurchaseRepository purchases;
     private final FacadeShopAnalyticsService shopAnalyticsService;
     private final FacadeUserService userService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final GamesService gamesService;
     private final NotificationService notifications;
 
@@ -45,10 +47,11 @@ public class PurchaseService {
     private String errorUrl;
 
 
-    public PurchaseService(PurchaseRepository purchases, FacadeShopAnalyticsService shopAnalyticsService, FacadeUserService userService, GamesService gamesService, NotificationService notifications) {
+    public PurchaseService(PurchaseRepository purchases, FacadeShopAnalyticsService shopAnalyticsService, FacadeUserService userService, FacadeFindByIdOptionalUserService findByIdOptionalUserService, GamesService gamesService, NotificationService notifications) {
         this.purchases = purchases;
         this.shopAnalyticsService = shopAnalyticsService;
         this.userService = userService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.gamesService = gamesService;
         this.notifications = notifications;
     }
@@ -60,7 +63,7 @@ public class PurchaseService {
 
     public PaymentResponse createCheckoutSession(UserId userId, List<GameId> gameIds) {
         log.info("createCheckoutSession");
-        var user = userService.findByIdOptional(userId)
+        var user = findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
         var games = gamesService.findGamesById(gameIds);
@@ -125,7 +128,7 @@ public class PurchaseService {
 
         var userId= purchase.getUserId();
 
-        var user= userService.findByIdOptional(userId)
+        var user= findByIdOptionalUserService.findByIdOptional(userId)
                         .orElseThrow(userId::notFound);
 
         userService.addOwnedGames(user.getId(), purchase.getGameIds());

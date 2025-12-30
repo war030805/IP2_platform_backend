@@ -1,8 +1,8 @@
 package be.kdg.platformbackend.statistics.application;
 
 import be.kdg.platformbackend.shared.api.dto.GameSessionRegisterDto;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.domain.GameSession;
@@ -21,12 +21,12 @@ import java.util.List;
 public class GameSessionService {
     private final GameSessionRepository gameSessionRepository;
     private final FacadeGamesService facadeGamesService;
-    private final FacadeUserService facadeUserService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
 
-    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeUserService facadeUserService) {
+    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeFindByIdOptionalUserService findByIdOptionalUserService) {
         this.gameSessionRepository = gameSessionRepository;
         this.facadeGamesService = facadeGamesService;
-        this.facadeUserService = facadeUserService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
     }
 
     public void createGameSession(GameSessionRegisterDto dto) {
@@ -54,7 +54,7 @@ public class GameSessionService {
             List<UserId> validatedParticipants = dto.playerIds().stream()
                     .map(uuid -> {
                         UserId uid = new UserId(uuid);
-                        facadeUserService.findByIdOptional(uid)
+                        findByIdOptionalUserService.findByIdOptional(uid)
                                 .orElseThrow(() -> new IllegalArgumentException("User " + uuid + " not found"));
                         return uid;
                     }).toList();

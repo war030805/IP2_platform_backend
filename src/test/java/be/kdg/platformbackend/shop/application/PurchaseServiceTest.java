@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.shop.application;
 
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
@@ -37,6 +38,7 @@ class PurchaseServiceTest {
 
     private PurchaseService purchaseService;
     private FacadeUserService userService;
+    private FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private FacadeShopAnalyticsService shopAnalyticsService;
     private GamesService gamesService;
     private NotificationService notificationService;
@@ -51,11 +53,13 @@ class PurchaseServiceTest {
         userService = mock(FacadeUserService.class);
         gamesService=mock(GamesService.class);
         notificationService= mock(NotificationService.class);
+        findByIdOptionalUserService= mock(FacadeFindByIdOptionalUserService.class);
 
         purchaseService = new PurchaseService(
                 purchaseRepository,
                 shopAnalyticsService,
                 userService,
+                findByIdOptionalUserService,
                 gamesService,
                 notificationService
         );
@@ -135,7 +139,7 @@ class PurchaseServiceTest {
                     false
             );
             when(purchaseRepository.findById(purchase.getId())).thenReturn(Optional.of(purchase));
-            when(userService.findByIdOptional(user.getId())).thenReturn(Optional.of(user));
+            when(findByIdOptionalUserService.findByIdOptional(user.getId())).thenReturn(Optional.of(user));
             when(gamesService.findGamesById(List.of(game.getId()))).thenReturn(List.of(game));
 
             // Act
@@ -163,7 +167,7 @@ class PurchaseServiceTest {
                     false
             );
             when(purchaseRepository.findById(purchase.getId())).thenReturn(Optional.of(purchase));
-            when(userService.findByIdOptional(user.getId())).thenReturn(Optional.empty());
+            when(findByIdOptionalUserService.findByIdOptional(user.getId())).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThrows(NotFoundException.class,
