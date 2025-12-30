@@ -25,7 +25,6 @@ import org.springframework.web.client.RestClient;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -296,5 +295,29 @@ public class LobbyService implements FacadeLobbyService {
                 .orElseThrow(playerId::notFound);
 
         return lobbies.findAllPublicLobbiesByGameId(gameId);
+    }
+
+    public void addBotToLobby(LobbyId lobbyId, UserId fromToken) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(fromToken)
+                .orElseThrow(fromToken::notFound);
+
+        lobby.addBot();
+
+        lobbies.save(lobby);
+    }
+
+    public void removeBotFromLobby(LobbyId lobbyId, UserId fromToken) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(fromToken)
+                .orElseThrow(fromToken::notFound);
+
+        lobby.removeBot();
+
+        lobbies.save(lobby);
     }
 }

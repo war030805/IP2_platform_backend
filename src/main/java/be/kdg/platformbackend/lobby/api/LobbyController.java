@@ -128,4 +128,21 @@ public class LobbyController {
         return ResponseEntity.ok(LobbyDto.fromDomain(lobby));
     }
 
+    @PatchMapping("/{lobbyId}/addBot")
+    public ResponseEntity<Void> addBotToLobby(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        lobbyService.addBotToLobby(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok().build();
+    }
+
+    @PatchMapping("/{lobbyId}/removeBot")
+    public ResponseEntity<Void> removeBotFromLobby(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        lobbyService.removeBotFromLobby(new LobbyId(lobbyId), UserId.createFromToken(token));
+        return ResponseEntity.ok().build();
+    }
 }
