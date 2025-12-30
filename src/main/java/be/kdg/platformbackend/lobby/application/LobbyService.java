@@ -296,4 +296,28 @@ public class LobbyService implements FacadeLobbyService {
 
         return lobbies.findAllPublicLobbiesByGameId(gameId);
     }
+
+    public void addBotToLobby(LobbyId lobbyId, UserId fromToken) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(fromToken)
+                .orElseThrow(fromToken::notFound);
+
+        lobby.addBot();
+
+        lobbies.save(lobby);
+    }
+
+    public void removeBotFromLobby(LobbyId lobbyId, UserId fromToken) {
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        userService.findByIdOptional(fromToken)
+                .orElseThrow(fromToken::notFound);
+
+        lobby.removeBot();
+
+        lobbies.save(lobby);
+    }
 }

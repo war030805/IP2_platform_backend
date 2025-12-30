@@ -96,7 +96,8 @@ public class UnitTestHelper {
                 game.getMinPlayers(),
                 new HashSet<>(members.stream().map(User::getId).toList()),
                 "",
-                false
+                false,
+                0
         );
     }
 
@@ -110,7 +111,8 @@ public class UnitTestHelper {
                 game.getMinPlayers(),
                 new HashSet<>(members.stream().map(User::getId).toList()),
                 "",
-                false
+                false,
+                0
         );
     }
 

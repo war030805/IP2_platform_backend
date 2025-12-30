@@ -194,7 +194,8 @@ public class TestHelper {
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
                 null,
-                false
+                false,
+                0
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -213,7 +214,8 @@ public class TestHelper {
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
                 null,
-                false
+                false,
+                0
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();
@@ -390,7 +392,8 @@ public class TestHelper {
                 game.getMaxPlayers(),
                 game.getMinPlayers(),
                 null,
-                true
+                true,
+                0
         );
         jpaLobbyRepository.save(lobby);
         return lobby.toDomain();

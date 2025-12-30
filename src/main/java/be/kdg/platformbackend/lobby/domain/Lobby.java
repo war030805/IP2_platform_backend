@@ -24,9 +24,10 @@ public class Lobby {
     private String toGameUrl;
 
     private boolean privateLobby;
+    private int botCount = 0;
 
     public Lobby(LobbyId id, GameId gameId, UserId host, LobbyStatus status, int maxPlayers, int minPlayers,
-                 Set<UserId> members, String toGameUrl, boolean privateLobby) {
+                 Set<UserId> members, String toGameUrl, boolean privateLobby, int botCount) {
         this.id = id;
         this.gameId = gameId;
         this.host = host;
@@ -36,6 +37,7 @@ public class Lobby {
         this.members = new HashSet<>(members);
         this.toGameUrl = toGameUrl;
         this.privateLobby= privateLobby;
+        this.botCount = botCount;
     }
 
     public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers) {
@@ -61,8 +63,8 @@ public class Lobby {
     }
 
     public void canStartGame() {
-        if (members.size()+1<minPlayers) {
-            throw new LobbyException("Lobby not enough members");
+        if (members.size() + 1 + botCount < minPlayers) {
+            throw new LobbyException("Lobby not enough members (including bots)");
         }
         if (!status.equals(LobbyStatus.AWAITING_PLAYERS)) {
             throw new LobbyException("lobby already started");
@@ -127,11 +129,27 @@ public class Lobby {
     }
 
     public List<UserId> getMembersWithHost() {
-        var members= new ArrayList<>(this.members.stream()
-                .toList());
+        List<UserId> allMembers = new ArrayList<>(this.members.stream().toList());
+        allMembers.add(host);
 
-        members.add(host);
+        for (int i = 0; i < botCount; i++) {
+            allMembers.add(null);
+        }
 
-        return members;
+        return allMembers;
+    }
+
+    public void addBot() {
+        if (members.size() + 1 + botCount >= maxPlayers) {
+            throw new LobbyException("Lobby is full, cannot add bot");
+        }
+        botCount++;
+    }
+
+    public void removeBot() {
+        if (botCount <= 0) {
+            throw new LobbyException("No bots to remove");
+        }
+        botCount--;
     }
 }
