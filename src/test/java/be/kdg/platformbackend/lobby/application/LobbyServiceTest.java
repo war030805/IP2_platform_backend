@@ -12,6 +12,7 @@ import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,12 +26,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class LobbyServiceTest {
@@ -48,6 +49,17 @@ class LobbyServiceTest {
 
     @Mock
     private RestClient.Builder builder;
+
+    private LobbyId lobbyId;
+    private UserId userId;
+    private Lobby lobby;
+
+    @BeforeEach
+    void setUp() {
+        lobbyId = new LobbyId(UUID.randomUUID());
+        userId = new UserId(UUID.randomUUID());
+        lobby = mock(Lobby.class);
+    }
 
     @Nested
     class leaveLobby {
@@ -305,6 +317,59 @@ class LobbyServiceTest {
             }
 
             return lobbyList;
+        }
+    }
+
+    @Nested
+    class AddBotTests {
+
+        @Test
+        void shouldAddBotSuccessfully() {
+            // Arrange
+            when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
+            when(userService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+            // Act
+            sut.addBotToLobby(lobbyId, userId);
+
+            // Assert
+            verify(lobby).addBot();
+            verify(lobbyRepository).save(lobby);
+        }
+
+        @Test
+        void shouldRemoveBotSuccessfully() {
+            // Arrange
+            when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
+            when(userService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+            // Act
+            sut.removeBotFromLobby(lobbyId, userId);
+
+            // Assert
+            verify(lobby).removeBot();
+            verify(lobbyRepository).save(lobby);
+        }
+
+        @Test
+        void addBotShouldThrowExceptionWhenLobbyNotFound() {
+            // Arrange
+            when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThrows(NotFoundException.class, () ->
+                    sut.addBotToLobby(lobbyId, userId));
+            verify(lobbyRepository, never()).save(any());
+        }
+
+        @Test
+        void addBotShouldThrowExceptionWhenUserNotFound() {
+            // Arrange
+            when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
+            when(userService.findByIdOptional(userId)).thenReturn(Optional.empty());
+
+            // Act & Assert
+            assertThrows(NotFoundException.class, () ->
+                    sut.addBotToLobby(lobbyId, userId));
+            verify(lobby, never()).addBot();
         }
     }
 }
