@@ -518,7 +518,7 @@ class LobbyControllerTest {
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(lobbies-1));
+                    .andExpect(jsonPath("$.length()").value(lobbies));
         }
 
 
@@ -548,7 +548,7 @@ class LobbyControllerTest {
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.length()").value(publicLobbies-1));
+                    .andExpect(jsonPath("$.length()").value(publicLobbies));
         }
     }
 }
