@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.shared.config.messaging;
 
-import org.springframework.amqp.core.*;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;

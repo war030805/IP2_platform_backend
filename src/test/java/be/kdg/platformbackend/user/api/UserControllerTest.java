@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.api;
 
 import be.kdg.platformbackend.TestHelper;
+import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -13,6 +14,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.testcontainers.shaded.com.fasterxml.jackson.core.type.TypeReference;
+import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -422,6 +426,86 @@ class UserControllerTest {
                                     .with(testHelper.getKeySecured(asker.getId()))
                                     .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isNotFound());
+        }
+    }
+
+    @Nested
+    class GetUserByUserId {
+        @Test
+        public void shouldGetUserWithAllDataWhenAskerIsUser() throws Exception {
+            var user= testHelper.createRandomUser();
+
+            var resultActions=mockMvc.perform(
+                            get("/api/users/{asked}",user.getId().id().toString())
+                                    .with(testHelper.getKeySecured(user.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value(user.getStatus().toString()))
+                    .andExpect(jsonPath("$.lastSeen").value(user.getLastSeen().toString()));
+
+            doAlWaysSameChecks(resultActions, user);
+        }
+
+        @Test
+        public void shouldGetUserWithAllDataWhenAskerIsFriends() throws Exception {
+            var user= testHelper.createRandomUser();
+            var asker= testHelper.createRandomUser();
+
+            testHelper.createFriendship(user, asker);
+
+            var resultActions=mockMvc.perform(
+                            get("/api/users/{asked}",user.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").value(user.getStatus().toString()))
+                    .andExpect(jsonPath("$.lastSeen").value(user.getLastSeen().toString()));
+
+            doAlWaysSameChecks(resultActions, user);
+        }
+
+        @Test
+        public void shouldGetUserWithNotAllDataWhenAskerIsNotFriends() throws Exception {
+            var user= testHelper.createRandomUser();
+            var asker= testHelper.createRandomUser();
+
+
+            var resultActions=mockMvc.perform(
+                            get("/api/users/{asked}",user.getId().id().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.status").isEmpty())
+                    .andExpect(jsonPath("$.lastSeen").isEmpty());
+
+            doAlWaysSameChecks(resultActions, user);
+        }
+
+
+        @Test
+        public void shouldNotGetUserWhenUserNotExists() throws Exception {
+            var asker= testHelper.createRandomUser();
+
+
+            mockMvc.perform(
+                            get("/api/users/{asked}",UUID.randomUUID().toString())
+                                    .with(testHelper.getKeySecured(asker.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        private void doAlWaysSameChecks(ResultActions resultActions, User user) throws Exception {
+            resultActions
+                    .andExpect(jsonPath("$.username").value(user.getUsername()))
+                    .andExpect(jsonPath("$.displayName").value(user.getDisplayName()))
+                    .andExpect(jsonPath("$.email").value(user.getEmail()))
+                    .andExpect(jsonPath("$.bio").value(user.getBio()))
+                    .andExpect(jsonPath("$.level").value(user.getLevel()))
+                    .andExpect(jsonPath("$.totalPoints").value(user.getTotalPoints()));
         }
     }
 

@@ -12,7 +12,6 @@ import org.jmolecules.ddd.annotation.Identity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.Stream;
 
 @Entity
 public class Purchase {

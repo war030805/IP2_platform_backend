@@ -11,8 +11,9 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.*;
+import java.util.Set;
 
 @Getter
 @AggregateRoot
@@ -148,5 +149,24 @@ public class User {
 
     public void subtractPoints(int points) {
         this.totalPoints -= points;
+    }
+
+
+    public User createUserToSendWhenAreNotFriends() {
+        return new User(
+                id,
+                username,
+                displayName,
+                email,
+                bio,
+                level,
+                totalPoints,
+                null,
+                null,
+                userAchievements,
+                ownedGames,
+                favouriteGames,
+                profileVisibilitySettings
+        );
     }
 }

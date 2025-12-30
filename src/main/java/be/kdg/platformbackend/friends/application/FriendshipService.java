@@ -8,12 +8,12 @@ import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
-import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,13 +29,13 @@ import java.util.stream.Collectors;
 public class FriendshipService implements FacadeFriendshipService {
     private final FriendshipRepository friendshipRepository;
     private final FriendRequestRepository friendRequestRepository;
-    private final UserService userService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final NotificationService notificationService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, UserService userService, NotificationService notificationService) {
+    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, FacadeFindByIdOptionalUserService findByIdOptionalUserService, NotificationService notificationService) {
         this.friendshipRepository = friendshipRepository;
         this.friendRequestRepository = friendRequestRepository;
-        this.userService = userService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.notificationService = notificationService;
     }
 
@@ -45,11 +45,11 @@ public class FriendshipService implements FacadeFriendshipService {
         return friendships.stream()
                 .map(f -> {
                     var userAId= f.getUserA();
-                    var userA = userService.findByIdOptional(userAId)
+                    var userA = findByIdOptionalUserService.findByIdOptional(userAId)
                             .orElseThrow(userAId::notFound);
 
                     var userBId= f.getUserB();
-                    var userB = userService.findByIdOptional(userBId)
+                    var userB = findByIdOptionalUserService.findByIdOptional(userBId)
                             .orElseThrow(userBId::notFound);
 
                     return FriendshipDto.from(f, userA, userB);
@@ -63,11 +63,11 @@ public class FriendshipService implements FacadeFriendshipService {
         return requests.stream()
                 .map(friendRequest ->{
                     var senderId= friendRequest.getSender();
-                    var sender = userService.findByIdOptional(senderId)
+                    var sender = findByIdOptionalUserService.findByIdOptional(senderId)
                             .orElseThrow(senderId::notFound);
 
                     var receiverId = friendRequest.getReceiver();
-                    var receiver = userService.findByIdOptional(receiverId)
+                    var receiver = findByIdOptionalUserService.findByIdOptional(receiverId)
                             .orElseThrow(receiverId::notFound);
 
                     var mutualFriends = calculateMutualFriends(sender.getId(), receiver.getId());
@@ -86,10 +86,10 @@ public class FriendshipService implements FacadeFriendshipService {
 
 
 
-        var sender = userService.findByIdOptional(senderUserId)
+        var sender = findByIdOptionalUserService.findByIdOptional(senderUserId)
                 .orElseThrow(senderUserId::notFound);
 
-        var receiver = userService.findByIdOptional(receiverUserId)
+        var receiver = findByIdOptionalUserService.findByIdOptional(receiverUserId)
                 .orElseThrow(receiverUserId::notFound);
 
         friendRequestRepository.addRequest(request);
@@ -125,11 +125,11 @@ public class FriendshipService implements FacadeFriendshipService {
             friendshipRepository.addFriendship(friend);
 
             var senderId= request.getSender();
-            var sender = userService.findByIdOptional(senderId)
+            var sender = findByIdOptionalUserService.findByIdOptional(senderId)
                     .orElseThrow(senderId::notFound);
 
             var receiverId = request.getReceiver();
-            var receiver = userService.findByIdOptional(receiverId)
+            var receiver = findByIdOptionalUserService.findByIdOptional(receiverId)
                     .orElseThrow(receiverId::notFound);
 
             notificationService.acceptedFriendship(sender, receiver);
@@ -152,7 +152,7 @@ public class FriendshipService implements FacadeFriendshipService {
 
 
     public void stopFriendship(FriendshipId friendshipId, UserId userId) {
-        var user = userService.findByIdOptional(userId)
+        var user = findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
         var friendship = friendshipRepository.getFriendshipById(friendshipId).orElseThrow(() -> new NotFoundException("Friendship is Not Found"));

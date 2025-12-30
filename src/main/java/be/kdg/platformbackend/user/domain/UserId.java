@@ -1,7 +1,5 @@
 package be.kdg.platformbackend.user.domain;
 
-import be.kdg.platformbackend.shared.domain.NotFoundException;
-import org.springframework.security.oauth2.jwt.Jwt;
 import be.kdg.platformbackend.shared.domain.NotFoundThrower;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.Assert;

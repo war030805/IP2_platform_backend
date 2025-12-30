@@ -7,6 +7,7 @@ import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRepository;
 import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticType;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmetic;
 import be.kdg.platformbackend.cosmetic.domain.userCosmetic.UserCosmeticRepository;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -34,6 +35,9 @@ class CosmeticServiceTest {
     private FacadeUserService facadeUserService;
 
     @Mock
+    private FacadeFindByIdOptionalUserService findByIdOptionalUserService;
+
+    @Mock
     private UserCosmeticRepository userCosmeticRepository;
 
     private UserId userId;
@@ -42,7 +46,7 @@ class CosmeticServiceTest {
 
     @BeforeEach
     void setUp() {
-        sut = new CosmeticService(cosmeticRepository, facadeUserService, userCosmeticRepository);
+        sut = new CosmeticService(cosmeticRepository, findByIdOptionalUserService, facadeUserService, userCosmeticRepository);
         userId = new UserId(UUID.randomUUID());
         cosmeticId = UUID.randomUUID();
         cosmeticItem = mock(CosmeticItem.class);
@@ -53,7 +57,7 @@ class CosmeticServiceTest {
         // Arrange
         when(cosmeticItem.getPrice()).thenReturn(100);
         when(cosmeticItem.getItemId()).thenReturn(new CosmeticItemId(cosmeticId));
-        when(facadeUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+        when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
         when(cosmeticRepository.findById(cosmeticId)).thenReturn(Optional.of(cosmeticItem));
         when(userCosmeticRepository.existsByIdUserIdAndIdCosmeticItemId(cosmeticId, userId)).thenReturn(false);
 
@@ -71,7 +75,7 @@ class CosmeticServiceTest {
     @Test
     void purchaseCosmeticItem_AlreadyOwned_ShouldThrowException() {
         // Arrange
-        when(facadeUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+        when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
         when(cosmeticRepository.findById(cosmeticId)).thenReturn(Optional.of(cosmeticItem));
         when(userCosmeticRepository.existsByIdUserIdAndIdCosmeticItemId(cosmeticId, userId)).thenReturn(true);
 
@@ -90,7 +94,7 @@ class CosmeticServiceTest {
         UserCosmetic targetItem = mock(UserCosmetic.class);
         UserCosmetic alreadyEquippedItem = mock(UserCosmetic.class);
 
-        when(facadeUserService.findByIdOptional(userId))
+        when(findByIdOptionalUserService.findByIdOptional(userId))
                 .thenReturn(Optional.of(mock(User.class)));
         when(cosmeticRepository.findById(cosmeticId))
                 .thenReturn(Optional.of(cosmeticItem));
@@ -113,7 +117,7 @@ class CosmeticServiceTest {
     @Test
     void equipCosmeticItem_UserNotFound_ShouldThrowException() {
         // Arrange
-        when(facadeUserService.findByIdOptional(userId))
+        when(findByIdOptionalUserService.findByIdOptional(userId))
                 .thenReturn(Optional.empty());
 
         // Act & Assert
@@ -143,7 +147,7 @@ class CosmeticServiceTest {
         when(mockStyle.getImageUrl()).thenReturn("http://image.png");
         when(mockStyle.getPrimaryColor()).thenReturn("#FF0000");
 
-        when(facadeUserService.findByIdOptional(any()))
+        when(findByIdOptionalUserService.findByIdOptional(any()))
                 .thenReturn(Optional.of(mock(User.class)));
         when(userCosmeticRepository.findEquippedByUserId(userIdObj))
                 .thenReturn(List.of(mockUserCosmetic));
@@ -168,7 +172,7 @@ class CosmeticServiceTest {
         // Arrange
         UUID randomId = UUID.randomUUID();
 
-        when(facadeUserService.findByIdOptional(any()))
+        when(findByIdOptionalUserService.findByIdOptional(any()))
                 .thenReturn(Optional.of(mock(User.class)));
         when(userCosmeticRepository.findEquippedByUserId(any()))
                 .thenReturn(List.of());
@@ -191,7 +195,7 @@ class CosmeticServiceTest {
         when(mockUserCosmetic.getCosmeticItemId())
                 .thenReturn(new CosmeticItemId(cosmeticId));
 
-        when(facadeUserService.findByIdOptional(any()))
+        when(findByIdOptionalUserService.findByIdOptional(any()))
                 .thenReturn(Optional.of(mock(User.class)));
         when(userCosmeticRepository.findEquippedByUserId(any()))
                 .thenReturn(List.of(mockUserCosmetic));

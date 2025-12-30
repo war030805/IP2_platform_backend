@@ -1,6 +1,5 @@
 package be.kdg.platformbackend.shop.domain.identifiers;
 
-import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.NotFoundThrower;
 import org.springframework.util.Assert;
 

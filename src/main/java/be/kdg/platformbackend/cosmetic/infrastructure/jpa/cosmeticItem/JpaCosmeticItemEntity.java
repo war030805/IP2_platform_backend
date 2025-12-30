@@ -1,10 +1,6 @@
 package be.kdg.platformbackend.cosmetic.infrastructure.jpa.cosmeticItem;
 
-import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItem;
-import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticRarity;
-import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticStyle;
-import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticType;
-import be.kdg.platformbackend.cosmetic.domain.cosmetic.CosmeticItemId;
+import be.kdg.platformbackend.cosmetic.domain.cosmetic.*;
 import jakarta.persistence.*;
 
 import java.util.UUID;

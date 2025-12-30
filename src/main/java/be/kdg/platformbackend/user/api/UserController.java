@@ -1,10 +1,10 @@
 package be.kdg.platformbackend.user.api;
 
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
-import be.kdg.platformbackend.user.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
+import be.kdg.platformbackend.user.api.dto.UserAchievementDto;
 import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
 import be.kdg.platformbackend.user.application.UserAchievementService;
@@ -42,8 +42,10 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<User> getUserByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userService.findById(new UserId(userId)));
+    public ResponseEntity<UserDto> getUserByUserId(@PathVariable UUID userId, @AuthenticationPrincipal Jwt token) {
+        return ResponseEntity.ok(
+                UserDto.from(userService.findById(new UserId(userId), UserId.fromToken(token)))
+        );
     }
 
     @PutMapping
@@ -77,7 +79,7 @@ public class UserController {
     @GetMapping("/favorites")
     public ResponseEntity<List<UserFavoriteDto>> getAllUserFavorites(@AuthenticationPrincipal Jwt token) {
         var userId= UserId.fromToken(token);
-        User user= userService.findById(userId);
+        User user= userService.findById(userId, userId);
 
         Set<GameId> gamesIds=user.getFavouriteGames();
 

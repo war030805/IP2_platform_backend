@@ -41,4 +41,36 @@ public class ProfileVisibilitySettings {
         this.achievements = achievements;
         this.progress = progress;
     }
+
+    public boolean canSeeAchievementsAsFriends() {
+        return canSeeAsFriends(achievements);
+    }
+
+    public boolean canSeeStatisticsAsFriends() {
+        return canSeeAsFriends(statistics);
+    }
+
+    public boolean canSeeAsFriends(ProfileVisibility profileVisibility) {
+        return profileVisibility.equals(ProfileVisibility.PUBLIC) || profileVisibility.equals(ProfileVisibility.FRIENDS_ONLY);
+    }
+
+    public boolean canSeeProgressAsFriends() {
+        return canSeeAsFriends(progress);
+    }
+
+    public boolean canSeeAchievementsAsNotFriends() {
+        return canSeeAsNotFriends(achievements);
+    }
+
+    public boolean canSeeAsNotFriends(ProfileVisibility profileVisibility) {
+        return profileVisibility.equals(ProfileVisibility.PUBLIC);
+    }
+
+    public boolean canSeeStatisticsAsNotFriends() {
+        return canSeeAsNotFriends(statistics);
+    }
+
+    public boolean canSeeProgressAsNotFriends() {
+        return canSeeAsNotFriends(progress);
+    }
 }

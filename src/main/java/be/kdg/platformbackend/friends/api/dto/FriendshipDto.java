@@ -6,7 +6,6 @@ import be.kdg.platformbackend.user.api.dto.UserDto;
 import be.kdg.platformbackend.user.domain.User;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 public record FriendshipDto (FriendshipId friendshipId, UserDto userA, UserDto userB, LocalDateTime createdAt) {
     public static FriendshipDto from(Friendship friendship, User userA, User userB){

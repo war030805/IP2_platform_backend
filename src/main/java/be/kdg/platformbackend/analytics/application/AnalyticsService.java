@@ -4,11 +4,8 @@ import be.kdg.platformbackend.analytics.api.dto.GamePurchaseActivityDto;
 import be.kdg.platformbackend.analytics.api.dto.UserActivityDto;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.config.messaging.PlatformMessagingProperties;
 import be.kdg.platformbackend.shared.infrastructure.messaging.RabbitMqMessagePublisher;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

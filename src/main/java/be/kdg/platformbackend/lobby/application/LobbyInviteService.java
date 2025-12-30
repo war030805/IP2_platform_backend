@@ -6,8 +6,8 @@ import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
+import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
@@ -20,15 +20,15 @@ import java.util.List;
 @Transactional
 public class LobbyInviteService {
     private final LobbyInviteRepository lobbyInviteRepository;
-    private final FacadeUserService userService;
+    private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final LobbyRepository lobbyRepository;
     private final FacadeGamesService gamesService;
 
     private final NotificationService notificationService;
 
-    public LobbyInviteService(LobbyInviteRepository lobbyInviteRepository, FacadeUserService userService, LobbyRepository lobbyRepository, FacadeGamesService gamesService, NotificationService notificationService) {
+    public LobbyInviteService(LobbyInviteRepository lobbyInviteRepository, FacadeFindByIdOptionalUserService findByIdOptionalUserService, LobbyRepository lobbyRepository, FacadeGamesService gamesService, NotificationService notificationService) {
         this.lobbyInviteRepository = lobbyInviteRepository;
-        this.userService = userService;
+        this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.lobbyRepository = lobbyRepository;
         this.gamesService = gamesService;
         this.notificationService = notificationService;
@@ -36,10 +36,10 @@ public class LobbyInviteService {
 
 
     public LobbyInviteDto addLobbyInvite(UserId inviterId, UserId invitedId, LobbyId lobbyId) {
-        var inviter=userService.findByIdOptional(inviterId)
+        var inviter= findByIdOptionalUserService.findByIdOptional(inviterId)
                 .orElseThrow(inviterId::notFound);
 
-        var invited=userService.findByIdOptional(invitedId)
+        var invited= findByIdOptionalUserService.findByIdOptional(invitedId)
                 .orElseThrow(invitedId::notFound);
 
         var lobby=lobbyRepository.findById(lobbyId)
@@ -63,7 +63,7 @@ public class LobbyInviteService {
     }
 
     public List<LobbyInviteDto> getLobbyInvitesOfLast10Seconds(UserId userId) {
-        userService.findByIdOptional(userId)
+        findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
         List<LobbyInvite> lobbyInvites= lobbyInviteRepository.
@@ -77,7 +77,7 @@ public class LobbyInviteService {
                     var game= gamesService.findGameByIdOptional(lobby.getGameId())
                             .orElseThrow(lobby.getGameId()::notFound);
 
-                    var inviter= userService.findByIdOptional(l.getInviterId())
+                    var inviter= findByIdOptionalUserService.findByIdOptional(l.getInviterId())
                             .orElseThrow(l.getInviterId()::notFound);
 
                     return new LobbyInviteDto(inviter.getDisplayName(), lobby.getId().id(), game.getName(), l.getId().id());
