@@ -1,21 +1,19 @@
 package be.kdg.platformbackend.analytics.application;
 
-import be.kdg.platformbackend.analytics.api.dto.GamePurchaseActivityDto;
-import be.kdg.platformbackend.analytics.api.dto.GameSessionActivityDto;
-import be.kdg.platformbackend.analytics.api.dto.UserActivityDto;
-import be.kdg.platformbackend.shared.application.FacadeGameStatsAnalyticsSercice;
-import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
-import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
+import be.kdg.platformbackend.analytics.api.dto.*;
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.FriendRequestStatus;
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.LobbyInviteStatus;
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.SocialAnalyticType;
+import be.kdg.platformbackend.shared.application.*;
 import be.kdg.platformbackend.shared.config.messaging.PlatformMessagingProperties;
 import be.kdg.platformbackend.shared.infrastructure.messaging.RabbitMqMessagePublisher;
-import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 @Service
-public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopAnalyticsService, FacadeGameStatsAnalyticsSercice {
+public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopAnalyticsService, FacadeGameStatsAnalyticsSercice, FacadeLobbyInviteAnalyticsService, FacadeFriendRequestAnalyticsService {
     private final RabbitMqMessagePublisher rabbitMqMessagePublisher;
     private final PlatformMessagingProperties messageProperties;
 
@@ -53,7 +51,8 @@ public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopA
     }
 
 
-    public void sendGameStatsToAnalyticsPlatform(String userId , String gameId, String gameName, String sessionId, GameSessionStatus gameSessionStatus, LocalDateTime starttime, LocalDateTime endtime) {
+    @Override
+    public void sendGameStatsToAnalyticsPlatform(String userId, String gameId, String gameName, String sessionId, GameSessionStatus gameSessionStatus, LocalDateTime starttime, LocalDateTime endtime) {
         if (userId == null) {
             throw new IllegalArgumentException("User ID cannot be null");
         }
@@ -68,5 +67,32 @@ public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopA
                 messageProperties.getGameStats().getExchange(),
                 messageProperties.getGameStats().getKey(),
                 dto);
+    }
+
+    @Override
+    public void sendLobbyInviteStatsToAnalyticsPlatform(String lobbyInviteId, LocalDateTime timestamp, LobbyInviteStatus lobbyInviteStatus, SocialAnalyticType socialAnalyticType) {
+        if (lobbyInviteId == null) {
+            throw new IllegalArgumentException("lobbyInviteId is null");
+        }
+        LobbyInviteActivityDto dto = new LobbyInviteActivityDto(lobbyInviteId, timestamp, lobbyInviteStatus, socialAnalyticType);
+        rabbitMqMessagePublisher.publish(
+                messageProperties.getSocialAnalytics().getExchange(),
+                messageProperties.getSocialAnalytics().getLobbyInvite().getKey(),
+                dto
+        );
+    }
+
+    @Override
+    public void sendFriendRequestStatsToAnalyticsPlatform(String friendRequestId, LocalDateTime timestamp, FriendRequestStatus status, SocialAnalyticType socialAnalyticType) {
+        if (friendRequestId == null) {
+            throw new IllegalArgumentException("friendRequestId is null");
+        }
+        FriendRequestActivityDto dto = new FriendRequestActivityDto(friendRequestId,timestamp,status,socialAnalyticType);
+        rabbitMqMessagePublisher.publish(
+                messageProperties.getSocialAnalytics().getExchange(),
+                messageProperties.getSocialAnalytics().getFriendRequest().getKey(),
+                dto
+        );
+
     }
 }
