@@ -8,10 +8,7 @@ import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInvite;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
-import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
-import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.FacadeLobbyService;
-import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
+import be.kdg.platformbackend.shared.application.*;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
@@ -301,7 +298,7 @@ public class LobbyService implements FacadeLobbyService {
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        userService.findByIdOptional(fromToken)
+        findByIdOptionalUserService.findByIdOptional(fromToken)
                 .orElseThrow(fromToken::notFound);
 
         lobby.addBot();
@@ -313,7 +310,7 @@ public class LobbyService implements FacadeLobbyService {
         var lobby= lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
-        userService.findByIdOptional(fromToken)
+        findByIdOptionalUserService.findByIdOptional(fromToken)
                 .orElseThrow(fromToken::notFound);
 
         lobby.removeBot();
