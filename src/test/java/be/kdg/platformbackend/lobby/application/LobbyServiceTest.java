@@ -327,7 +327,7 @@ class LobbyServiceTest {
         void shouldAddBotSuccessfully() {
             // Arrange
             when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+            when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
             // Act
             sut.addBotToLobby(lobbyId, userId);
 
@@ -340,7 +340,7 @@ class LobbyServiceTest {
         void shouldRemoveBotSuccessfully() {
             // Arrange
             when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+            when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
             // Act
             sut.removeBotFromLobby(lobbyId, userId);
 
@@ -364,7 +364,7 @@ class LobbyServiceTest {
         void addBotShouldThrowExceptionWhenUserNotFound() {
             // Arrange
             when(lobbyRepository.findById(lobbyId)).thenReturn(Optional.of(lobby));
-            when(userService.findByIdOptional(userId)).thenReturn(Optional.empty());
+            when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThrows(NotFoundException.class, () ->
