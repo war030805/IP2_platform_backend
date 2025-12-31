@@ -1,17 +1,21 @@
 package be.kdg.platformbackend.analytics.application;
 
 import be.kdg.platformbackend.analytics.api.dto.GamePurchaseActivityDto;
+import be.kdg.platformbackend.analytics.api.dto.GameSessionActivityDto;
 import be.kdg.platformbackend.analytics.api.dto.UserActivityDto;
+import be.kdg.platformbackend.shared.application.FacadeGameStatsAnalyticsSercice;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shared.config.messaging.PlatformMessagingProperties;
 import be.kdg.platformbackend.shared.infrastructure.messaging.RabbitMqMessagePublisher;
+import be.kdg.platformbackend.shop.domain.game.GameStatus;
+import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
 @Service
-public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopAnalyticsService {
+public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopAnalyticsService, FacadeGameStatsAnalyticsSercice {
     private final RabbitMqMessagePublisher rabbitMqMessagePublisher;
     private final PlatformMessagingProperties messageProperties;
 
@@ -28,8 +32,10 @@ public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopA
         } else if (dto.timestamp() == null) {
             throw new IllegalArgumentException("timestamp is null");
         }
-        rabbitMqMessagePublisher.publish(messageProperties.getShopAnalytics().getExchange(),
-                messageProperties.getShopAnalytics().getGameRevenue().getKey(),dto);
+        rabbitMqMessagePublisher.publish(
+                messageProperties.getShopAnalytics().getExchange(),
+                messageProperties.getShopAnalytics().getGameRevenue().getKey(),
+                dto);
     }
 
     @Override
@@ -40,8 +46,27 @@ public class AnalyticsService implements FacadeUserAnalyticsService, FacadeShopA
         } else if (dto.timestamp() == null) {
             throw new IllegalArgumentException("timestamp is null");
         }
-        rabbitMqMessagePublisher.publish(messageProperties.getUserAnalytics().getExchange(),
+        rabbitMqMessagePublisher.publish(
+                messageProperties.getUserAnalytics().getExchange(),
                 messageProperties.getUserAnalytics().getUserActivity().getKey(),
+                dto);
+    }
+
+
+    public void sendGameStatsToAnalyticsPlatform(String userId , String gameId, String gameName, String sessionId, GameSessionStatus gameSessionStatus, LocalDateTime starttime, LocalDateTime endtime) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID cannot be null");
+        }
+        if (gameId == null) {
+            throw new IllegalArgumentException("Game ID cannot be null");
+        }
+        if (sessionId == null) {
+            throw new IllegalArgumentException("Session ID cannot be null");
+        }
+        GameSessionActivityDto dto = new GameSessionActivityDto(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime);
+        rabbitMqMessagePublisher.publish(
+                messageProperties.getGameStats().getExchange(),
+                messageProperties.getGameStats().getKey(),
                 dto);
     }
 }

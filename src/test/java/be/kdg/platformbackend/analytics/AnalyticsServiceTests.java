@@ -1,9 +1,11 @@
 package be.kdg.platformbackend.analytics;
 
 import be.kdg.platformbackend.analytics.api.dto.GamePurchaseActivityDto;
+import be.kdg.platformbackend.analytics.api.dto.GameSessionActivityDto;
 import be.kdg.platformbackend.analytics.api.dto.UserActivityDto;
 import be.kdg.platformbackend.analytics.application.AnalyticsService;
 import be.kdg.platformbackend.shared.infrastructure.messaging.RabbitMqMessagePublisher;
+import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -73,5 +75,81 @@ class AnalyticsServiceTest {
         //Act & Assert
         assertThrows(IllegalArgumentException.class, () -> service.sendPurchaseActivityToAnalyticsPlatform(dto.GameId(), dto.GameName() ,dto.timestamp(), dto.price()));
 
+    }
+
+    @Test
+    void sendGameStatsToAnalyticsPlatform_shouldSendGameSessionActivity() {
+        //Arrange
+        String userId = "user123";
+        String gameId = "game456";
+        String gameName = "Blackjack";
+        String sessionId = "session789";
+        GameSessionStatus gameSessionStatus = GameSessionStatus.COMPLETED;
+        LocalDateTime starttime = LocalDateTime.now().minusHours(1);
+        LocalDateTime endtime = LocalDateTime.now();
+
+        GameSessionActivityDto expectedDto = new GameSessionActivityDto(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime);
+
+        //Act
+        service.sendGameStatsToAnalyticsPlatform(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime);
+
+        //Assert
+        verify(publisher, times(1)).publish(
+                "game_stats",
+                "game.stats",
+                expectedDto
+        );
+    }
+
+    @Test
+    void sendGameStatsToAnalyticsPlatform_shouldNotSendGameStatsIfUserIdIsNull() {
+        //Arrange
+        String userId = null;
+        String gameId = "game456";
+        String gameName = "Blackjack";
+        String sessionId = "session789";
+        GameSessionStatus gameSessionStatus = GameSessionStatus.COMPLETED;
+        LocalDateTime starttime = LocalDateTime.now().minusHours(1);
+        LocalDateTime endtime = LocalDateTime.now();
+
+        //Act & Assert
+        assertThrows(IllegalArgumentException.class, () ->
+                service.sendGameStatsToAnalyticsPlatform(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime
+                )
+        );
+    }
+
+    @Test
+    void sendGameStatsToAnalyticsPlatform_shouldNotSendGameStatsIfGameIdIsNull() {
+        //Arrange
+        String userId = "user123";
+        String gameId = null;
+        String gameName = "Blackjack";
+        String sessionId = "session789";
+        GameSessionStatus gameSessionStatus = GameSessionStatus.COMPLETED;
+        LocalDateTime starttime = LocalDateTime.now().minusHours(1);
+        LocalDateTime endtime = LocalDateTime.now();
+
+        //Act & Assert
+        assertThrows(IllegalArgumentException.class, () ->
+                service.sendGameStatsToAnalyticsPlatform(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime)
+        );
+    }
+
+    @Test
+    void sendGameStatsToAnalyticsPlatform_shouldNotSendGameStatsIfSessionIdIsNull() {
+        //Arrange
+        String userId = "user123";
+        String gameId = "game456";
+        String gameName = "Blackjack";
+        String sessionId = null;
+        GameSessionStatus gameSessionStatus = GameSessionStatus.COMPLETED;
+        LocalDateTime starttime = LocalDateTime.now().minusHours(1);
+        LocalDateTime endtime = LocalDateTime.now();
+
+        //Act & Assert
+        assertThrows(IllegalArgumentException.class, () ->
+                service.sendGameStatsToAnalyticsPlatform(userId, gameId, gameName, sessionId, gameSessionStatus, starttime, endtime)
+        );
     }
 }

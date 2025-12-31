@@ -26,6 +26,16 @@ public class RabbitMQTopology {
     }
 
     @Bean
+    TopicExchange gameStatsExchange() {
+        return new TopicExchange(messagingProperties.getGameStats().getExchange());
+    }
+
+    @Bean
+    TopicExchange socialAnalyticsExchange() {
+        return new TopicExchange(messagingProperties.getSocialAnalytics().getExchange());
+    }
+
+    @Bean
     Queue achievementQueue() {
         return new Queue(messagingProperties.getAchievements().getQueue(), true);
     }
@@ -81,5 +91,41 @@ public class RabbitMQTopology {
         return BindingBuilder.bind(gameSessionQueue())
                 .to(platformExchange())
                 .with(messagingProperties.getGameSession().getKey());
+    }
+
+    @Bean
+    Queue gameStatsQueue() {
+        return new Queue(messagingProperties.getGameStats().getQueue(), true);
+    }
+
+    @Bean
+    Binding gameStatsBinding() {
+        return BindingBuilder.bind(gameStatsQueue())
+                .to(gameStatsExchange())
+                .with(messagingProperties.getGameStats().getKey());
+    }
+
+    @Bean
+    Queue friendRequestQueue() {
+        return new Queue(messagingProperties.getSocialAnalytics().getFriendRequest().getQueue(), true);
+    }
+
+    @Bean
+    Binding friendRequestBinding() {
+        return BindingBuilder.bind(friendRequestQueue())
+                .to(socialAnalyticsExchange())
+                .with(messagingProperties.getSocialAnalytics().getFriendRequest().getKey());
+    }
+
+    @Bean
+    Queue lobbyInviteQueue() {
+        return new Queue(messagingProperties.getSocialAnalytics().getLobbyInvite().getQueue(), true);
+    }
+
+    @Bean
+    Binding lobbyInviteBinding() {
+        return BindingBuilder.bind(lobbyInviteQueue())
+                .to(socialAnalyticsExchange())
+                .with(messagingProperties.getSocialAnalytics().getLobbyInvite().getKey());
     }
 }

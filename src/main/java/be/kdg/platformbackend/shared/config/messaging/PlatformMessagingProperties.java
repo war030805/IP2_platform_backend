@@ -17,6 +17,9 @@ public class PlatformMessagingProperties {
     private ShopAnalytics shopAnalytics;
     private GameRegistration gameRegistration;
     private GameSession gameSession;
+    private GameStats gameStats;
+    private SocialAnalytics socialAnalytics;
+
 
     @Getter
     @Setter
@@ -70,6 +73,36 @@ public class PlatformMessagingProperties {
     @Getter
     @Setter
     public static class GameSession{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class GameStats{
+        private String exchange;
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class SocialAnalytics{
+        private String exchange;
+        private FriendRequest friendRequest;
+        private LobbyInvite lobbyInvite;
+    }
+
+    @Getter
+    @Setter
+    public static class FriendRequest{
+        private String key;
+        private String queue;
+    }
+
+    @Getter
+    @Setter
+    public static class LobbyInvite{
         private String key;
         private String queue;
     }
