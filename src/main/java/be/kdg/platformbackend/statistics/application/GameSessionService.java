@@ -2,6 +2,7 @@ package be.kdg.platformbackend.statistics.application;
 
 import be.kdg.platformbackend.shared.api.dto.GameSessionRegisterDto;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
+import be.kdg.platformbackend.shared.application.FacadeGameStatsAnalyticsSercice;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -22,11 +23,13 @@ public class GameSessionService {
     private final GameSessionRepository gameSessionRepository;
     private final FacadeGamesService facadeGamesService;
     private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
+    private final FacadeGameStatsAnalyticsSercice gameStatsAnalyticsSercice;
 
-    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeFindByIdOptionalUserService findByIdOptionalUserService) {
+    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeFindByIdOptionalUserService findByIdOptionalUserService,FacadeGameStatsAnalyticsSercice gameStatsAnalyticsSercice) {
         this.gameSessionRepository = gameSessionRepository;
         this.facadeGamesService = facadeGamesService;
         this.findByIdOptionalUserService = findByIdOptionalUserService;
+        this.gameStatsAnalyticsSercice = gameStatsAnalyticsSercice;
     }
 
     public void createGameSession(GameSessionRegisterDto dto) {
@@ -73,6 +76,19 @@ public class GameSessionService {
             gameSession.assignWinner(new UserId(dto.winnerPlayerId()));
         }
 
+        if (dto.gameId() != null && dto.playerIds() != null && !dto.playerIds().isEmpty()) {
+            dto.playerIds().forEach(u ->
+                    gameStatsAnalyticsSercice.sendGameStatsToAnalyticsPlatform(
+                            u.toString(),
+                            dto.gameId().toString(),
+                            dto.gameName(),
+                            dto.gameSessionId().toString(),
+                            dto.status(),
+                            LocalDateTime.parse(dto.startTime()),
+                            LocalDateTime.parse(dto.endTime())
+                    )
+            );
+        }
         gameSessionRepository.save(gameSession);
     }
 }

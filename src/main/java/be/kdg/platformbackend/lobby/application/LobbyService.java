@@ -1,5 +1,7 @@
 package be.kdg.platformbackend.lobby.application;
 
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.LobbyInviteStatus;
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.SocialAnalyticType;
 import be.kdg.platformbackend.library.api.dto.GameStart;
 import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
 import be.kdg.platformbackend.lobby.domain.Lobby;
@@ -33,12 +35,14 @@ public class LobbyService implements FacadeLobbyService {
     private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final FacadeGamesService gamesService;
     private final FacadeUserAnalyticsService userAnalyticsService;
+    private final FacadeLobbyInviteAnalyticsService lobbyInviteAnalyticsService;
     private final RestClient restClient;
 
     private final LobbyEventPublisher lobbyEventPublisher;
 
-    public LobbyService(LobbyRepository lobbies, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeGamesService gamesService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher) {
+    public LobbyService(LobbyRepository lobbies, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeGamesService gamesService, FacadeLobbyInviteAnalyticsService lobbyInviteAnalyticsService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher) {
         this.lobbies = lobbies;
+        this.lobbyInviteAnalyticsService = lobbyInviteAnalyticsService;
         this.lobbyInviteRepository = lobbyInviteRepository;
         this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.gamesService = gamesService;
@@ -86,6 +90,8 @@ public class LobbyService implements FacadeLobbyService {
             if (lobbyInvites.isEmpty()) {
                 throw new LobbyException("you have no invite to the lobby");
             }
+
+            lobbyInviteAnalyticsService.sendLobbyInviteStatsToAnalyticsPlatform(lobbyId.toString(), LocalDateTime.now(), LobbyInviteStatus.ACCEPTED,SocialAnalyticType.LOBBY_INVITE);
         }
 
         lobbyEventPublisher.userJoinedLobby(lobby, user);
@@ -93,6 +99,7 @@ public class LobbyService implements FacadeLobbyService {
         lobby.join(userId);
 
         lobbies.save(lobby);
+
 
 
         return lobby;
