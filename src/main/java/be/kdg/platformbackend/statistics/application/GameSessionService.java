@@ -123,13 +123,22 @@ public class GameSessionService {
 
         double totalHoursPlayed = getGameTimePlayed(sessions);
 
+        double totalHoursPlayedAllGames = getTotalTimePlayedForAllGames(userId);
+
+        double averageHoursPlayed = getAvergageTimePlayed(userId);
+
+        double totalDaysPlayed = getTotalDaysPlayed(userId);
+
         return new GameSessionStatisticDto(
                 totalSessions,
                 wins,
                 losses,
                 draws,
                 lastPlayed.orElse(null),
-                totalHoursPlayed
+                totalHoursPlayed,
+                totalHoursPlayedAllGames,
+                averageHoursPlayed,
+                totalDaysPlayed
         );
     }
 
@@ -206,4 +215,39 @@ public class GameSessionService {
                 )
                 .sum();
     }
+
+    private double getTotalTimePlayedForAllGames(UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + userId + " not found"));
+
+        List<GameSession> sessions = gameSessionRepository.findByParticipantId(userId);
+
+        return getGameTimePlayed(sessions);
+    }
+
+    private double getTotalDaysPlayed(UserId userId) {
+        List<GameSession> allUserSessions =
+                gameSessionRepository.findByParticipantId(userId);
+
+
+        return allUserSessions.stream()
+                .filter(s -> s.getStartTime() != null && s.getEndTime() != null)
+                .map(s -> s.getStartTime().toLocalDate())
+                .distinct()
+                .count();
+    }
+
+    private double getAvergageTimePlayed(UserId userId) {
+
+        List<GameSession> allUserSessions =
+                gameSessionRepository.findByParticipantId(userId);
+
+        double totalHoursAllGames = getGameTimePlayed(allUserSessions);
+
+        double totalPlayDays = getTotalDaysPlayed(userId);
+
+        return totalPlayDays > 0 ? totalHoursAllGames / totalPlayDays : 0.0;
+    }
+
+
 }

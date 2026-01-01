@@ -8,6 +8,9 @@ public record GameSessionStatisticDto(
         int totalLosses,
         int totalDraws,
         LocalDateTime lastPlayed,
-        double totalHoursPlayed
+        double totalHoursPlayed,
+        double totalHoursPlayedAllGames,
+        double averageHoursPlayed,
+        double totalDaysPlayed
 ){
 }
