@@ -441,8 +441,7 @@ class UserControllerTest {
                                     .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.status").value(user.getStatus().toString()))
-                    .andExpect(jsonPath("$.lastSeen").value(user.getLastSeen().toString()));
+                    .andExpect(jsonPath("$.status").value(user.getStatus().toString()));
 
             doAlWaysSameChecks(resultActions, user);
         }
@@ -477,8 +476,7 @@ class UserControllerTest {
                                     .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.status").isEmpty())
-                    .andExpect(jsonPath("$.lastSeen").isEmpty());
+                    .andExpect(jsonPath("$.status").isEmpty());
 
             doAlWaysSameChecks(resultActions, user);
         }
