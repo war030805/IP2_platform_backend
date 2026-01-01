@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface UserAchievementRepository {
 
     Optional<List<UserAchievement>> findAllUserAchievementsByGameAndUser(GameId gameId, UserId userId);
+
+    int countAllByUserIdAndGameId(UserId userId, GameId gameId);
 }

@@ -1,8 +1,10 @@
 package be.kdg.platformbackend.statistics.application;
 
 import be.kdg.platformbackend.shared.api.dto.GameSessionRegisterDto;
+import be.kdg.platformbackend.shared.application.FacadeAchievementService;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserAchievementService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.api.dto.GameSessionStatisticDto;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -26,11 +29,15 @@ public class GameSessionService {
     private final GameSessionRepository gameSessionRepository;
     private final FacadeGamesService facadeGamesService;
     private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
+    private final FacadeAchievementService achievementService ;
+    private final FacadeUserAchievementService userAchievementService;
 
-    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeFindByIdOptionalUserService findByIdOptionalUserService) {
+    public GameSessionService(GameSessionRepository gameSessionRepository, FacadeGamesService facadeGamesService, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeAchievementService achievementService, FacadeUserAchievementService userAchievementService) {
         this.gameSessionRepository = gameSessionRepository;
         this.facadeGamesService = facadeGamesService;
         this.findByIdOptionalUserService = findByIdOptionalUserService;
+        this.achievementService = achievementService;
+        this.userAchievementService = userAchievementService;
     }
 
     public void createGameSession(GameSessionRegisterDto dto) {
@@ -109,14 +116,59 @@ public class GameSessionService {
     }
 
     public StatisticSummaryDto getStatisticsSummary(UserId userId) {
+        // 1. Validatie
         findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User " + userId.id() + " not found"));
+
+        // 2. Data ophalen
         List<GameSession> sessions = gameSessionRepository.findByParticipantId(userId);
-        Set<GameId> uniqueGames = new HashSet<>();
-        for (GameSession session : sessions) {
-            uniqueGames.add(session.getGameId());
-        }
-        return null;
-//        return new StatisticSummaryDto(sessions.size(), uniqueGames.size());
+
+        // Groepeer sessies per game om berekeningen per spel makkelijker te maken
+        Map<GameId, List<GameSession>> sessionsByGame = sessions.stream()
+                .collect(Collectors.groupingBy(GameSession::getGameId));
+
+        // 3. Berekeningen per game (voor de List<GameStatisticDto>)
+        List<StatisticSummaryDto.GameStatisticDto> gameStatistics = sessionsByGame.entrySet().stream()
+                .map(entry -> {
+                    GameId gameId = entry.getKey();
+                    List<GameSession> gameSessions = entry.getValue();
+
+                    // Voorbeeld: bereken laatste speeldatum en totaal uren voor dit spel
+                    String lastPlayed = gameSessions.stream()
+                            .map(GameSession::getEndTime)
+                            .max(LocalDateTime::compareTo)
+                            .map(LocalDateTime::toString)
+                            .orElse("Never");
+
+                    // Hier zou je idealiter een AchievementService aanroepen
+                    int unlocked = userAchievementService.getTotalAchievementsByUserAndGameId(userId, gameId);
+                    int totalCount = achievementService.getTotalCount(gameId);
+                    int completion = totalCount > 0 ? (unlocked * 100 / totalCount) : 0;
+
+                    return new StatisticSummaryDto.GameStatisticDto(
+                            gameId.id().toString(),
+                            completion,
+                            lastPlayed,
+                            totalCount,
+                            unlocked
+                    );
+                })
+                .toList();
+
+        // 4. Totale aggregatie
+        int totalHoursPlayed = sessions.stream()
+                .mapToInt(s -> (int) Duration.between(s.getStartTime(), s.getEndTime()).toHours())
+                .sum();
+
+        int totalUnlocked = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::unlockedAchievements).sum();
+        int totalAchievements = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::totalAchievements).sum();
+
+        return new StatisticSummaryDto(
+                sessions.size(),
+                totalHoursPlayed,
+                totalUnlocked,
+                totalAchievements,
+                gameStatistics
+        );
     }
 }
