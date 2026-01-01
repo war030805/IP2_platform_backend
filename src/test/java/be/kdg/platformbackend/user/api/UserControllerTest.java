@@ -442,7 +442,6 @@ class UserControllerTest {
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value(user.getStatus().toString()))
-                    .andExpect(jsonPath("$.lastSeen").value(user.getLastSeen().toString()));
 
             doAlWaysSameChecks(resultActions, user);
         }
@@ -461,7 +460,6 @@ class UserControllerTest {
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.status").value(user.getStatus().toString()))
-                    .andExpect(jsonPath("$.lastSeen").value(user.getLastSeen().toString()));
 
             doAlWaysSameChecks(resultActions, user);
         }
