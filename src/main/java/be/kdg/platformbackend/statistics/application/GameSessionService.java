@@ -8,13 +8,11 @@ import be.kdg.platformbackend.shared.application.FacadeUserAchievementService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.api.dto.GameSessionStatisticDto;
-import be.kdg.platformbackend.statistics.api.dto.GameTimePlayedDto;
 import be.kdg.platformbackend.statistics.api.dto.StatisticSummaryDto;
 import be.kdg.platformbackend.statistics.domain.GameSession;
 import be.kdg.platformbackend.statistics.domain.GameSessionRepository;
 import be.kdg.platformbackend.statistics.domain.SessionId;
 import be.kdg.platformbackend.user.domain.UserId;
-import org.springframework.security.config.annotation.web.PortMapperDsl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -93,40 +91,46 @@ public class GameSessionService {
 
     public double getTimePlayedPerGameForUser(UserId userId, UUID gameId) {
         findByIdOptionalUserService.findByIdOptional(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User " + userId + " not found"));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User " + userId + " not found"));
 
-        List<GameSession> sessions = gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), userId);
+        List<GameSession> sessions =
+                gameSessionRepository.findByGameIdAndParticipantId(
+                        new GameId(gameId), userId);
 
-        return sessions.stream()
-                .filter(s -> s.getStartTime() != null && s.getEndTime() != null)
-                .mapToDouble(s -> Duration.between(s.getStartTime(),s.getEndTime()).toMinutes() / 60.0)
-                .sum();
+        return getGameTimePlayed(sessions);
     }
 
     public GameSessionStatisticDto getGameSessionStatistics(UUID gameId, UserId userId) {
-        List<GameSession> sessions = gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), userId);
+        List<GameSession> sessions =
+                gameSessionRepository.findByGameIdAndParticipantId(
+                        new GameId(gameId), userId);
 
         int totalSessions = sessions.size();
         int wins = 0, draws = 0;
 
-        double totalHoursPlayed = 0.0;
-
         for (GameSession session : sessions) {
             if (session.getWinnerId() == null) draws++;
             else if (session.getWinnerId().equals(userId)) wins++;
-
-            if (session.getStartTime() != null && session.getEndTime() != null) {
-                totalHoursPlayed += Duration.between(session.getStartTime(), session.getEndTime()).toMinutes() / 60.0;
-            }
         }
 
         int losses = totalSessions - wins - draws;
 
         Optional<LocalDateTime> lastPlayed = sessions.stream()
                 .map(GameSession::getEndTime)
+                .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
 
-        return new GameSessionStatisticDto(totalSessions, wins, losses, draws, lastPlayed.orElse(null), totalHoursPlayed);
+        double totalHoursPlayed = getGameTimePlayed(sessions);
+
+        return new GameSessionStatisticDto(
+                totalSessions,
+                wins,
+                losses,
+                draws,
+                lastPlayed.orElse(null),
+                totalHoursPlayed
+        );
     }
 
     public StatisticSummaryDto getStatisticsSummary(UserId userId) {
@@ -191,5 +195,15 @@ public class GameSessionService {
                 new GameId(gameId)).orElseThrow(()
                 -> new IllegalArgumentException("GameId " + gameId + " not found"));
         return game.getName();
+    }
+
+    private double getGameTimePlayed(List<GameSession> sessions) {
+        return sessions.stream()
+                .filter(s -> s.getStartTime() != null && s.getEndTime() != null)
+                .mapToDouble(s ->
+                        Duration.between(s.getStartTime(), s.getEndTime())
+                                .toMinutes() / 60.0
+                )
+                .sum();
     }
 }

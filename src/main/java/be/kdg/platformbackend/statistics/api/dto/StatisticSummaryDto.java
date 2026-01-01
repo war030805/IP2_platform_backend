@@ -3,18 +3,17 @@ package be.kdg.platformbackend.statistics.api.dto;
 import java.util.List;
 
 public record StatisticSummaryDto(
-        int totalSessions,
+        int totalGames,
         int totalHoursPlayed,
-        int totalUnlockedAchievements,
+        int totalAchievementsUnlocked,
         int totalAchievements,
-        List<GameStatisticDto> gameStatistics
-){
-
-    public record GameStatisticDto(String gameId,
-                                   int completionPercentage,
-                                   String lastPlayed,
-                                   int totalAchievements,
-                                   int unlockedAchievements
-    ) {
-    }
+        List<GameStatisticDto> games
+) {
+    public record GameStatisticDto(
+            String gameId,
+            int completion,
+            String lastPlayed,
+            int totalAchievements,
+            int unlockedAchievements
+    ) {}
 }
