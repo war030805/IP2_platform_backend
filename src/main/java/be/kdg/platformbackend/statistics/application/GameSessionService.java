@@ -121,24 +121,12 @@ public class GameSessionService {
                 .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
 
-        double totalHoursPlayed = getGameTimePlayed(sessions);
-
-        double totalHoursPlayedAllGames = getTotalTimePlayedForAllGames(userId);
-
-        double averageHoursPlayed = getAvergageTimePlayed(userId);
-
-        double totalDaysPlayed = getTotalDaysPlayed(userId);
-
         return new GameSessionStatisticDto(
                 totalSessions,
                 wins,
                 losses,
                 draws,
-                lastPlayed.orElse(null),
-                totalHoursPlayed,
-                totalHoursPlayedAllGames,
-                averageHoursPlayed,
-                totalDaysPlayed
+                lastPlayed.orElse(null)
         );
     }
 
@@ -190,12 +178,22 @@ public class GameSessionService {
         int totalUnlocked = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::unlockedAchievements).sum();
         int totalAchievements = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::totalAchievements).sum();
 
+        double totalHoursPlayedAllGames = getTotalTimePlayedForAllGames(userId);
+
+        double averageHoursPlayed = getAvergageTimePlayed(userId);
+
+        double totalDaysPlayed = getTotalDaysPlayed(userId);
+
         return new StatisticSummaryDto(
                 sessions.size(),
                 totalHoursPlayed,
                 totalUnlocked,
                 totalAchievements,
-                gameStatistics
+                gameStatistics,
+                totalHoursPlayedAllGames,
+                averageHoursPlayed,
+                totalDaysPlayed
+
         );
     }
 

@@ -7,7 +7,10 @@ public record StatisticSummaryDto(
         int totalHoursPlayed,
         int totalAchievementsUnlocked,
         int totalAchievements,
-        List<GameStatisticDto> games
+        List<GameStatisticDto> games,
+        double totalHoursPlayedAllGames,
+        double averageHoursPlayed,
+        double totalDaysPlayed
 ) {
     public record GameStatisticDto(
             String gameId,
