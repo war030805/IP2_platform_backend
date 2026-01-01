@@ -67,7 +67,7 @@ class UserServiceUnitTests {
         when(userRepository.findById(userId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> sut.findById(userId)); // NotFoundException
+        assertThrows(RuntimeException.class, () -> sut.findById(userId));
         verify(userRepository, times(1)).findById(userId);
     }
 

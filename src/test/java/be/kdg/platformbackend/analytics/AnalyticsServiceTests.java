@@ -260,8 +260,8 @@ class AnalyticsServiceTest {
 
         //Assert
         verify(publisher, times(1)).publish(
-                "social_analytics",  // Replace with actual exchange value
-                "social.lobby_invite",      // Replace with actual key value
+                "social_analytics",
+                "social.lobby_invite",
                 expectedDto
         );
     }
