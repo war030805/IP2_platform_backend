@@ -76,14 +76,19 @@ public class GameSessionService {
             gameSession.assignWinner(new UserId(dto.winnerPlayerId()));
         }
 
-        dto.playerIds().forEach(u ->
-            gameStatsAnalyticsSercice.sendGameStatsToAnalyticsPlatform(u.toString()
-                    ,dto.gameId().toString()
-                    , dto.gameName()
-                    , dto.gameSessionId().toString()
-                    ,dto.status(),LocalDateTime.parse(dto.startTime())
-                    ,LocalDateTime.parse(dto.endTime()))
-        );
+        if (dto.gameId() != null && dto.playerIds() != null && !dto.playerIds().isEmpty()) {
+            dto.playerIds().forEach(u ->
+                    gameStatsAnalyticsSercice.sendGameStatsToAnalyticsPlatform(
+                            u.toString(),
+                            dto.gameId().toString(),
+                            dto.gameName(),
+                            dto.gameSessionId().toString(),
+                            dto.status(),
+                            LocalDateTime.parse(dto.startTime()),
+                            LocalDateTime.parse(dto.endTime())
+                    )
+            );
+        }
         gameSessionRepository.save(gameSession);
     }
 }
