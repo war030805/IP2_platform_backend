@@ -138,6 +138,11 @@ public class GameSessionService {
                 .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
 
+        double winPercentage =
+                totalSessions > 0
+                        ? (wins * 100.0) / totalSessions
+                        : 0.0;
+
         double totalHoursPlayed = getGameTimePlayed(sessions);
 
         return new GameSessionStatisticDto(
@@ -146,6 +151,7 @@ public class GameSessionService {
                 losses,
                 draws,
                 lastPlayed.orElse(null),
+                winPercentage,
                 totalHoursPlayed
         );
     }
@@ -192,6 +198,8 @@ public class GameSessionService {
         double totalHoursPlayed = sessions.stream()
                 .mapToDouble(s -> Duration.between(s.getStartTime(), s.getEndTime()).toMinutes() / 60.0)
                 .sum();
+        // hoogste winrate game ophalen
+        StatisticSummaryDto.GameWinLossDto highestWinLossGame = getHighestWinLossGame(userId, sessionsByGame);
 
         int totalUnlocked = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::unlockedAchievements).sum();
         int totalAchievements = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::totalAchievements).sum();
@@ -210,7 +218,8 @@ public class GameSessionService {
                 gameStatistics,
                 totalHoursPlayedAllGames,
                 averageHoursPlayed,
-                totalDaysPlayed
+                totalDaysPlayed,
+                highestWinLossGame
 
         );
     }
@@ -265,5 +274,41 @@ public class GameSessionService {
         return totalPlayDays > 0 ? totalHoursAllGames / totalPlayDays : 0.0;
     }
 
+    private StatisticSummaryDto.GameWinLossDto getHighestWinLossGame(
+            UserId userId,
+            Map<GameId, List<GameSession>> sessionsByGame
+    ) {
+        return sessionsByGame.entrySet().stream()
+                .map(entry -> {
+                    GameId gameId = entry.getKey();
+                    List<GameSession> gameSessions = entry.getValue();
 
+                    int wins = 0;
+                    int losses = 0;
+
+                    for (GameSession s : gameSessions) {
+                        if (s.getWinnerId() != null) {
+                            if (s.getWinnerId().equals(userId)) {
+                                wins++;
+                            } else {
+                                losses++;
+                            }
+                        }
+                    }
+
+                    double ratio = losses > 0 ? (double) wins / losses : wins;
+
+                    String gameName = facadeGamesService.findGameByIdOptional(gameId)
+                            .map(Game::getName)
+                            .orElse("Unknown");
+
+                    return new StatisticSummaryDto.GameWinLossDto(
+                            gameId.id().toString(),
+                            gameName,
+                            ratio
+                    );
+                })
+                .max(Comparator.comparingDouble(StatisticSummaryDto.GameWinLossDto::winLossRatio))
+                .orElse(null);
+    }
 }
