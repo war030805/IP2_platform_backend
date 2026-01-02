@@ -103,7 +103,8 @@ public class UserServiceTest {
                 List.of(ownedGame),
                 new HashSet<>(),
                 new ProfileVisibilitySettings(userId),
-                NotificationPreference.NONE
+                NotificationPreference.NONE,
+                List.of()
         );
         int newHours = 50;
 
@@ -164,7 +165,8 @@ public class UserServiceTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 favorites,
-                new ProfileVisibilitySettings(userId), NotificationPreference.NONE
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE,
+                List.of()
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -191,7 +193,8 @@ public class UserServiceTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 favorites,
-                new ProfileVisibilitySettings(userId), NotificationPreference.NONE
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE,
+                List.of()
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));

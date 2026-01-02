@@ -173,7 +173,8 @@ public class TestHelper {
                 List.of(),
                 Set.of(),
                 new ProfileVisibilitySettings(userId, statistics, achievements, progression),
-                NotificationPreference.NONE
+                NotificationPreference.NONE,
+                List.of()
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
