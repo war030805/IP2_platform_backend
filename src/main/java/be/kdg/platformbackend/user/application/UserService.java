@@ -28,7 +28,7 @@ public class UserService implements FacadeUserService {
 
     public UserService(
             UserRepository users,
-            FacadeFriendshipService friendshipService //lazy omdat anders hebben we een loop hebben
+            FacadeFriendshipService friendshipService
     ) {
         this.users = users;
         this.friendshipService = friendshipService;
