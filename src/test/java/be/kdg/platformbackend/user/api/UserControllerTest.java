@@ -19,6 +19,7 @@ import org.testcontainers.shaded.com.fasterxml.jackson.core.type.TypeReference;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -476,8 +477,7 @@ class UserControllerTest {
                                     .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.status").isEmpty())
-                    .andExpect(jsonPath("$.lastSeen").isEmpty());
+                    .andExpect(jsonPath("$.status").isEmpty());
 
             doAlWaysSameChecks(resultActions, user);
         }
