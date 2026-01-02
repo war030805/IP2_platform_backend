@@ -23,5 +23,5 @@ public interface JpaUserAchievementRepository extends JpaRepository<JpaUserAchie
                 WHERE ua.id.userId = :userId
                   AND a.game.id = :gameId
             """)
-    int countByUserIdAndGameId(UUID id, UUID id1);
+    int countByUserIdAndGameId(UUID userId, UUID gameId);
 }

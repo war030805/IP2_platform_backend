@@ -29,6 +29,11 @@ public class AchievementService implements FacadeAchievementService {
         return achievementsRepository.findAchievementByNameAndDescriptionOptional(name, description);
     }
 
+    @Override
+    public Optional<Achievement> findOptionalAchievementById(AchievementId achievementId) {
+        return achievementsRepository.findByAchievementId(achievementId);
+    }
+
     public Achievement getAchievementById(AchievementId achievementId) {
         return achievementsRepository.findByAchievementId(achievementId)
                 .orElseThrow(achievementId::notFound);

@@ -45,7 +45,7 @@ public class GamesService implements FacadeGamesService {
                 .toList();
     }
 
-
+    @Override
     public List<Game> getAllGamesByIds(List<GameId> gamesIds) {
         return games.findByAllIds(gamesIds);
     }

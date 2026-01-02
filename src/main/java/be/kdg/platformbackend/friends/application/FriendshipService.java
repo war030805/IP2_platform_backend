@@ -1,5 +1,7 @@
 package be.kdg.platformbackend.friends.application;
 
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.FriendRequestStatus;
+import be.kdg.platformbackend.analytics.domain.socialAnalytics.SocialAnalyticType;
 import be.kdg.platformbackend.friends.api.dto.FriendRequestDto;
 import be.kdg.platformbackend.friends.api.dto.FriendshipDto;
 import be.kdg.platformbackend.friends.domain.FriendRequest;
@@ -9,6 +11,7 @@ import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.friends.domain.id.FriendRequestId;
 import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
+import be.kdg.platformbackend.shared.application.FacadeFriendRequestAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
@@ -31,12 +34,14 @@ public class FriendshipService implements FacadeFriendshipService {
     private final FriendRequestRepository friendRequestRepository;
     private final FacadeFindByIdOptionalUserService findByIdOptionalUserService;
     private final NotificationService notificationService;
+    private final FacadeFriendRequestAnalyticsService facadeFriendRequestAnalyticsService;
 
-    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, FacadeFindByIdOptionalUserService findByIdOptionalUserService, NotificationService notificationService) {
+    public FriendshipService(FriendshipRepository friendshipRepository, FriendRequestRepository friendRequestRepository, FacadeFindByIdOptionalUserService findByIdOptionalUserService, NotificationService notificationService, FacadeFriendRequestAnalyticsService facadeFriendRequestAnalyticsService) {
         this.friendshipRepository = friendshipRepository;
         this.friendRequestRepository = friendRequestRepository;
         this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.notificationService = notificationService;
+        this.facadeFriendRequestAnalyticsService = facadeFriendRequestAnalyticsService;
     }
 
     public List<FriendshipDto> getFriendshipsFromUser(UserId userId) {
@@ -134,6 +139,7 @@ public class FriendshipService implements FacadeFriendshipService {
 
             notificationService.acceptedFriendship(sender, receiver);
 
+            facadeFriendRequestAnalyticsService.sendFriendRequestStatsToAnalyticsPlatform(friendRequestId.toString(),LocalDateTime.now(), FriendRequestStatus.ACCEPTED, SocialAnalyticType.FRIEND_REQUEST);
             return FriendshipDto.from(friend, sender, receiver);
         } else {
             throw new UnauthorizedRequestException("User is not receiver of message.");
@@ -145,6 +151,7 @@ public class FriendshipService implements FacadeFriendshipService {
 
         if(request.getReceiver().equals(userId)) {
             friendRequestRepository.deleteRequest(request.getId());
+            facadeFriendRequestAnalyticsService.sendFriendRequestStatsToAnalyticsPlatform(friendRequestId.toString(),LocalDateTime.now(), FriendRequestStatus.REJECTED, SocialAnalyticType.FRIEND_REQUEST);
         } else {
             throw new UnauthorizedRequestException("User is not receiver of message.");
         }

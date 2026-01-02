@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
@@ -172,5 +173,15 @@ public class UserService implements FacadeUserService {
 
         user.subtractPoints(points);
         users.save(user);
+    }
+
+    @Override
+    public List<GameId> getOwnedGamesForUser(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        return user.getOwnedGames().stream()
+                .map(OwnedGame::getGameId)
+                .toList();
     }
 }
