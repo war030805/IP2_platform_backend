@@ -5,6 +5,7 @@ import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.application.FacadeFriendRequestAnalyticsService;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
@@ -58,6 +59,9 @@ public class UserServiceTest {
     @Mock
     private NotificationService notificationService;
 
+    @Mock
+    private FacadeGamesService gamesService;
+
     @BeforeEach
     void setUp() {
         var findByIdOptionalUserService= new FindByIdOptionalUserService(
@@ -72,7 +76,8 @@ public class UserServiceTest {
         );
         sut = new UserService(
                 userRepository,
-                friendService
+                friendService,
+                gamesService
         );
     }
 
