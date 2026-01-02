@@ -210,6 +210,8 @@ public class GameSessionService {
 
         double totalDaysPlayed = getTotalDaysPlayed(userId);
 
+        long distinctGamesLast50Sessions = getDistinctGamesPlayedInLast50Sessions(userId);
+
         return new StatisticSummaryDto(
                 sessions.size(),
                 totalHoursPlayed,
@@ -219,7 +221,8 @@ public class GameSessionService {
                 totalHoursPlayedAllGames,
                 averageHoursPlayed,
                 totalDaysPlayed,
-                highestWinLossGame
+                highestWinLossGame,
+                distinctGamesLast50Sessions
 
         );
     }
@@ -310,5 +313,19 @@ public class GameSessionService {
                 })
                 .max(Comparator.comparingDouble(StatisticSummaryDto.GameWinLossDto::winLossRatio))
                 .orElse(null);
+    }
+
+    public long getDistinctGamesPlayedInLast50Sessions(UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User " + userId + " not found"));
+
+        return gameSessionRepository.findByParticipantId(userId).stream()
+                .filter(s -> s.getEndTime() != null) // enkel afgeronde sessies
+                .sorted(Comparator.comparing(GameSession::getEndTime).reversed())
+                .limit(50)
+                .map(GameSession::getGameId)
+                .distinct()
+                .count();
     }
 }
