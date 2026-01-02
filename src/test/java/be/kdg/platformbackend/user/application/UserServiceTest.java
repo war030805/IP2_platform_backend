@@ -5,7 +5,7 @@ import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.application.FacadeFriendRequestAnalyticsService;
-import be.kdg.platformbackend.shared.application.NotificationService;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;

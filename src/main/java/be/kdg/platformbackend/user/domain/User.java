@@ -51,7 +51,7 @@ public class User {
         this.ownedGames=new ArrayList<>(ownedGames);
         this.favouriteGames=new HashSet<>(favouriteGames);
         this.profileVisibilitySettings=profileVisibilitySettings;
-        this.notifications=notifications;
+        this.notifications = (notifications != null) ? new ArrayList<>(notifications) : new ArrayList<>();
     }
 
     public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen, NotificationPreference notificationPreference) {
@@ -94,6 +94,10 @@ public class User {
 
     public boolean wantsToBeMailed(){
         return notificationPreference.equals(NotificationPreference.EMAIL);
+    }
+
+    public boolean wantsToBeNotifiedByPlatform(){
+        return notificationPreference.equals(NotificationPreference.PLATFORM);
     }
 
     public void addAchievementProgress(Achievement achievement, int amount) {

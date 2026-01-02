@@ -2,7 +2,7 @@ package be.kdg.platformbackend.shared.application;
 
 import be.kdg.platformbackend.UnitTestHelper;
 import be.kdg.platformbackend.lobby.domain.Lobby;
-import be.kdg.platformbackend.lobby.domain.LobbyStatus;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;

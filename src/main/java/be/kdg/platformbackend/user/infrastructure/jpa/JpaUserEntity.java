@@ -214,6 +214,23 @@ public class JpaUserEntity {
             this.userSettings = JpaProfileVisibilityEntity.fromDomain(this, user.getProfileVisibilitySettings());
         }
 
-        this.notificationPreference= user.getNotificationPreference();
-    }
+        Map<UUID, JpaNotificationEntity> existingNotifications = this.notifications.stream()
+                .collect(Collectors.toMap(
+                        JpaNotificationEntity::getId,
+                        n -> n
+                ));
+
+        List<JpaNotificationEntity> updatedNotifications = new ArrayList<>();
+        for (var n : user.getNotifications()) {
+            if (existingNotifications.containsKey(n.getNotificationId().id())) {
+                JpaNotificationEntity entity = existingNotifications.get(n.getNotificationId().id());
+                JpaNotificationEntity.fromDomain(n);
+                updatedNotifications.add(entity);
+            } else {
+                updatedNotifications.add(JpaNotificationEntity.fromDomain(n));
+            }
+        }
+
+        this.notifications.clear();
+        this.notifications.addAll(updatedNotifications);    }
 }

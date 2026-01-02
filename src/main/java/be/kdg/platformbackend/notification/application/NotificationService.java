@@ -1,6 +1,8 @@
-package be.kdg.platformbackend.shared.application;
+package be.kdg.platformbackend.notification.application;
 
 import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.notification.domain.Notification;
+import be.kdg.platformbackend.notification.domain.NotificationId;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.user.domain.User;
 import jakarta.mail.MessagingException;
@@ -14,6 +16,7 @@ import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import java.util.List;
+import java.util.UUID;
 
 import static be.kdg.platformbackend.shop.domain.purchase.Purchase.calculateTotalPrice;
 
@@ -57,6 +60,13 @@ public class NotificationService {
                 e.printStackTrace();
             }
         }
+
+        if (user.wantsToBeNotifiedByPlatform()) {
+            sendApplicationMessage(
+                    user,
+                    "You successfully purchased " + games.size() + " game(s)."
+            );
+        }
     }
 
     public void sendFriendRequest(User friendRequestSender, User friendRequestReceiver) {
@@ -82,6 +92,13 @@ public class NotificationService {
             } catch (MessagingException e) {
                 e.printStackTrace();
             }
+        }
+
+        if (friendRequestReceiver.wantsToBeNotifiedByPlatform()) {
+            sendApplicationMessage(
+                    friendRequestReceiver,
+                    friendRequestSender.getDisplayName() + " sent you a friend request."
+            );
         }
     }
 
@@ -109,6 +126,13 @@ public class NotificationService {
             } catch (MessagingException e) {
                 e.printStackTrace();
             }
+        }
+
+        if (friendRequestSender.wantsToBeNotifiedByPlatform()) {
+            sendApplicationMessage(
+                    friendRequestSender,
+                    friendRequestReceiver.getDisplayName() + " accepted your friend request."
+            );
         }
     }
 
@@ -138,5 +162,17 @@ public class NotificationService {
                 log.error(e.getMessage(), e);
             }
         }
+
+        if (invited.wantsToBeNotifiedByPlatform()) {
+            sendApplicationMessage(
+                    invited,
+                    inviter.getDisplayName() + " invited you to play " + game.getName() + "."
+            );
+        }
+    }
+
+    private void sendApplicationMessage(User user, String message){
+        var notification = new Notification(new NotificationId(UUID.randomUUID()),message);
+        user.addNotification(notification);
     }
 }

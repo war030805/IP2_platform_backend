@@ -3,7 +3,7 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
-import be.kdg.platformbackend.shared.application.NotificationService;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
