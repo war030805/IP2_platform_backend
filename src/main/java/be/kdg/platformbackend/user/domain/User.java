@@ -31,7 +31,7 @@ public class User {
     private List<UserAchievement> userAchievements = new ArrayList<>();
     private List<OwnedGame> ownedGames = new ArrayList<>();
     private ProfileVisibilitySettings profileVisibilitySettings;
-    private NotificationPreference notificationPreference=NotificationPreference.EMAIL;
+    private NotificationPreference notificationPreference;
 
     public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings, NotificationPreference notificationPreference) {
         this.id=userId;
@@ -64,7 +64,6 @@ public class User {
         this.profileVisibilitySettings=ProfileVisibilitySettings.defaultSettings(this.getId());
     }
 
-
     public void configureUsername(String username) {
         this.username = username;
     }
@@ -87,6 +86,10 @@ public class User {
     public void heartbeat() {
         setOnline();
         this.lastSeen = LocalDateTime.now();
+    }
+
+    public boolean wantsToBeMailed(){
+        return notificationPreference.equals(NotificationPreference.EMAIL);
     }
 
     public void addAchievementProgress(Achievement achievement, int amount) {

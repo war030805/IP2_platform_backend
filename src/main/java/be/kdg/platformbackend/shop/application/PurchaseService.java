@@ -142,7 +142,7 @@ public class PurchaseService {
 
         purchases.save(purchase);
 
-        notifications.sendPurchaseConfirmation(user.getEmail(), games);
+        notifications.sendPurchaseConfirmation(user, games);
     }
 
     public void handleEvent(Event event) {

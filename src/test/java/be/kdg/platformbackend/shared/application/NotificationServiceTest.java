@@ -1,9 +1,16 @@
 package be.kdg.platformbackend.shared.application;
 
+import be.kdg.platformbackend.UnitTestHelper;
+import be.kdg.platformbackend.lobby.domain.Lobby;
+import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.NotificationPreference;
+import be.kdg.platformbackend.user.domain.User;
+import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.status.UserStatus;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,22 +39,136 @@ class NotificationServiceTest {
 
     @Test
     void sendPurchaseConfirmation_ShouldSendEmail() throws Exception {
-        // Arrange
-        String email = "test@example.com";
+        User user = new User(new UserId(UUID.randomUUID()), "testuser", "test", "test@example.com", "bio", 1, 100,
+                UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
         Game game = new Game(new GameId(UUID.randomUUID()), "Test Game", "desc",
-                "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)),null,
-                "", "",10, 5, List.of());
+                "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)), null,
+                "", "", 10, 5, List.of());
         MimeMessage message = mock(MimeMessage.class);
 
         when(mailSender.createMimeMessage()).thenReturn(message);
         when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>test</html>");
 
-        // Act
-        notificationService.sendPurchaseConfirmation(email, List.of(game));
+        notificationService.sendPurchaseConfirmation(user, List.of(game));
 
-        // Assert
         verify(mailSender).createMimeMessage();
         verify(templateEngine).process(eq("purchase-confirmation"), any(Context.class));
         verify(mailSender).send(message);
+    }
+
+    @Test
+    void sendPurchaseConfirmation_ShouldNotSend_WhenPreferenceNotEmail() {
+        User user = new User(new UserId(UUID.randomUUID()), "testuser", "test", "test@example.com", "bio", 1, 100,
+                UserStatus.OFFLINE, null, NotificationPreference.PLATFORM);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Test Game", "desc",
+                "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)), null,
+                "", "", 10, 5, List.of());
+
+        notificationService.sendPurchaseConfirmation(user, List.of(game));
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
+        verify(templateEngine, never()).process(anyString(), any(Context.class));
+    }
+
+
+    @Test
+    void sendFriendRequest_ShouldSendEmail() throws Exception {
+        User sender = new User(new UserId(UUID.randomUUID()), "sender", "Sender", "sender@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        User receiver = new User(new UserId(UUID.randomUUID()), "receiver", "Receiver", "receiver@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+
+        MimeMessage message = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>friend request</html>");
+
+        notificationService.sendFriendRequest(sender, receiver);
+
+        verify(mailSender).createMimeMessage();
+        verify(templateEngine).process(eq("sent-friend-request"), any(Context.class));
+        verify(mailSender).send(message);
+    }
+
+    @Test
+    void sendFriendRequest_ShouldNotSend_WhenPreferenceNotEmail() {
+        User sender = new User(new UserId(UUID.randomUUID()), "sender", "Sender", "sender@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        User receiver = new User(new UserId(UUID.randomUUID()), "receiver", "Receiver", "receiver@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.NONE);
+
+        notificationService.sendFriendRequest(sender, receiver);
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
+        verify(templateEngine, never()).process(anyString(), any(Context.class));
+    }
+
+    @Test
+    void acceptedFriendship_ShouldSendEmail() throws Exception {
+        User sender = new User(new UserId(UUID.randomUUID()), "sender", "Sender", "sender@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        User receiver = new User(new UserId(UUID.randomUUID()), "receiver", "Receiver", "receiver@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+
+        MimeMessage message = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>accepted friend</html>");
+
+        notificationService.acceptedFriendship(sender, receiver);
+
+        verify(mailSender).createMimeMessage();
+        verify(templateEngine).process(eq("accepted-friend-request"), any(Context.class));
+        verify(mailSender).send(message);
+    }
+
+    @Test
+    void acceptedFriendship_ShouldNotSend_WhenPreferenceNotEmail() {
+        User sender = new User(new UserId(UUID.randomUUID()), "sender", "Sender", "sender@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.NONE);
+        User receiver = new User(new UserId(UUID.randomUUID()), "receiver", "Receiver", "receiver@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+
+        notificationService.acceptedFriendship(sender, receiver);
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
+        verify(templateEngine, never()).process(anyString(), any(Context.class));
+    }
+
+    @Test
+    void sendLobbyInvite_ShouldSendEmail() throws Exception {
+        User inviter = new User(new UserId(UUID.randomUUID()), "inviter", "Inviter", "inviter@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        User invited = new User(new UserId(UUID.randomUUID()), "invited", "Invited", "invited@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game", "desc",
+                "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)), null,
+                "", "", 10, 5, List.of());
+        Lobby lobby = UnitTestHelper.createAwaitingPublicLobby(inviter,game);
+
+        MimeMessage message = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        when(templateEngine.process(anyString(), any(Context.class))).thenReturn("<html>lobby invite</html>");
+
+        notificationService.sendLobbyInvite(inviter, invited, lobby, game);
+
+        verify(mailSender).createMimeMessage();
+        verify(templateEngine).process(eq("lobby-invite-request"), any(Context.class));
+        verify(mailSender).send(message);
+    }
+
+    @Test
+    void sendLobbyInvite_ShouldNotSend_WhenPreferenceNotEmail() {
+        User inviter = new User(new UserId(UUID.randomUUID()), "inviter", "Inviter", "inviter@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
+        User invited = new User(new UserId(UUID.randomUUID()), "invited", "Invited", "invited@example.com",
+                "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.NONE);
+        Game game = new Game(new GameId(UUID.randomUUID()), "Game", "desc",
+                "", List.of(), 5, GameStatus.AVAILABLE, new Money(BigDecimal.valueOf(50)), null,
+                "", "", 10, 5, List.of());
+        Lobby lobby = UnitTestHelper.createAwaitingPublicLobby(inviter,game);
+
+        notificationService.sendLobbyInvite(inviter, invited, lobby, game);
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
+        verify(templateEngine, never()).process(anyString(), any(Context.class));
     }
 }

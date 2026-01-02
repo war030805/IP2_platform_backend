@@ -23,10 +23,7 @@ import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaAchievementsRepository;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameEntity;
 import be.kdg.platformbackend.shop.infrastructure.jpa.game.JpaGameRepository;
-import be.kdg.platformbackend.user.domain.ProfileVisibility;
-import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
-import be.kdg.platformbackend.user.domain.User;
-import be.kdg.platformbackend.user.domain.UserId;
+import be.kdg.platformbackend.user.domain.*;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.infrastructure.jpa.JpaUserEntity;
@@ -146,7 +143,8 @@ public class TestHelper {
                 level,
                 totalPoints,
                 status,
-                lastSeen
+                lastSeen,
+                NotificationPreference.NONE
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
@@ -174,7 +172,8 @@ public class TestHelper {
                 List.of(),
                 List.of(),
                 Set.of(),
-                new ProfileVisibilitySettings(userId, statistics, achievements, progression)
+                new ProfileVisibilitySettings(userId, statistics, achievements, progression),
+                NotificationPreference.NONE
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);

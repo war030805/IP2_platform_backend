@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user;
 
 import be.kdg.platformbackend.user.application.UserService;
+import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.UserRepository;
@@ -32,7 +33,7 @@ class UserServiceUnitTests {
     void shouldCreateUser() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
         // Act
         sut.create(user);
@@ -47,7 +48,7 @@ class UserServiceUnitTests {
         UUID id = UUID.randomUUID();
         UserId userId = new UserId(id);
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
         // Act
@@ -75,7 +76,7 @@ class UserServiceUnitTests {
     void shouldUpdateUser() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
         // Act
         sut.update(user);
@@ -88,7 +89,7 @@ class UserServiceUnitTests {
     void shouldThrowExceptionWhenRepositoryFailsOnUpdate() {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+                "JaneDoe", "Jane Doe", "jane@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
 
         // Act & Assert

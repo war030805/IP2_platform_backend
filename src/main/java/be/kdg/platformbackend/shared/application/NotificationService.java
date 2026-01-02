@@ -32,104 +32,111 @@ public class NotificationService {
         this.templateEngine = templateEngine;
     }
 
+    public void sendPurchaseConfirmation(User user, List<Game> games) {
+        if (user.wantsToBeMailed()) {
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-    public void sendPurchaseConfirmation(String toEmail, List<Game> games) {
+                helper.setTo(user.getEmail());
+                helper.setSubject("Confirmation of your order at Vapor Gaming!");
 
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+                var total = calculateTotalPrice(games);
 
-            helper.setTo(toEmail);
-            helper.setSubject("Confirmation of your order at Vapor Gaming!");
+                Context context = new Context();
+                context.setVariable("games", games);
+                context.setVariable("total", total.amount());
 
-            var total = calculateTotalPrice(games);
+                String htmlContent = templateEngine.process("purchase-confirmation", context);
 
-            Context context = new Context();
-            context.setVariable("games", games);
-            context.setVariable("total", total.amount());
+                helper.setText(htmlContent, true);
 
-            String htmlContent = templateEngine.process("purchase-confirmation", context);
+                mailSender.send(message);
 
-            helper.setText(htmlContent, true);
-
-            mailSender.send(message);
-
-        } catch (MessagingException e) {
-            e.printStackTrace();
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
         }
     }
 
-    public void sendFriendRequest(User sender, User receiver) {
-        try{
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+    public void sendFriendRequest(User friendRequestSender, User friendRequestReceiver) {
+        if (friendRequestReceiver.wantsToBeMailed()) {
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setTo(receiver.getEmail());
-            helper.setSubject(sender.getDisplayName() + "sent you a friend request!");
+                helper.setTo(friendRequestReceiver.getEmail());
+                helper.setSubject(friendRequestSender.getDisplayName() + "sent you a friend request!");
 
-            Context context = new Context();
-            context.setVariable("friendName", sender.getDisplayName());
-            var friendPageUrl = frontendUrl+"/friends";
-            context.setVariable("friendsPageUrl", friendPageUrl);
+                Context context = new Context();
+                context.setVariable("friendName", friendRequestSender.getDisplayName());
+                var friendPageUrl = frontendUrl + "/friends";
+                context.setVariable("friendsPageUrl", friendPageUrl);
 
-            String htmlContent = templateEngine.process("sent-friend-request", context);
+                String htmlContent = templateEngine.process("sent-friend-request", context);
 
-            helper.setText(htmlContent, true);
+                helper.setText(htmlContent, true);
 
-            mailSender.send(message);
+                mailSender.send(message);
 
-        } catch (MessagingException e){
-            e.printStackTrace();
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
         }
     }
 
 
-    public void acceptedFriendship(User sender, User receiver) {
-        try{
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+    public void acceptedFriendship(User friendRequestSender, User friendRequestReceiver) {
+        if (friendRequestSender.wantsToBeMailed()) {
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.setTo(sender.getEmail());
-            helper.setSubject(receiver.getDisplayName() + "accepted your friend request!");
+                helper.setTo(friendRequestSender.getEmail());
+                helper.setSubject(friendRequestReceiver.getDisplayName() + "accepted your friend request!");
 
-            Context context = new Context();
-            context.setVariable("friendName", receiver.getDisplayName());
-            var userPageUrl = frontendUrl; //todo: juiste id meegeven ofzo?
-            context.setVariable("userPageUrl", userPageUrl);
+                Context context = new Context();
+                context.setVariable("friendName", friendRequestReceiver.getDisplayName());
+                var userPageUrl = frontendUrl;
+                context.setVariable("userPageUrl", userPageUrl);
 
-            String htmlContent = templateEngine.process("accepted-friend-request", context);
+                String htmlContent = templateEngine.process("accepted-friend-request", context);
 
-            helper.setText(htmlContent, true);
+                helper.setText(htmlContent, true);
 
-            mailSender.send(message);
+                mailSender.send(message);
 
-        } catch (MessagingException e){
-            e.printStackTrace();
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
         }
     }
 
     public void sendLobbyInvite(User inviter, User invited, Lobby lobby, Game game) {
-        try{
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+        if (invited.wantsToBeMailed()) {
 
-            helper.setTo(invited.getEmail());
-            helper.setSubject(inviter.getDisplayName() + "invited you to a game");
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            Context context = new Context();
-            context.setVariable("inviterName", inviter.getDisplayName());
-            context.setVariable("gameName", game.getName());
+                helper.setTo(invited.getEmail());
+                helper.setSubject(inviter.getDisplayName() + "invited you to a game");
 
-            context.setVariable("lobbyUrl", frontendUrl + "/lobby/invite/" + lobby.getId());
+                Context context = new Context();
+                context.setVariable("inviterName", inviter.getDisplayName());
+                context.setVariable("gameName", game.getName());
 
-            String htmlContent = templateEngine.process("lobby-invite-request", context);
+                context.setVariable("lobbyUrl", frontendUrl + "/lobby/invite/" + lobby.getId());
 
-            helper.setText(htmlContent, true);
+                String htmlContent = templateEngine.process("lobby-invite-request", context);
 
-            mailSender.send(message);
+                helper.setText(htmlContent, true);
 
-        } catch (MessagingException e){
-            log.error(e.getMessage(),e);
+                mailSender.send(message);
+
+            } catch (MessagingException e) {
+                log.error(e.getMessage(), e);
+            }
         }
     }
 }

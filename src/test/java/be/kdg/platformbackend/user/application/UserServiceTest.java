@@ -12,10 +12,7 @@ import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.game.AchievementType;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
-import be.kdg.platformbackend.user.domain.User;
-import be.kdg.platformbackend.user.domain.UserId;
-import be.kdg.platformbackend.user.domain.UserRepository;
+import be.kdg.platformbackend.user.domain.*;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievement;
 import be.kdg.platformbackend.user.domain.userAchievent.UserAchievementRepository;
@@ -105,7 +102,8 @@ public class UserServiceTest {
                 new ArrayList<>(),
                 List.of(ownedGame),
                 new HashSet<>(),
-                new ProfileVisibilitySettings(userId)
+                new ProfileVisibilitySettings(userId),
+                NotificationPreference.NONE
         );
         int newHours = 50;
 
@@ -140,7 +138,7 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now());
+        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -166,7 +164,7 @@ public class UserServiceTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 favorites,
-                new ProfileVisibilitySettings(userId)
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -193,7 +191,7 @@ public class UserServiceTest {
                 new ArrayList<>(),
                 new ArrayList<>(),
                 favorites,
-                new ProfileVisibilitySettings(userId)
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE
         );
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
@@ -212,7 +210,7 @@ public class UserServiceTest {
         UserId userId = UserId.random();
         GameId gameId = GameId.random();
 
-        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now());
+        var user = new User(userId, "test", "test", "email", "bio", 1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
@@ -242,7 +240,7 @@ public class UserServiceTest {
                 1,
                 10,
                 UserStatus.ONLINE,
-                LocalDateTime.now()
+                LocalDateTime.now(), NotificationPreference.NONE
         );
     }
 
