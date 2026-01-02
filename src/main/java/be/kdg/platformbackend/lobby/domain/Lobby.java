@@ -40,6 +40,17 @@ public class Lobby {
         this.botCount = botCount;
     }
 
+    public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers) {
+        this.id = id;
+        this.gameId = gameId;
+        this.host = host;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.status = LobbyStatus.AWAITING_PLAYERS;
+        this.members = new HashSet<>();
+        privateLobby=false;
+    }
+
     public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
