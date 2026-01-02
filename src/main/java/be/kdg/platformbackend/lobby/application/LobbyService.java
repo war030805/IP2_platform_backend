@@ -64,7 +64,8 @@ public class LobbyService implements FacadeLobbyService {
                 gameId,
                 host,
                 game.getMaxPlayers(),
-                game.getMinPlayers()
+                game.getMinPlayers(),
+                game.getFrontendStartUrl()
         );
 
         this.lobbies.save(lobby);

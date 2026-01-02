@@ -40,7 +40,7 @@ public class Lobby {
         this.botCount = botCount;
     }
 
-    public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers) {
+    public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers, String toGameUrl) {
         this.id = id;
         this.gameId = gameId;
         this.host = host;
@@ -49,6 +49,7 @@ public class Lobby {
         this.status = LobbyStatus.AWAITING_PLAYERS;
         this.members = new HashSet<>();
         privateLobby=false;
+        this.toGameUrl = toGameUrl;
     }
 
     public void join(UserId userId) {
