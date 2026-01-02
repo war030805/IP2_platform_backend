@@ -4,7 +4,7 @@ import java.util.List;
 
 public record StatisticSummaryDto(
         int totalGames,
-        int totalHoursPlayed,
+        double totalHoursPlayed,
         int totalAchievementsUnlocked,
         int totalAchievements,
         List<GameStatisticDto> games,
@@ -16,6 +16,7 @@ public record StatisticSummaryDto(
             String gameId,
             int completion,
             String lastPlayed,
+            double hoursPlayed,
             int totalAchievements,
             int unlockedAchievements
     ) {}
