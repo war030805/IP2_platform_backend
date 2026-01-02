@@ -1,18 +1,18 @@
-INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen, total_points)
+INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen, total_points, notification_preference)
 VALUES
-    ('28f7519b-5ab7-4848-b971-2b5a66b3273f', 'Just a test user :D', 1, 'TestUser67',
-     'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00', 1000),
+    ('6a0bff90-49d1-4dd6-bab2-73465055c204', 'Just a test user :D', 1, 'TestUser67',
+     'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00', 1000, 'EMAIL'),
 
     ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio', 3, 'testUser1',
-     'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00', 1000),
+     'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
 
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'bio', 2, 'testUser2',
-     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00', 1000),
+     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
 
     ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'bio', 5, 'testUser3',
-     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00', 1000),
+     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
     ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', 'bio', 5, 'janeDoe',
-     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00', 1000);
+     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL');
 
 INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
 VALUES
@@ -74,12 +74,12 @@ INSERT INTO game_genres(game_id, genre) VALUES
                                             ('23aa1111-0005-46e8-8ddb-32f692e70005', 'PUZZLE');
 
 INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '13db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0001-46e8-8ddb-32f692e70001', 30),
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
-                                                            ('28f7519b-5ab7-4848-b971-2b5a66b3273f', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '13db2244-9995-46e8-8ddb-32f692e7777c', 0),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0001-46e8-8ddb-32f692e70001', 30),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
+                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
                                                             ('7393cbf3-44e7-4507-89c7-cccad3fab283', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
                                                             ('7393cbf3-44e7-4507-89c7-cccad3fab283', '8496c496-a884-48ed-9bb3-7c3aa50fb8ca', 0),
                                                             ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
@@ -99,20 +99,20 @@ VALUES
 
 INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
 VALUES
-    ('28f7519b-5ab7-4848-b971-2b5a66b3273f', 'PUBLIC', 'PRIVATE', 'PRIVATE'),
+    ('6a0bff90-49d1-4dd6-bab2-73465055c204', 'PUBLIC', 'PRIVATE', 'PRIVATE'),
     ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'PUBLIC', 'PUBLIC', 'PRIVATE'),
     ('a8207180-13fa-410e-8def-8583f394e5bf', 'PRIVATE', 'PUBLIC', 'PUBLIC');
 
 INSERT INTO friendships (id, user_a_id, user_b_id, created_at)
 VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
         'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        '28f7519b-5ab7-4848-b971-2b5a66b3273f',
+        '6a0bff90-49d1-4dd6-bab2-73465055c204',
         '2025-12-02 22:01:00');
 
 INSERT INTO friend_requests (id, sender, receiver, created_at)
 VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
         'a8207180-13fa-410e-8def-8583f394e5bf',
-        '28f7519b-5ab7-4848-b971-2b5a66b3273f',
+        '6a0bff90-49d1-4dd6-bab2-73465055c204',
         '2025-12-02 22:01:00');
 
 INSERT INTO cosmetic_items (id, name, description, price, type, rarity, primary_color, secondary_color, image_url)

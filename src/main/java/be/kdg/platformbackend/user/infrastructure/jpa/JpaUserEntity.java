@@ -2,6 +2,7 @@ package be.kdg.platformbackend.user.infrastructure.jpa;
 
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -59,10 +60,14 @@ public class JpaUserEntity {
     @Setter
     private JpaProfileVisibilityEntity userSettings;
 
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private NotificationPreference notificationPreference;
+
     protected JpaUserEntity() {
     }
 
-    public JpaUserEntity(UUID id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus userStatus, LocalDateTime lastSeen, List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames, List<UUID> favouriteGames) {
+    public JpaUserEntity(UUID id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus userStatus, LocalDateTime lastSeen, List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames, List<UUID> favouriteGames, NotificationPreference notificationPreference) {
         this.id=id;
         this.username = username;
         this.displayname=displayName;
@@ -75,6 +80,7 @@ public class JpaUserEntity {
         this.userAchievements=userAchievements;
         this.ownedGames = ownedGames;
         this.favouriteGames = favouriteGames;
+        this.notificationPreference = notificationPreference;
     }
 
     public User toDomain() {
@@ -99,7 +105,8 @@ public class JpaUserEntity {
                         .collect(Collectors.toSet()),
                 userSettings != null
                         ? userSettings.toDomain()
-                        : ProfileVisibilitySettings.defaultSettings(new UserId(this.id))
+                        : ProfileVisibilitySettings.defaultSettings(new UserId(this.id)),
+                notificationPreference
         );
     }
 
@@ -122,7 +129,8 @@ public class JpaUserEntity {
                         .toList(),
                 user.getFavouriteGames().stream()
                         .map(GameId::id)
-                        .toList()
+                        .toList(),
+                user.getNotificationPreference()
         );
 
         entity.setUserSettings(
@@ -168,6 +176,7 @@ public class JpaUserEntity {
                         g -> g
                 ));
 
+        if (user.getOwnedGames() != null && !user.getOwnedGames().isEmpty()) {
         List<JpaOwnedGameEntity> updatedGames = new ArrayList<>();
         for (var og : user.getOwnedGames()) {
             UUID gameId = og.getGameId().id();
@@ -179,8 +188,9 @@ public class JpaUserEntity {
                 updatedGames.add(JpaOwnedGameEntity.fromDomain(og, user));
             }
         }
-        this.ownedGames.clear();
-        this.ownedGames.addAll(updatedGames);
+            this.ownedGames.clear();
+            this.ownedGames.addAll(updatedGames);
+        }
 
         this.favouriteGames.clear();
         this.favouriteGames.addAll(
@@ -194,5 +204,7 @@ public class JpaUserEntity {
         } else if (user.getProfileVisibilitySettings() != null) {
             this.userSettings = JpaProfileVisibilityEntity.fromDomain(this, user.getProfileVisibilitySettings());
         }
+
+        this.notificationPreference= user.getNotificationPreference();
     }
 }

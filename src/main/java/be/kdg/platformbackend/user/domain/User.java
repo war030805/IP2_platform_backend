@@ -31,10 +31,12 @@ public class User {
     private List<UserAchievement> userAchievements = new ArrayList<>();
     private List<OwnedGame> ownedGames = new ArrayList<>();
     private ProfileVisibilitySettings profileVisibilitySettings;
+    private NotificationPreference notificationPreference=NotificationPreference.EMAIL;
 
-    public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
+    public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings, NotificationPreference notificationPreference) {
         this.id=userId;
         this.username = username;
+        this.notificationPreference = notificationPreference;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
@@ -48,9 +50,10 @@ public class User {
         this.profileVisibilitySettings=profileVisibilitySettings;
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen, NotificationPreference notificationPreference) {
         this.id=id;
         this.username = username;
+        this.notificationPreference = notificationPreference;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
@@ -166,7 +169,8 @@ public class User {
                 userAchievements,
                 ownedGames,
                 favouriteGames,
-                profileVisibilitySettings
+                profileVisibilitySettings,
+                notificationPreference
         );
     }
 }
