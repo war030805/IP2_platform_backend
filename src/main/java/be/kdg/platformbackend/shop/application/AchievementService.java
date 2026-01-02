@@ -39,4 +39,9 @@ public class AchievementService implements FacadeAchievementService {
                 .orElseThrow(achievementId::notFound);
 
     }
+
+    @Override
+    public int getTotalCount(GameId gameId) {
+        return achievementsRepository.countByGameId(gameId);
+    }
 }

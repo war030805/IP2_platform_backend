@@ -16,4 +16,6 @@ public interface JpaAchievementsRepository extends JpaRepository<JpaAchievementE
             """)
     List<JpaAchievementEntity> findAllByGameId(UUID id);
     Optional<JpaAchievementEntity> findByNameAndDescription(String name, String description);
+
+    int countByGameId(UUID id);
 }

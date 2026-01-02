@@ -3,12 +3,17 @@ package be.kdg.platformbackend.statistics.application;
 import be.kdg.platformbackend.shared.api.dto.GameSessionRegisterDto;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shop.domain.game.Game;
+import be.kdg.platformbackend.shared.application.FacadeUserService;
+import be.kdg.platformbackend.shop.application.AchievementService;
+import be.kdg.platformbackend.shop.domain.game.*;
+import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.statistics.api.dto.StatisticSummaryDto;
 import be.kdg.platformbackend.statistics.domain.GameSession;
 import be.kdg.platformbackend.statistics.domain.GameSessionRepository;
 import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import be.kdg.platformbackend.statistics.domain.SessionId;
+import be.kdg.platformbackend.user.application.UserAchievementService;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,13 +24,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -40,6 +45,15 @@ class GameSessionServiceTest {
     @Mock
     private FacadeFindByIdOptionalUserService findByIdOptionalUserService;
 
+    @Mock
+    private FacadeUserService facadeUserService;
+
+    @Mock
+    private UserAchievementService userAchievementService;
+
+    @Mock
+    private AchievementService achievementService;
+
     @InjectMocks
     private GameSessionService gameSessionService;
 
@@ -50,6 +64,7 @@ class GameSessionServiceTest {
     private SessionId sessionIdentifier;
     private UserId userIdentifier;
     private GameId gameIdentifier;
+
     @BeforeEach
     void setUp() {
         sessionId = UUID.randomUUID();
@@ -197,5 +212,164 @@ class GameSessionServiceTest {
         verify(gameSessionRepository).save(any(GameSession.class));
         verify(facadeGamesService).findGameByIdOptional(gameIdentifier);
         verify(facadeGamesService).findGameByNameOptional("Chess");
+    }
+
+    @Test
+    void findGameNameByIdOptional_returnsName() {
+        // Arrange
+        UUID gameId = UUID.randomUUID();
+        Game game = mock(Game.class);
+        when(game.getName()).thenReturn("Chess");
+        when(facadeGamesService.findGameByIdOptional(new GameId(gameId))).thenReturn(Optional.of(game));
+
+        // Act
+        String name = gameSessionService.findGameNameByIdOptional(gameId);
+
+        // Assert
+        assertEquals("Chess", name);
+        verify(facadeGamesService, times(1)).findGameByIdOptional(new GameId(gameId));
+    }
+
+
+    @Test
+    void findGameNameByIdOptional_gameNotFound_throwsException() {
+        // Arrange
+        UUID gameId = UUID.randomUUID();
+        when(facadeGamesService.findGameByIdOptional(new GameId(gameId))).thenReturn(Optional.empty());
+
+        // Act & Assert
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
+                gameSessionService.findGameNameByIdOptional(gameId));
+
+        assertTrue(ex.getMessage().contains("not found"));
+        verify(facadeGamesService, times(1)).findGameByIdOptional(new GameId(gameId));
+    }
+
+    @Test
+    void getTimePlayedPerGameForUser_returnsTotalHours() {
+        // Arrange
+        UUID gameId = UUID.randomUUID();
+
+        when(findByIdOptionalUserService.findByIdOptional(userIdentifier)).thenReturn(Optional.of(mock(User.class)));
+
+        GameSession session1 = mock(GameSession.class);
+        when(session1.getStartTime()).thenReturn(LocalDateTime.of(2026, 1, 1, 10, 0));
+        when(session1.getEndTime()).thenReturn(LocalDateTime.of(2026, 1, 1, 11, 0));
+
+        GameSession session2 = mock(GameSession.class);
+        when(session2.getStartTime()).thenReturn(LocalDateTime.of(2026, 1, 1, 12, 0));
+        when(session2.getEndTime()).thenReturn(LocalDateTime.of(2026, 1, 1, 13, 30));
+
+        when(gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), userIdentifier))
+                .thenReturn(List.of(session1, session2));
+
+        // Act
+        double hours = gameSessionService.getTimePlayedPerGameForUser(userIdentifier, gameId);
+
+        // Assert
+        // session1 = 1h, session2 = 1.5h => totaal 2.5h
+        assertEquals(2.5, hours, 0.001);
+    }
+
+    @Test
+    void getTimePlayedPerGameForUser_userNotFound_throwsException() {
+        // Arrange
+        UUID gameId = UUID.randomUUID();
+        UserId unknownUser = new UserId(UUID.randomUUID());
+
+        when(findByIdOptionalUserService.findByIdOptional(unknownUser)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
+                gameSessionService.getTimePlayedPerGameForUser(unknownUser, gameId));
+
+        assertTrue(ex.getMessage().contains("not found"));
+    }
+
+    @Test
+    void getGameSessionStatistics_ShouldCalculateCorrectStats() {
+        // Arrange
+        UserId opponentId = new UserId(UUID.randomUUID());
+        List<UserId> participants = List.of(new UserId(userId), opponentId);
+
+        GameSession s1 = new GameSession(
+                new SessionId(UUID.randomUUID()),
+                new GameId(gameId),
+                participants,
+                LocalDateTime.now().minusHours(2),
+                LocalDateTime.now().minusHours(1),
+                new UserId(userId),
+                GameSessionStatus.COMPLETED
+        );
+
+        GameSession s2 = new GameSession(
+                new SessionId(UUID.randomUUID()),
+                new GameId(gameId),
+                participants,
+                LocalDateTime.now().minusHours(4),
+                LocalDateTime.now().minusHours(3),
+                null,
+                GameSessionStatus.COMPLETED
+        );
+
+        when(gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), new UserId(userId)))
+                .thenReturn(List.of(s1, s2));
+
+        // Act
+        var result = gameSessionService.getGameSessionStatistics(gameId, new UserId(userId));
+
+        // Assert
+        assertEquals(2, result.totalGamesPlayed());
+        assertEquals(1, result.totalWins());
+        assertEquals(1, result.totalDraws());
+        assertEquals(0, result.totalLosses());
+    }
+
+    @Test
+    void getStatisticsSummary_ShouldHandleComplexGameObjectsAndCalculateCorrectly() {
+        // Arrange
+        UserId userId = new UserId(UUID.randomUUID());
+        GameId gameId = new GameId(UUID.randomUUID());
+
+        Achievement ach1 = new Achievement(new AchievementId(UUID.randomUUID()), gameId, "First Win", "Win your first match", 1, 10, AchievementType.DEFAULT);
+        Achievement ach2 = new Achievement(new AchievementId(UUID.randomUUID()), gameId, "Veteran", "Play 100 hours", 100, 50, AchievementType.DEFAULT);
+
+        Game myGame = new Game(
+                gameId, "Epic Quest", "Description", "image.png",
+                List.of(GameGenre.ACTION), 5, GameStatus.AVAILABLE,
+                new Money(BigDecimal.valueOf(59.99)),
+                null, "url", "url", 4, 1,
+                List.of(ach1, ach2) // 3 achievements
+        );
+
+        when(findByIdOptionalUserService.findByIdOptional(userId)).thenReturn(Optional.of(mock(User.class)));
+        when(facadeUserService.getOwnedGamesForUser(userId)).thenReturn(List.of(gameId));
+        when(facadeGamesService.getAllGamesByIds(any())).thenReturn(List.of(myGame));
+
+        LocalDateTime now = LocalDateTime.now();
+        GameSession session = new GameSession(
+                new SessionId(UUID.randomUUID()), gameId, List.of(userId),
+                now.minusMinutes(90), now,
+                null, GameSessionStatus.COMPLETED
+        );
+        when(gameSessionRepository.findByParticipantId(userId)).thenReturn(List.of(session));
+
+        when(achievementService.getTotalCount(gameId)).thenReturn(myGame.getAchievements().size());
+        when(userAchievementService.getTotalAchievementsByUserAndGameId(userId, gameId)).thenReturn(1);
+
+        // Act
+        StatisticSummaryDto result = gameSessionService.getStatisticsSummary(userId);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(1.5, result.totalHoursPlayed()),
+                () -> assertEquals(1, result.totalAchievementsUnlocked()),
+                () -> assertEquals(2, result.totalAchievements()),
+                () -> {
+                    var stats = result.games().getFirst();
+                    assertEquals(50, stats.completion());
+                    assertEquals(gameId.id().toString(), stats.gameId());
+                }
+        );
     }
 }

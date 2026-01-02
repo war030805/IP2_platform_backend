@@ -39,4 +39,9 @@ public class DbAchievementsRepository implements AchievementsRepository {
         return jpaAchievementsRepository.findById(achievementId.id())
                 .map(JpaAchievementEntity::toDomain);
     }
+
+    @Override
+    public int countByGameId(GameId gameId) {
+        return jpaAchievementsRepository.countByGameId(gameId.id());
+    }
 }
