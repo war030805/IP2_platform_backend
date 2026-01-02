@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.infrastructure.jpa;
 
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
+import be.kdg.platformbackend.notification.infrastructure.jpa.JpaNotificationEntity;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
@@ -64,10 +65,14 @@ public class JpaUserEntity {
     @Enumerated(EnumType.STRING)
     private NotificationPreference notificationPreference;
 
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @JoinColumn(name = "user_id")
+    private List<JpaNotificationEntity> notifications;
+
     protected JpaUserEntity() {
     }
 
-    public JpaUserEntity(UUID id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus userStatus, LocalDateTime lastSeen, List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames, List<UUID> favouriteGames, NotificationPreference notificationPreference) {
+    public JpaUserEntity(UUID id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus userStatus, LocalDateTime lastSeen, List<JpaUserAchievementEntity> userAchievements, List<JpaOwnedGameEntity> ownedGames, List<UUID> favouriteGames, NotificationPreference notificationPreference, List<JpaNotificationEntity> notifications) {
         this.id=id;
         this.username = username;
         this.displayname=displayName;
@@ -81,6 +86,7 @@ public class JpaUserEntity {
         this.ownedGames = ownedGames;
         this.favouriteGames = favouriteGames;
         this.notificationPreference = notificationPreference;
+        this.notifications = notifications;
     }
 
     public User toDomain() {
@@ -106,7 +112,8 @@ public class JpaUserEntity {
                 userSettings != null
                         ? userSettings.toDomain()
                         : ProfileVisibilitySettings.defaultSettings(new UserId(this.id)),
-                notificationPreference
+                notificationPreference,
+                notifications.stream().map(JpaNotificationEntity::toDomain).toList()
         );
     }
 
@@ -130,7 +137,9 @@ public class JpaUserEntity {
                 user.getFavouriteGames().stream()
                         .map(GameId::id)
                         .toList(),
-                user.getNotificationPreference()
+                user.getNotificationPreference(),
+                user.getNotifications().stream()
+                        .map(JpaNotificationEntity::fromDomain).toList()
         );
 
         entity.setUserSettings(
