@@ -10,7 +10,8 @@ public record StatisticSummaryDto(
         List<GameStatisticDto> games,
         double totalHoursPlayedAllGames,
         double averageHoursPlayed,
-        double totalDaysPlayed
+        double totalDaysPlayed,
+        GameWinLossDto highestWinLossGame
 ) {
     public record GameStatisticDto(
             String gameId,
@@ -18,5 +19,10 @@ public record StatisticSummaryDto(
             String lastPlayed,
             int totalAchievements,
             int unlockedAchievements
+    ) {}
+    public record GameWinLossDto(
+            String gameId,
+            String gameName,
+            double winLossRatio
     ) {}
 }
