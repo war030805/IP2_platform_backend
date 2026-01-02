@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
@@ -172,5 +173,12 @@ public class UserService implements FacadeUserService {
 
         user.subtractPoints(points);
         users.save(user);
+    }
+
+    public List<Notification> findAllNotificationsByUserId(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        return users.findAllNotificationsByUserId(user.getId());
     }
 }

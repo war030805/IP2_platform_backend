@@ -1,5 +1,7 @@
 package be.kdg.platformbackend.user.infrastructure;
 
+import be.kdg.platformbackend.notification.domain.Notification;
+import be.kdg.platformbackend.notification.infrastructure.jpa.JpaNotificationEntity;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -52,6 +54,11 @@ public class DbUserRepository implements UserRepository {
     @Override
     public List<User> findAllByLastSeenBefore(LocalDateTime threshold) {
         return jpaUserRepository.findAllByLastSeenBefore(threshold).stream().map(JpaUserEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Notification> findAllNotificationsByUserId(UserId id) {
+        return jpaUserRepository.findAllJpaNotificationsById(id.id()).stream().map(JpaNotificationEntity::toDomain).toList();
     }
 
     @Override
