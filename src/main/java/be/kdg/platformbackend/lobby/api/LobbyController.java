@@ -145,4 +145,17 @@ public class LobbyController {
         lobbyService.removeBotFromLobby(new LobbyId(lobbyId), UserId.createFromToken(token));
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/partOfLobby")
+    public ResponseEntity<List<LobbyDto>> getLobbiesPlayerIsPartOf(
+            @AuthenticationPrincipal Jwt token
+    ) {
+        List<Lobby> lobbies= lobbyService.findAllLobbiesWhereIsPartOf(UserId.fromToken(token));
+
+        return ResponseEntity.ok(
+                lobbies.stream()
+                        .map(LobbyDto::fromDomain)
+                        .toList()
+        );
+    }
 }

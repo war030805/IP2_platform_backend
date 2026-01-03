@@ -8,6 +8,7 @@ import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyEntity;
 import be.kdg.platformbackend.lobby.infrastructure.jpa.JpaLobbyRepository;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -73,11 +74,19 @@ public class DbLobbyRepository implements LobbyRepository {
     }
 
     @Override
+    public List<Lobby> findAllLobbiesWhereIsPartOf(UserId userId) {
+        return jpaLobbyRepository.findAllLobbiesWhereIsPartOf(userId.id())
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
+    }
+
+    @Override
     public List<Lobby> findAllLobbiesStillAwaitingPlayers() {
-         return jpaLobbyRepository.findAllByStatus(LobbyStatus.AWAITING_PLAYERS)
-                 .stream()
-                 .map(JpaLobbyEntity::toDomain)
-                 .toList();
+        return jpaLobbyRepository.findAllByStatus(LobbyStatus.AWAITING_PLAYERS)
+                .stream()
+                .map(JpaLobbyEntity::toDomain)
+                .toList();
     }
 
 }

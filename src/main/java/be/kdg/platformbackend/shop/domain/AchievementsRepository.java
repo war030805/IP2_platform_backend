@@ -13,4 +13,6 @@ public interface AchievementsRepository {
     Optional<Achievement> findAchievementByNameAndDescriptionOptional(String name, String description);
 
     Optional<Achievement> findByAchievementId(AchievementId achievementId);
+
+    int countByGameId(GameId gameId);
 }

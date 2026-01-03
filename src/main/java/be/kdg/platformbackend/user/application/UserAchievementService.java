@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
+import be.kdg.platformbackend.shared.application.FacadeUserAchievementService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -15,7 +16,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
-public class UserAchievementService {
+public class UserAchievementService implements FacadeUserAchievementService {
     private final UserRepository users;
     private final UserAchievementRepository userAchievementRepository;
     private final FacadeFriendshipService friendshipService;
@@ -54,5 +55,9 @@ public class UserAchievementService {
         return List.of();
     }
 
+    @Override
+    public int getTotalAchievementsByUserAndGameId(UserId userId, GameId gameId) {
+        return userAchievementRepository.countAllByUserIdAndGameId(userId, gameId);
+    }
 
 }

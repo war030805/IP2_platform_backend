@@ -64,7 +64,8 @@ public class LobbyService implements FacadeLobbyService {
                 gameId,
                 host,
                 game.getMaxPlayers(),
-                game.getMinPlayers()
+                game.getMinPlayers(),
+                game.getFrontendStartUrl()
         );
 
         this.lobbies.save(lobby);
@@ -323,5 +324,12 @@ public class LobbyService implements FacadeLobbyService {
         lobby.removeBot();
 
         lobbies.save(lobby);
+    }
+
+    public List<Lobby> findAllLobbiesWhereIsPartOf(UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+        return lobbies.findAllLobbiesWhereIsPartOf(userId);
     }
 }

@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.application;
 
 import be.kdg.platformbackend.notification.domain.Notification;
+import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
@@ -29,7 +30,7 @@ public class UserService implements FacadeUserService {
 
     public UserService(
             UserRepository users,
-            FacadeFriendshipService friendshipService //lazy omdat anders hebben we een loop hebben
+            FacadeFriendshipService friendshipService
     ) {
         this.users = users;
         this.friendshipService = friendshipService;
@@ -173,6 +174,16 @@ public class UserService implements FacadeUserService {
 
         user.subtractPoints(points);
         users.save(user);
+    }
+
+    @Override
+    public List<GameId> getOwnedGamesForUser(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(userId::notFound);
+
+        return user.getOwnedGames().stream()
+                .map(OwnedGame::getGameId)
+                .toList();
     }
 
     public List<Notification> findAllNotificationsByUserId(UserId userId) {

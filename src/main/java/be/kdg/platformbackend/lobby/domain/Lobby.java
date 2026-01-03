@@ -51,6 +51,18 @@ public class Lobby {
         privateLobby=false;
     }
 
+    public Lobby(LobbyId id, GameId gameId, UserId host, int maxPlayers, int minPlayers, String toGameUrl) {
+        this.id = id;
+        this.gameId = gameId;
+        this.host = host;
+        this.maxPlayers = maxPlayers;
+        this.minPlayers = minPlayers;
+        this.status = LobbyStatus.AWAITING_PLAYERS;
+        this.members = new HashSet<>();
+        privateLobby=false;
+        this.toGameUrl = toGameUrl;
+    }
+
     public void join(UserId userId) {
         //de plus 1 voor de hostId
         if (members.size()+1==maxPlayers) {

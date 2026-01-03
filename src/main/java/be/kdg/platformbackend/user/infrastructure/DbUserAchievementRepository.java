@@ -26,4 +26,9 @@ public class DbUserAchievementRepository implements UserAchievementRepository {
                         .map(JpaUserAchievementEntity::toDomain)
                         .toList());
     }
+
+    @Override
+    public int countAllByUserIdAndGameId(UserId userId, GameId gameId) {
+        return jpaUserAchievementRepository.countByUserIdAndGameId(userId.id(), gameId.id());
+    }
 }
