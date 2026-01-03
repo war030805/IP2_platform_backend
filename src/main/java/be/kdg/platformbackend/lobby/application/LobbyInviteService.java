@@ -64,12 +64,12 @@ public class LobbyInviteService {
         return new LobbyInviteDto(inviter.getDisplayName(), lobbyId.id(), game.getName(), lobbyInvite.getId().id());
     }
 
-    public List<LobbyInviteDto> getLobbyInvitesOfLast10Seconds(UserId userId) {
+    public List<LobbyInviteDto> getLobbyInvitesOfLast10Minutes(UserId userId) {
         findByIdOptionalUserService.findByIdOptional(userId)
                 .orElseThrow(userId::notFound);
 
         List<LobbyInvite> lobbyInvites= lobbyInviteRepository.
-                findLobbyInvitesByUserIdSeenInlastTime(userId, false, LocalDateTime.now().minusSeconds(10));
+                findLobbyInvitesByUserIdSeenInlastTime(userId, false, LocalDateTime.now().minusMinutes(10));
 
         return toDto(lobbyInvites);
     }

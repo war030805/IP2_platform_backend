@@ -44,7 +44,7 @@ public class LobbyInviteController {
         var userId= UserId.createFromToken(token);
 
         return ResponseEntity.ok(
-                lobbyInviteService.getLobbyInvitesOfLast10Seconds(userId)
+                lobbyInviteService.getLobbyInvitesOfLast10Minutes(userId)
         );
     }
 
