@@ -108,25 +108,10 @@ public class GameSessionService {
         gameSessionRepository.save(gameSession);
     }
 
-    public double getTimePlayedPerGameForUser(UserId userId, UUID gameId) {
-        findByIdOptionalUserService.findByIdOptional(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User " + userId + " not found"));
-
-        List<GameSession> sessions =
-                gameSessionRepository.findByGameIdAndParticipantId(
-                        new GameId(gameId), userId);
-
-        return getGameTimePlayed(sessions);
-    }
-
-    public GameSessionStatisticDto getGameSessionStatistics(UUID gameId, UserId userId) {
-        List<GameSession> sessions =
-                gameSessionRepository.findByGameIdAndParticipantId(
-                        new GameId(gameId), userId);
-
+    private GameSessionStatisticDto calculateGameSessionStats(UserId userId, List<GameSession> sessions) {
         int totalSessions = sessions.size();
-        int wins = 0, draws = 0;
+        int wins = 0;
+        int draws = 0;
 
         for (GameSession session : sessions) {
             if (session.getWinnerId() == null) draws++;
@@ -140,11 +125,7 @@ public class GameSessionService {
                 .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
 
-        double winPercentage =
-                totalSessions > 0
-                        ? (wins * 100.0) / totalSessions
-                        : 0.0;
-
+        double winPercentage = totalSessions > 0 ? (wins * 100.0) / totalSessions : 0.0;
         double totalHoursPlayed = getGameTimePlayed(sessions);
 
         return new GameSessionStatisticDto(
@@ -156,6 +137,23 @@ public class GameSessionService {
                 winPercentage,
                 totalHoursPlayed
         );
+    }
+
+    public double getTimePlayedPerGameForUser(UserId userId, UUID gameId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User " + userId + " not found"));
+
+        List<GameSession> sessions =
+                gameSessionRepository.findByGameIdAndParticipantId(
+                        new GameId(gameId), userId);
+
+        return getGameTimePlayed(sessions);
+    }
+
+    public GameSessionStatisticDto getGameSessionStatistics(UUID gameId, UserId userId) {
+        List<GameSession> sessions = gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), userId);
+        return calculateGameSessionStats(userId, sessions);
     }
 
     public StatisticSummaryDto getStatisticsSummary(UserId userId) {
@@ -173,22 +171,19 @@ public class GameSessionService {
                 .map(game -> {
                     List<GameSession> gameSessions = sessionsByGame.getOrDefault(game.getId(), List.of());
 
-                    double completion = calculateCompletion(userId, game.getId());
-                    double hoursPlayed = getGameTimePlayed(gameSessions);
-
-                    String lastPlayed = gameSessions.stream()
-                            .map(GameSession::getEndTime)
-                            .max(LocalDateTime::compareTo)
-                            .map(LocalDateTime::toString)
-                            .orElse(null);
+                    // Roep de gedeelde logica aan
+                    GameSessionStatisticDto stats = calculateGameSessionStats(userId, gameSessions);
 
                     return new StatisticSummaryDto.GameStatisticDto(
                             game.getId().id().toString(),
-                            (int) completion,
-                            lastPlayed,
-                            hoursPlayed,
+                            (int) calculateCompletion(userId, game.getId()),
+                            stats.lastPlayed() != null ? stats.lastPlayed().toString() : null,
+                            stats.totalHoursPlayed(),
                             achievementService.getTotalCount(game.getId()),
-                            userAchievementService.getTotalAchievementsByUserAndGameId(userId, game.getId())
+                            userAchievementService.getTotalAchievementsByUserAndGameId(userId, game.getId()),
+                            stats.totalWins(),   // Uit de helper
+                            stats.totalLosses(), // Uit de helper
+                            stats.totalDraws()   // Uit de helper
                     );
                 })
                 .toList();

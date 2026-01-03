@@ -19,7 +19,10 @@ public record StatisticSummaryDto(
             String lastPlayed,
             double hoursPlayed,
             int totalAchievements,
-            int unlockedAchievements
+            int unlockedAchievements,
+            int wins,
+            int losses,
+            int draws
     ) {}
     public record GameWinLossDto(
             String gameId,
