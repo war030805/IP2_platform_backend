@@ -529,7 +529,9 @@ public class TestHelper {
                 userAchievements,
                 ownedGames,
                 Set.of(),
-                ProfileVisibilitySettings.defaultSettings(userId)
+                ProfileVisibilitySettings.defaultSettings(userId),
+                NotificationPreference.NONE,
+                List.of()
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
