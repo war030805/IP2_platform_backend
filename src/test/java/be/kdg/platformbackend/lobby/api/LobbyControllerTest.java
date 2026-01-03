@@ -72,6 +72,7 @@ class LobbyControllerTest {
             assertTrue(returnLobby.members().stream()
                     .anyMatch(member -> member.equals(user.getId().id()))
             );
+
         }
 
         @Test
