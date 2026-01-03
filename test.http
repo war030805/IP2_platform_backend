@@ -4,7 +4,7 @@ POST http://localhost:8181/realms/integratie_j3/protocol/openid-connect/token HT
 Content-Type: application/x-www-form-urlencoded
 
 //client_id=backend-client&client_secret=WQ12FLOvogKN93DSy62Zd2ofUBLTQneU&username=user&password=password&grant_type=password&scope=openid
-client_id=backend-client&client_secret=lbOasgP28hcNC0bHsYt4dKB316py0gHx&username=user&password=password&grant_type=password&scope=openid
+client_id=backend-client&client_secret=NaBolmGuqpO7gCHAGyxtv6YSCfeIlgOq&username=user&password=password&grant_type=password&scope=openid
 //saving the access token
 > {%
     client.global.set("access_token", response.body.access_token);

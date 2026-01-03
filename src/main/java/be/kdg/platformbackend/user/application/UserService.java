@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user.application;
 
+import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
@@ -183,5 +184,28 @@ public class UserService implements FacadeUserService {
         return user.getOwnedGames().stream()
                 .map(OwnedGame::getGameId)
                 .toList();
+    }
+
+    public List<Notification> findAllNotificationsByUserId(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        return users.findAllNotificationsByUserId(user.getId());
+    }
+
+    public void readAllNotificationsfromUser(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        user.readAllNotifications();
+        users.save(user);
+    }
+
+    public void deleteAllNotifications(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        user.deleteAllNotifications();
+        users.save(user);
     }
 }

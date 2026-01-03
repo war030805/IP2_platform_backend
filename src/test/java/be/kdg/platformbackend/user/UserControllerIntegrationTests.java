@@ -1,5 +1,6 @@
 package be.kdg.platformbackend.user;
 
+import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
@@ -45,7 +46,7 @@ class UserControllerIntegrationTests {
     void addUser_shouldReturnOkAndPersistUser() throws Exception {
         // Arrange
         User user = new User(new UserId(UUID.randomUUID()),
-                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+                "JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
 
         // Act & Assert
         mockMvc.perform(post("/api/users")
@@ -59,7 +60,7 @@ class UserControllerIntegrationTests {
     @Test
     void getUserById_shouldReturnUser() throws Exception {
         // Arrange
-        User user = new User(new UserId(UUID.randomUUID()),"JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+        User user = new User(new UserId(UUID.randomUUID()),"JohnDoe", "John Doe", "john@test.com", "Bio",1, 10, UserStatus.ONLINE, LocalDateTime.now(), NotificationPreference.NONE);
         userRepository.create(user);
 
         // Act & Assert

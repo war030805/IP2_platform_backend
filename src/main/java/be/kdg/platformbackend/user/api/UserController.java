@@ -3,10 +3,7 @@ package be.kdg.platformbackend.user.api;
 import be.kdg.platformbackend.shared.domain.UnauthorizedAccessToUserProfile;
 import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.api.dto.ProfileVisibilityDto;
-import be.kdg.platformbackend.user.api.dto.UserAchievementDto;
-import be.kdg.platformbackend.user.api.dto.UserDto;
-import be.kdg.platformbackend.user.api.dto.UserFavoriteDto;
+import be.kdg.platformbackend.user.api.dto.*;
 import be.kdg.platformbackend.user.application.UserAchievementService;
 import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.User;
@@ -137,5 +134,30 @@ public class UserController {
                 .map(UserAchievementDto::fromDomain)
                 .toList();
         return ResponseEntity.ok(dtos);
+    }
+
+    @GetMapping("/notifications")
+    public ResponseEntity<List<NotificationDto>> getNotifications(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+
+        var notifications = userService.findAllNotificationsByUserId(userId);
+
+        return ResponseEntity.ok(notifications.stream().map(NotificationDto::from).toList());
+    }
+
+    @PutMapping("/notifications/readAll")
+    public ResponseEntity<Void>  readAllNotifications(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+        userService.readAllNotificationsfromUser(userId);
+
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/notifications/deleteAll")
+    public ResponseEntity<Void>  deleteAllNotifications(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+        userService.deleteAllNotifications(userId);
+
+        return ResponseEntity.ok().build();
     }
 }

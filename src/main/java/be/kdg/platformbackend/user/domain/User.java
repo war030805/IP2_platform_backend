@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.user.domain;
 
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
@@ -32,9 +33,13 @@ public class User {
     private List<OwnedGame> ownedGames = new ArrayList<>();
     private ProfileVisibilitySettings profileVisibilitySettings;
 
-    public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings) {
+    private NotificationPreference notificationPreference;
+    private List<Notification> notifications = new ArrayList<>();
+
+    public User(UserId userId, String username, String displayName, String email, String bio, double level, int totalPoints, UserStatus status, LocalDateTime lastSeen, List<UserAchievement> userAchievements, List<OwnedGame> ownedGames, Set<GameId> favouriteGames, ProfileVisibilitySettings profileVisibilitySettings, NotificationPreference notificationPreference, List<Notification> notifications) {
         this.id=userId;
         this.username = username;
+        this.notificationPreference = notificationPreference;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
@@ -46,11 +51,13 @@ public class User {
         this.ownedGames=new ArrayList<>(ownedGames);
         this.favouriteGames=new HashSet<>(favouriteGames);
         this.profileVisibilitySettings=profileVisibilitySettings;
+        this.notifications = (notifications != null) ? new ArrayList<>(notifications) : new ArrayList<>();
     }
 
-    public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen) {
+    public User(UserId id, String username, String displayName, String email, String bio, double level, int totalPoints , UserStatus status, LocalDateTime lastSeen, NotificationPreference notificationPreference) {
         this.id=id;
         this.username = username;
+        this.notificationPreference = notificationPreference;
         this.displayName = (displayName.isEmpty()) ? username : displayName;
         this.email = email;
         this.bio = bio;
@@ -60,7 +67,6 @@ public class User {
         this.lastSeen = lastSeen != null ? lastSeen :  LocalDateTime.of(1970, 1, 1, 0, 0);
         this.profileVisibilitySettings=ProfileVisibilitySettings.defaultSettings(this.getId());
     }
-
 
     public void configureUsername(String username) {
         this.username = username;
@@ -84,6 +90,14 @@ public class User {
     public void heartbeat() {
         setOnline();
         this.lastSeen = LocalDateTime.now();
+    }
+
+    public boolean wantsToBeMailed(){
+        return notificationPreference.equals(NotificationPreference.EMAIL);
+    }
+
+    public boolean wantsToBeNotifiedByPlatform(){
+        return notificationPreference.equals(NotificationPreference.PLATFORM);
     }
 
     public void addAchievementProgress(Achievement achievement, int amount) {
@@ -151,6 +165,9 @@ public class User {
         this.totalPoints -= points;
     }
 
+    public void addNotification(Notification notification) {
+        this.notifications.add(notification);
+    }
 
     public User createUserToSendWhenAreNotFriends() {
         return new User(
@@ -166,7 +183,17 @@ public class User {
                 userAchievements,
                 ownedGames,
                 favouriteGames,
-                profileVisibilitySettings
+                profileVisibilitySettings,
+                notificationPreference,
+                notifications
         );
+    }
+
+    public void readAllNotifications() {
+        this.notifications.forEach(Notification::read);
+    }
+
+    public void deleteAllNotifications() {
+        this.notifications=new ArrayList<>();
     }
 }

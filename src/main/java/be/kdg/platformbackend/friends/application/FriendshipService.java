@@ -13,7 +13,7 @@ import be.kdg.platformbackend.friends.domain.id.FriendshipId;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeFriendRequestAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
-import be.kdg.platformbackend.shared.application.NotificationService;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.FriendRequestAlreadyExistsException;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shared.domain.UnauthorizedRequestException;
@@ -101,6 +101,8 @@ public class FriendshipService implements FacadeFriendshipService {
 
         notificationService.sendFriendRequest(sender, receiver);
 
+        findByIdOptionalUserService.saveUserWithNotifications(receiver);
+
 
         return FriendRequestDto.from(request, sender, receiver, calculateMutualFriends(senderUserId, receiverUserId));
     }
@@ -138,6 +140,9 @@ public class FriendshipService implements FacadeFriendshipService {
                     .orElseThrow(receiverId::notFound);
 
             notificationService.acceptedFriendship(sender, receiver);
+
+
+            findByIdOptionalUserService.saveUserWithNotifications(sender);
 
             facadeFriendRequestAnalyticsService.sendFriendRequestStatsToAnalyticsPlatform(friendRequestId.toString(),LocalDateTime.now(), FriendRequestStatus.ACCEPTED, SocialAnalyticType.FRIEND_REQUEST);
             return FriendshipDto.from(friend, sender, receiver);
