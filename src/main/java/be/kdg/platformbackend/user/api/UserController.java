@@ -152,4 +152,12 @@ public class UserController {
 
         return ResponseEntity.ok().build();
     }
+
+    @DeleteMapping("/notifications/deleteAll")
+    public ResponseEntity<Void>  deleteAllNotifications(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+        userService.deleteAllNotifications(userId);
+
+        return ResponseEntity.ok().build();
+    }
 }

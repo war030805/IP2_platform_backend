@@ -189,4 +189,12 @@ public class UserService implements FacadeUserService {
         user.readAllNotifications();
         users.save(user);
     }
+
+    public void deleteAllNotifications(UserId userId) {
+        var user = users.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        user.deleteAllNotifications();
+        users.save(user);
+    }
 }

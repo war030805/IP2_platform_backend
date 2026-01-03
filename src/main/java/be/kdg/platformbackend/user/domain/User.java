@@ -192,4 +192,8 @@ public class User {
     public void readAllNotifications() {
         this.notifications.forEach(Notification::read);
     }
+
+    public void deleteAllNotifications() {
+        this.notifications=new ArrayList<>();
+    }
 }

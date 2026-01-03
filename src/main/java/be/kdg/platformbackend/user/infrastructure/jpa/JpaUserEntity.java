@@ -233,5 +233,6 @@ public class JpaUserEntity {
         }
 
         this.notifications.clear();
-        this.notifications.addAll(updatedNotifications);    }
+        this.notifications.addAll(updatedNotifications);
+    }
 }
