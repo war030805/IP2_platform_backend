@@ -100,8 +100,8 @@ public class GameSessionService {
                             dto.gameName(),
                             dto.gameSessionId().toString(),
                             dto.status(),
-                            LocalDateTime.parse(dto.startTime()),
-                            LocalDateTime.parse(dto.endTime())
+                            gameSession.getStartTime(),
+                            gameSession.getEndTime()
                     )
             );
         }
