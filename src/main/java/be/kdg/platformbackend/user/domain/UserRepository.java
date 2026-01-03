@@ -1,6 +1,8 @@
 package be.kdg.platformbackend.user.domain;
 
 
+import be.kdg.platformbackend.notification.domain.Notification;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -18,4 +20,6 @@ public interface UserRepository {
     List<User> findAll();
 
     List<User> findAllByLastSeenBefore(LocalDateTime threshold);
+
+    List<Notification> findAllNotificationsByUserId(UserId id);
 }

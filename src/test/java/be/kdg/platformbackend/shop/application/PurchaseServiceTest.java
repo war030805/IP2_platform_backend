@@ -3,7 +3,7 @@ package be.kdg.platformbackend.shop.application;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeShopAnalyticsService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
-import be.kdg.platformbackend.shared.application.NotificationService;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.PurchaseRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
@@ -13,6 +13,7 @@ import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.shop.domain.identifiers.PurchaseId;
 import be.kdg.platformbackend.shop.domain.purchase.Purchase;
+import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
@@ -124,7 +125,7 @@ class PurchaseServiceTest {
         @Test
         void completePurchase_ShouldCompletePurchaseSuccessfully() {
             // Arrange
-            User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, 10, UserStatus.OFFLINE, LocalDateTime.MIN);
+            User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, 10, UserStatus.OFFLINE, LocalDateTime.MIN, NotificationPreference.NONE);
 
             Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                     "blablabla", "", genres, 5, GameStatus.AVAILABLE,
@@ -152,7 +153,7 @@ class PurchaseServiceTest {
         @Test
         void completePurchase_ShouldThrowNotFound_WhenUserNotFound() {
             // Arrange
-            User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, 10, UserStatus.OFFLINE, LocalDateTime.MIN);
+            User user = new User(new UserId(UUID.randomUUID()), "testName","testName","test@example.com","hi, I'm your test person",1, 10, UserStatus.OFFLINE, LocalDateTime.MIN, NotificationPreference.NONE);
 
             Game game = new Game(new GameId(UUID.randomUUID()), "Game 1",
                     "blablabla", "", genres, 5, GameStatus.AVAILABLE,

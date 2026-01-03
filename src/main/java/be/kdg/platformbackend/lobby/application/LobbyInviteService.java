@@ -8,7 +8,7 @@ import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteId;
 import be.kdg.platformbackend.lobby.domain.lobbyInvite.LobbyInviteRepository;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
-import be.kdg.platformbackend.shared.application.NotificationService;
+import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +49,8 @@ public class LobbyInviteService {
                         .orElseThrow(lobby.getGameId()::notFound);
 
         notificationService.sendLobbyInvite(inviter, invited, lobby, game);
+
+        findByIdOptionalUserService.saveUserWithNotifications(invited);
 
         var lobbyInvite= new LobbyInvite(
                 invitedId,

@@ -12,7 +12,7 @@ class UserTest {
     @Test
     void shouldAddTotalPoints() {
         // Arrange
-        User user = new User(new UserId(UUID.randomUUID()), "testuser", "test", "test@example.com", "bio", 1, 100, UserStatus.OFFLINE, null);
+        User user = new User(new UserId(UUID.randomUUID()), "testuser", "test", "test@example.com", "bio", 1, 100, UserStatus.OFFLINE, null, NotificationPreference.EMAIL);
         int initialPoints = user.getTotalPoints();
         int pointsToAdd = 50;
 

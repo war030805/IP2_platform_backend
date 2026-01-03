@@ -8,10 +8,12 @@ import be.kdg.platformbackend.shared.application.*;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.statistics.api.dto.GameSessionStatisticDto;
+import be.kdg.platformbackend.statistics.api.dto.ProfileStatisticDto;
 import be.kdg.platformbackend.statistics.api.dto.StatisticSummaryDto;
 import be.kdg.platformbackend.statistics.domain.GameSession;
 import be.kdg.platformbackend.statistics.domain.GameSessionRepository;
 import be.kdg.platformbackend.statistics.domain.SessionId;
+import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -106,25 +108,10 @@ public class GameSessionService {
         gameSessionRepository.save(gameSession);
     }
 
-    public double getTimePlayedPerGameForUser(UserId userId, UUID gameId) {
-        findByIdOptionalUserService.findByIdOptional(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User " + userId + " not found"));
-
-        List<GameSession> sessions =
-                gameSessionRepository.findByGameIdAndParticipantId(
-                        new GameId(gameId), userId);
-
-        return getGameTimePlayed(sessions);
-    }
-
-    public GameSessionStatisticDto getGameSessionStatistics(UUID gameId, UserId userId) {
-        List<GameSession> sessions =
-                gameSessionRepository.findByGameIdAndParticipantId(
-                        new GameId(gameId), userId);
-
+    private GameSessionStatisticDto calculateGameSessionStats(UserId userId, List<GameSession> sessions) {
         int totalSessions = sessions.size();
-        int wins = 0, draws = 0;
+        int wins = 0;
+        int draws = 0;
 
         for (GameSession session : sessions) {
             if (session.getWinnerId() == null) draws++;
@@ -138,11 +125,7 @@ public class GameSessionService {
                 .filter(Objects::nonNull)
                 .max(Comparator.naturalOrder());
 
-        double winPercentage =
-                totalSessions > 0
-                        ? (wins * 100.0) / totalSessions
-                        : 0.0;
-
+        double winPercentage = totalSessions > 0 ? (wins * 100.0) / totalSessions : 0.0;
         double totalHoursPlayed = getGameTimePlayed(sessions);
 
         return new GameSessionStatisticDto(
@@ -154,6 +137,23 @@ public class GameSessionService {
                 winPercentage,
                 totalHoursPlayed
         );
+    }
+
+    public double getTimePlayedPerGameForUser(UserId userId, UUID gameId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User " + userId + " not found"));
+
+        List<GameSession> sessions =
+                gameSessionRepository.findByGameIdAndParticipantId(
+                        new GameId(gameId), userId);
+
+        return getGameTimePlayed(sessions);
+    }
+
+    public GameSessionStatisticDto getGameSessionStatistics(UUID gameId, UserId userId) {
+        List<GameSession> sessions = gameSessionRepository.findByGameIdAndParticipantId(new GameId(gameId), userId);
+        return calculateGameSessionStats(userId, sessions);
     }
 
     public StatisticSummaryDto getStatisticsSummary(UserId userId) {
@@ -169,58 +169,37 @@ public class GameSessionService {
 
         List<StatisticSummaryDto.GameStatisticDto> gameStatistics = userGames.stream()
                 .map(game -> {
-                    GameId gameId = game.getId();
-                    List<GameSession> gameSessions = sessionsByGame.getOrDefault(gameId, List.of());
+                    List<GameSession> gameSessions = sessionsByGame.getOrDefault(game.getId(), List.of());
 
-                    String lastPlayed = gameSessions.stream()
-                            .map(GameSession::getEndTime)
-                            .max(LocalDateTime::compareTo)
-                            .map(LocalDateTime::toString)
-                            .orElse(null);
-
-                    int unlocked = userAchievementService.getTotalAchievementsByUserAndGameId(userId, gameId);
-                    int totalCount = achievementService.getTotalCount(gameId);
-                    int completion = totalCount > 0 ? (unlocked * 100 / totalCount) : 0;
-
-                    double hoursPlayed = getTimePlayedPerGameForUser(userId, gameId.id());
+                    GameSessionStatisticDto stats = calculateGameSessionStats(userId, gameSessions);
 
                     return new StatisticSummaryDto.GameStatisticDto(
-                            gameId.id().toString(),
-                            completion,
-                            lastPlayed,
-                            hoursPlayed,
-                            totalCount,
-                            unlocked
+                            game.getId().id().toString(),
+                            (int) calculateCompletion(userId, game.getId()),
+                            stats.lastPlayed() != null ? stats.lastPlayed().toString() : null,
+                            stats.totalHoursPlayed(),
+                            achievementService.getTotalCount(game.getId()),
+                            userAchievementService.getTotalAchievementsByUserAndGameId(userId, game.getId()),
+                            stats.totalWins(),
+                            stats.totalLosses(),
+                            stats.totalDraws()
                     );
                 })
                 .toList();
 
-        double totalHoursPlayed = sessions.stream()
-                .mapToDouble(s -> Duration.between(s.getStartTime(), s.getEndTime()).toMinutes() / 60.0)
-                .sum();
-        // hoogste winrate game ophalen
+        double totalHoursPlayed = getGameTimePlayed(sessions);
         StatisticSummaryDto.GameWinLossDto highestWinLossGame = getHighestWinLossGame(userId, sessionsByGame);
-
-        int totalUnlocked = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::unlockedAchievements).sum();
-        int totalAchievements = gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::totalAchievements).sum();
-
-        double totalHoursPlayedAllGames = getTotalTimePlayedForAllGames(userId);
-
-        double averageHoursPlayed = getAvergageTimePlayed(userId);
-
-        double totalDaysPlayed = getTotalDaysPlayed(userId);
 
         return new StatisticSummaryDto(
                 sessions.size(),
                 totalHoursPlayed,
-                totalUnlocked,
-                totalAchievements,
+                gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::unlockedAchievements).sum(),
+                gameStatistics.stream().mapToInt(StatisticSummaryDto.GameStatisticDto::totalAchievements).sum(),
                 gameStatistics,
-                totalHoursPlayedAllGames,
-                averageHoursPlayed,
-                totalDaysPlayed,
+                totalHoursPlayed,
+                getAvergageTimePlayed(userId),
+                getTotalDaysPlayed(userId),
                 highestWinLossGame
-
         );
     }
 
@@ -281,22 +260,7 @@ public class GameSessionService {
         return sessionsByGame.entrySet().stream()
                 .map(entry -> {
                     GameId gameId = entry.getKey();
-                    List<GameSession> gameSessions = entry.getValue();
-
-                    int wins = 0;
-                    int losses = 0;
-
-                    for (GameSession s : gameSessions) {
-                        if (s.getWinnerId() != null) {
-                            if (s.getWinnerId().equals(userId)) {
-                                wins++;
-                            } else {
-                                losses++;
-                            }
-                        }
-                    }
-
-                    double ratio = losses > 0 ? (double) wins / losses : wins;
+                    double ratio = getRatio(userId, entry);
 
                     String gameName = facadeGamesService.findGameByIdOptional(gameId)
                             .map(Game::getName)
@@ -310,5 +274,70 @@ public class GameSessionService {
                 })
                 .max(Comparator.comparingDouble(StatisticSummaryDto.GameWinLossDto::winLossRatio))
                 .orElse(null);
+    }
+
+    private static double getRatio(UserId userId, Map.Entry<GameId, List<GameSession>> entry) {
+        List<GameSession> gameSessions = entry.getValue();
+
+        int wins = 0;
+        int losses = 0;
+
+        for (GameSession s : gameSessions) {
+            if (s.getWinnerId() != null) {
+                if (s.getWinnerId().equals(userId)) {
+                    wins++;
+                } else {
+                    losses++;
+                }
+            }
+        }
+
+        return losses > 0 ? (double) wins / losses : wins;
+    }
+
+    public ProfileStatisticDto getProfileStatistic(UserId userId, UserId loggedInUserId) {
+        User user = findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + userId.id() + " not found"));
+
+        findByIdOptionalUserService.findByIdOptional(loggedInUserId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + loggedInUserId.id() + " not found"));
+
+        if (!userId.equals(loggedInUserId) && !user.getProfileVisibilitySettings().canSeeStatisticsAsFriends()) {
+            return new ProfileStatisticDto(
+                    0.0,
+                    null,
+                    0.0,
+                    0
+            );
+        }
+
+        List<GameSession> sessions = gameSessionRepository.findByParticipantId(userId);
+        List<GameId> ownedGameIds = facadeUserService.getOwnedGamesForUser(userId);
+
+        UUID mostPlayedGameId = sessions.stream()
+                .collect(Collectors.groupingBy(GameSession::getGameId, Collectors.summingDouble(s ->
+                        Duration.between(s.getStartTime(), s.getEndTime()).toMinutes() / 60.0)))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(entry -> entry.getKey().id())
+                .orElse(null);
+
+        double avgCompletion = ownedGameIds.stream()
+                .mapToDouble(gameId -> calculateCompletion(userId, gameId))
+                .average()
+                .orElse(0.0);
+
+        return new ProfileStatisticDto(
+                getGameTimePlayed(sessions),
+                mostPlayedGameId,
+                avgCompletion,
+                ownedGameIds.size()
+        );
+    }
+
+    private double calculateCompletion(UserId userId, GameId gameId) {
+        int unlocked = userAchievementService.getTotalAchievementsByUserAndGameId(userId, gameId);
+        int totalCount = achievementService.getTotalCount(gameId);
+        return totalCount > 0 ? (unlocked * 100.0 / totalCount) : 0.0;
     }
 }

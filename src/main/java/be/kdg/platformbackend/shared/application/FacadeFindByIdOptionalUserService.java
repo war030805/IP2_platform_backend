@@ -7,4 +7,6 @@ import java.util.Optional;
 
 public interface FacadeFindByIdOptionalUserService {
     Optional<User> findByIdOptional(UserId host);
+
+    void saveUserWithNotifications(User user);
 }

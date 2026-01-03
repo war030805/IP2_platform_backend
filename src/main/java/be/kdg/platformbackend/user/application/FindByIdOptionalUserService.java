@@ -22,4 +22,9 @@ public class FindByIdOptionalUserService implements FacadeFindByIdOptionalUserSe
     public Optional<User> findByIdOptional(UserId userId) {
         return this.userRepository.findById(userId);
     }
+
+    @Override
+    public void saveUserWithNotifications(User user){
+        userRepository.save(user);
+    }
 }

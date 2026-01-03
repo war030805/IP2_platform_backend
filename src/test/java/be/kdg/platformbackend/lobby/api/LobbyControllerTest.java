@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -508,11 +509,13 @@ class LobbyControllerTest {
     class getAllPublicLobbiesFromGame {
         @Test
         public void shouldGetAllLobbiesWhenAllLobbiesArePublic() throws Exception {
+            // Arrange
             var lobbies=10;
             var game= testHelper.createGame();
             var asker= testHelper.createRandomUser();
             testHelper.createRandomPublicLobbiesForGame(lobbies, game);
 
+            // Act & Assert
             mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
                             .with(testHelper.getKeySecured(asker.getId()))
                             .accept(MediaType.APPLICATION_JSON))
@@ -524,10 +527,12 @@ class LobbyControllerTest {
 
         @Test
         public void shouldGet404WhenAskerNotExists() throws Exception {
+            // Arrange
             var lobbies=10;
             var game= testHelper.createGame();
             testHelper.createRandomPublicLobbiesForGame(lobbies, game);
 
+            // Act & Assert
             mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
                             .with(testHelper.getKeySecured(UserId.random()))
                             .accept(MediaType.APPLICATION_JSON))
@@ -537,18 +542,75 @@ class LobbyControllerTest {
 
         @Test
         public void shouldGet10LobbiesWhen10LobbiesArePublic() throws Exception {
+            // Arrange
             var publicLobbies=10;
             var game= testHelper.createGame();
             var asker= testHelper.createRandomUser();
             testHelper.createRandomPublicLobbiesForGame(publicLobbies, game);
             testHelper.createRandomPrivateLobbiesForGame(10, game);
 
+            // Act & Assert
             mockMvc.perform(post("/api/lobby/{gameId}/game",game.getId().id().toString())
                             .with(testHelper.getKeySecured(asker.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(publicLobbies));
+        }
+    }
+
+    @Nested
+    class GetLobbiesPlayerIsPartOf {
+        @Test
+        public void shouldGetLobbyWhenUserIsHost() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/partOfLobby")
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$.[0].id").value(lobby.getId().id().toString()));
+        }
+
+
+
+        @Test
+        public void shouldGetLobbyWhenUserIsMember() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var member= testHelper.createRandomUser();
+            var lobby= testHelper.createPublicLobby(host, game, List.of(member));
+
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/partOfLobby")
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(1))
+                    .andExpect(jsonPath("$.[0].id").value(lobby.getId().id().toString()));
+        }
+
+        @Test
+        public void shouldGetNoLobbyWhenUserIsNotInALobby() throws Exception {
+            // Arrange
+            var user= testHelper.createRandomUser();
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/partOfLobby")
+                            .with(testHelper.getKeySecured(user.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(0));
         }
     }
 }
