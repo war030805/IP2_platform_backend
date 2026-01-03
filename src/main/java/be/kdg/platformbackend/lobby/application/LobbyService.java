@@ -52,13 +52,16 @@ public class LobbyService implements FacadeLobbyService {
     }
 
     public Lobby create(GameId gameId, UserId host) {
-        findByIdOptionalUserService.findByIdOptional(host)
+        var hostUser=findByIdOptionalUserService.findByIdOptional(host)
                 .orElseThrow(host::notFound); //gewoon om te kijken dat die al bestaat of niet
         if(this.findByGameIdAndHost(gameId, host) != null) throw new LobbyException("Player cannot create another lobby while hosting one");
 
         var game = gamesService.findGameByIdOptional(gameId)
                 .orElseThrow(gameId::notFound);
 
+        if (!hostUser.ownsGame(gameId)) {
+            throw new LobbyException("cannot start lobby for game you dont own");
+        }
         Lobby lobby = new Lobby(
                 new LobbyId(UUID.randomUUID()),
                 gameId,
@@ -84,6 +87,10 @@ public class LobbyService implements FacadeLobbyService {
 
         var user= findByIdOptionalUserService.findByIdOptional(userId)
                         .orElseThrow(userId::notFound);
+
+        if (!user.ownsGame(lobby.getGameId())) {
+            throw new LobbyException("cannot start lobby for game you dont own");
+        }
 
         if (lobby.isPrivateLobby()) {
             List<LobbyInvite> lobbyInvites=lobbyInviteRepository.findLobbyInvitesByUserIdAndLobbyId(userId, lobbyId);

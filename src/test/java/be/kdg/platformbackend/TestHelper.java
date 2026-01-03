@@ -399,9 +399,9 @@ public class TestHelper {
         return lobby.toDomain();
     }
 
-    public List<User> createRandomUsers(int count) {
+    public List<User> createRandomUsers(int count,Game ... games) {
         return Arrays.stream(new Object[count])
-                .map(ignored -> createRandomUser())
+                .map(ignored -> createRandomUserWithOwnedGames(games))
                 .toList();
     }
 
@@ -529,13 +529,19 @@ public class TestHelper {
                 userAchievements,
                 ownedGames,
                 Set.of(),
-                ProfileVisibilitySettings.defaultSettings(userId)
+                ProfileVisibilitySettings.defaultSettings(userId),
+                NotificationPreference.EMAIL,
+                new ArrayList<>()
         );
 
         JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
 
         jpaUserRepository.save(entity);
         return domainUser;
+    }
+
+    public User createRandomUserWithOwnedGames(Game ... games) {
+        return createRandomUserWithOwnedGames(Arrays.stream(games).toList());
     }
 
     public List<Game> createRandomGames(int count) {
