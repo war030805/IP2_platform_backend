@@ -159,7 +159,8 @@ public class GameSessionService {
     }
 
     public StatisticSummaryDto getStatisticsSummary(UserId userId) {
-        validateUser(userId);
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + userId.id() + " not found"));
 
         List<GameSession> sessions = gameSessionRepository.findByParticipantId(userId);
         List<GameId> userGameIds = facadeUserService.getOwnedGamesForUser(userId);
@@ -301,8 +302,11 @@ public class GameSessionService {
     }
 
     public ProfileStatisticDto getProfileStatistic(UserId userId, UserId loggedInUserId) {
-        User user = validateUser(userId);
-        validateUser(loggedInUserId);
+        User user = findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + userId.id() + " not found"));
+
+        findByIdOptionalUserService.findByIdOptional(loggedInUserId)
+                .orElseThrow(() -> new IllegalArgumentException("User " + loggedInUserId.id() + " not found"));
 
         if (!userId.equals(loggedInUserId) && !user.getProfileVisibilitySettings().canSeeStatisticsAsFriends()) {
             return new ProfileStatisticDto(
@@ -335,11 +339,6 @@ public class GameSessionService {
                 avgCompletion,
                 ownedGameIds.size()
         );
-    }
-
-    private User validateUser(UserId userId) {
-        return findByIdOptionalUserService.findByIdOptional(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User " + userId.id() + " not found"));
     }
 
     private double calculateCompletion(UserId userId, GameId gameId) {
