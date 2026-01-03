@@ -158,6 +158,7 @@ public class JpaUserEntity {
         this.totalPoints = user.getTotalPoints();
         this.status = user.getStatus();
         this.lastSeen = user.getLastSeen();
+        this.notificationPreference=user.getNotificationPreference();
 
         Map<UUID, JpaUserAchievementEntity> existingAchievements = this.userAchievements.stream()
                 .collect(Collectors.toMap(
