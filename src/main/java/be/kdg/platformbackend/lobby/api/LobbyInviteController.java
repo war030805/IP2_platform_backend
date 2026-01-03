@@ -56,4 +56,16 @@ public class LobbyInviteController {
 
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/{lobbyId}/lobbyInvites")
+    public ResponseEntity<List<LobbyInviteDto>> getLobbyInvitesOfLobby(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID lobbyId
+    ) {
+        var userId= UserId.createFromToken(token);
+
+        return ResponseEntity.ok(
+                lobbyInviteService.getLobbyInvitesOfLobbyForUser(new LobbyId(lobbyId), userId)
+        );
+    }
 }

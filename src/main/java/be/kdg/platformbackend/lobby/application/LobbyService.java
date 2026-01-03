@@ -332,4 +332,14 @@ public class LobbyService implements FacadeLobbyService {
 
         return lobbies.findAllLobbiesWhereIsPartOf(userId);
     }
+
+    public boolean isPartOfLobby(LobbyId lobbyId, UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+        var lobby= lobbies.findById(lobbyId)
+                .orElseThrow(lobbyId::notFound);
+
+        return lobby.isPartOfLobby(userId);
+    }
 }

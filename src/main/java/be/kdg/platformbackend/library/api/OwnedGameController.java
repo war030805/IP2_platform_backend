@@ -1,18 +1,16 @@
 package be.kdg.platformbackend.library.api;
 
-import be.kdg.platformbackend.library.api.dto.OwnedGameDto;
 import be.kdg.platformbackend.library.api.dto.OwnedGameViewModel;
 import be.kdg.platformbackend.library.application.OwnedGameService;
-import be.kdg.platformbackend.library.domain.OwnedGame;
-import be.kdg.platformbackend.shop.api.dto.GameDto;
-import be.kdg.platformbackend.shop.application.GamesService;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.application.UserService;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,52 +19,23 @@ import java.util.UUID;
 @RequestMapping("/api/owned-games")
 public class OwnedGameController {
     private final OwnedGameService ownedGameService;
-    private final GamesService gamesService;
-    private final UserService userService;
 
-    public OwnedGameController(OwnedGameService ownedGameService, GamesService gamesService, UserService userService) {
+    public OwnedGameController(OwnedGameService ownedGameService) {
         this.ownedGameService = ownedGameService;
-        this.gamesService = gamesService;
-        this.userService = userService;
     }
 
-    @GetMapping("/{userId}/{gameId}")
-    public ResponseEntity<OwnedGameDto> getOwnedGameByUserIdAndGameId(@PathVariable UUID userId, @PathVariable UUID gameId) {
-        OwnedGame ownedGame = this.ownedGameService.getOwnedGameByUserIdAndGameId(new UserId(userId), new GameId(gameId));
-        return ResponseEntity.ok(new OwnedGameDto(
-                userId.toString(),
-                ownedGame.getGameId().id().toString(),
-                ownedGame.getHoursPlayed()
-        ));
+    @GetMapping("/{gameId}")
+    public ResponseEntity<OwnedGameViewModel> getOwnedGameByUserIdAndGameId(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID gameId
+    ) {
+        var ownedGame = this.ownedGameService.getOwnedGameByUserIdAndGameId(UserId.fromToken(token), new GameId(gameId));
+        return ResponseEntity.ok(ownedGame);
     }
 
     @GetMapping
     public ResponseEntity<List<OwnedGameViewModel>> getOwnedGameByUserId(@AuthenticationPrincipal Jwt token) {
-        List<OwnedGame> ownedGames = ownedGameService.getOwnedGamesByUserId(new UserId(UUID.fromString(token.getSubject())));
-
-        List<OwnedGameViewModel> ownedGameViewModes = ownedGames.stream()
-                .map(ownedGame -> {
-                    var game = gamesService.findGameByIdOptional(ownedGame.getGameId())
-                            .orElseThrow(ownedGame.getGameId()::notFound);
-                    return new OwnedGameViewModel(
-                            GameDto.from(game),
-                            token.getSubject(),
-                            ownedGame.getHoursPlayed(),
-                            ownedGame.getLastPlayedTime()
-                    );
-                }).toList();
-
-
-        return ResponseEntity.ok(ownedGameViewModes);
-    }
-
-    @PutMapping
-    public ResponseEntity<Void> updateOwnedGame(@RequestBody OwnedGameDto ownedGameDto) {
-        userService.updateOwnedGame(
-                UserId.createFromString(ownedGameDto.userId()),
-                GameId.createFromString(ownedGameDto.gameId()),
-                ownedGameDto.hoursPlayed()
-        );
-        return ResponseEntity.ok().build();
+        var ownedGames = ownedGameService.getOwnedGamesByUserId(new UserId(UUID.fromString(token.getSubject())));
+        return ResponseEntity.ok(ownedGames);
     }
 }
