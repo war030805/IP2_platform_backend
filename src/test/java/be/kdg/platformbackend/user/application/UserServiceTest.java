@@ -4,6 +4,9 @@ import be.kdg.platformbackend.friends.application.FriendshipService;
 import be.kdg.platformbackend.friends.domain.FriendRequestRepository;
 import be.kdg.platformbackend.friends.domain.FriendshipRepository;
 import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.notification.domain.Notification;
+import be.kdg.platformbackend.notification.domain.NotificationId;
+import be.kdg.platformbackend.notification.domain.NotificationType;
 import be.kdg.platformbackend.shared.application.FacadeFriendRequestAnalyticsService;
 import be.kdg.platformbackend.notification.application.NotificationService;
 import be.kdg.platformbackend.shared.domain.DuplicateValuesException;
@@ -23,14 +26,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -232,6 +231,76 @@ public class UserServiceTest {
         // Act & Assert
         assertThrows(NotFoundException.class, () -> sut.unFavoriteGame(userId, gameId));
     }
+
+    @Test
+    void readAllNotificationsFromUser_ShouldMarkAllAsRead_WhenUserExists() {
+        // Arrange
+        UserId userId = UserId.random();
+        Notification notification1 = new Notification(new NotificationId(UUID.randomUUID()), "Test 1", LocalDateTime.now(), NotificationType.SYSTEM, false);
+        Notification notification2 = new Notification(new NotificationId(UUID.randomUUID()), "Test 2", LocalDateTime.now(),NotificationType.GAME, true);
+
+
+        var user = new User(userId, "test", "display", "email", "bio", 1, 10, UserStatus.ONLINE,
+                LocalDateTime.now(), List.of(), List.of(), new HashSet<>(),
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE,
+                List.of(notification1, notification2));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        sut.readAllNotificationsfromUser(userId);
+
+        // Assert
+        assertTrue(user.getNotifications().stream().allMatch(Notification::isRead));
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void readAllNotificationsFromUser_ShouldThrowException_WhenUserNotFound() {
+        // Arrange
+        UserId userId = UserId.random();
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> sut.readAllNotificationsfromUser(userId));
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void deleteAllNotifications_ShouldClearAllNotifications_WhenUserExists() {
+        // Arrange
+        UserId userId = UserId.random();
+        Notification notification1 = new Notification(new NotificationId(UUID.randomUUID()), "Test 1", LocalDateTime.now(), NotificationType.SYSTEM, false);
+        Notification notification2 = new Notification(new NotificationId(UUID.randomUUID()), "Test 2", LocalDateTime.now(),NotificationType.GAME, true);
+
+        var user = new User(userId, "test", "display", "email", "bio", 1, 10, UserStatus.ONLINE,
+                LocalDateTime.now(), List.of(), List.of(), new HashSet<>(),
+                new ProfileVisibilitySettings(userId), NotificationPreference.NONE,
+                List.of(notification1, notification2));
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        // Act
+        sut.deleteAllNotifications(userId);
+
+        // Assert
+        assertTrue(user.getNotifications().isEmpty());
+        verify(userRepository, times(1)).save(user);
+    }
+
+    @Test
+    void deleteAllNotifications_ShouldThrowException_WhenUserNotFound() {
+        // Arrange
+        UserId userId = UserId.random();
+        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> sut.deleteAllNotifications(userId));
+        verify(userRepository, never()).save(any());
+    }
+
 
     private User baseUser(UserId userId) {
         return new User(
