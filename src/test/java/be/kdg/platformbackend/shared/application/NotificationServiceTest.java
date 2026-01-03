@@ -22,6 +22,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -58,6 +60,54 @@ class NotificationServiceTest {
         verify(mailSender).createMimeMessage();
         verify(templateEngine).process(eq("purchase-confirmation"), any(Context.class));
         verify(mailSender).send(message);
+    }
+
+    @Test
+    void sendPurchaseConfirmation_ShouldCreatePlatformNotification_WhenPreferencePlatform() {
+        // Arrange
+        User user = new User(
+                new UserId(UUID.randomUUID()),
+                "testuser",
+                "test",
+                "test@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.PLATFORM
+        );
+
+        Game game = new Game(
+                new GameId(UUID.randomUUID()),
+                "Test Game",
+                "desc",
+                "",
+                List.of(),
+                5,
+                GameStatus.AVAILABLE,
+                new Money(BigDecimal.valueOf(50)),
+                null,
+                "",
+                "",
+                10,
+                5,
+                List.of()
+        );
+
+        // Act
+        notificationService.sendPurchaseConfirmation(user, List.of(game));
+
+        // Assert
+        assertEquals(1, user.getNotifications().size());
+        assertTrue(
+                user.getNotifications()
+                        .get(0)
+                        .getMessage()
+                        .contains("You successfully purchased")
+        );
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
     }
 
     @Test
@@ -99,6 +149,51 @@ class NotificationServiceTest {
     }
 
     @Test
+    void sendFriendRequest_ShouldCreatePlatformNotification_WhenPreferencePlatform() {
+        // Arrange
+        User sender = new User(
+                new UserId(UUID.randomUUID()),
+                "sender",
+                "Sender",
+                "sender@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.EMAIL
+        );
+
+        User receiver = new User(
+                new UserId(UUID.randomUUID()),
+                "receiver",
+                "Receiver",
+                "receiver@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.PLATFORM
+        );
+
+        // Act
+        notificationService.sendFriendRequest(sender, receiver);
+
+        // Assert
+        assertEquals(1, receiver.getNotifications().size());
+        assertTrue(
+                receiver.getNotifications()
+                        .get(0)
+                        .getMessage()
+                        .contains("sent you a friend request")
+        );
+
+        verify(mailSender, never()).send(any(MimeMessage.class));
+    }
+
+
+    @Test
     void sendFriendRequest_ShouldNotSend_WhenPreferenceNotEmail() {
         // Arrange
         User sender = new User(new UserId(UUID.randomUUID()), "sender", "Sender", "sender@example.com",
@@ -134,6 +229,49 @@ class NotificationServiceTest {
         verify(templateEngine).process(eq("accepted-friend-request"), any(Context.class));
         verify(mailSender).send(message);
     }
+
+    @Test
+    void acceptedFriendship_ShouldCreatePlatformNotification_WhenPreferencePlatform() {
+        // Arrange
+        User sender = new User(
+                new UserId(UUID.randomUUID()),
+                "sender",
+                "Sender",
+                "sender@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.PLATFORM
+        );
+
+        User receiver = new User(
+                new UserId(UUID.randomUUID()),
+                "receiver",
+                "Receiver",
+                "receiver@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.EMAIL
+        );
+
+        // Act
+        notificationService.acceptedFriendship(sender, receiver);
+
+        // Assert
+        assertEquals(1, sender.getNotifications().size());
+        assertTrue(
+                sender.getNotifications()
+                        .get(0)
+                        .getMessage()
+                        .contains("accepted your friend request")
+        );
+    }
+
 
     @Test
     void acceptedFriendship_ShouldNotSend_WhenPreferenceNotEmail() {
@@ -175,6 +313,68 @@ class NotificationServiceTest {
         verify(templateEngine).process(eq("lobby-invite-request"), any(Context.class));
         verify(mailSender).send(message);
     }
+
+    @Test
+    void sendLobbyInvite_ShouldCreatePlatformNotification_WhenPreferencePlatform() {
+        // Arrange
+        User inviter = new User(
+                new UserId(UUID.randomUUID()),
+                "inviter",
+                "Inviter",
+                "inviter@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.EMAIL
+        );
+
+        User invited = new User(
+                new UserId(UUID.randomUUID()),
+                "invited",
+                "Invited",
+                "invited@example.com",
+                "bio",
+                1,
+                100,
+                UserStatus.OFFLINE,
+                null,
+                NotificationPreference.PLATFORM
+        );
+
+        Game game = new Game(
+                new GameId(UUID.randomUUID()),
+                "Game",
+                "desc",
+                "",
+                List.of(),
+                5,
+                GameStatus.AVAILABLE,
+                new Money(BigDecimal.valueOf(50)),
+                null,
+                "",
+                "",
+                10,
+                5,
+                List.of()
+        );
+
+        Lobby lobby = UnitTestHelper.createAwaitingPublicLobby(inviter, game);
+
+        // Act
+        notificationService.sendLobbyInvite(inviter, invited, lobby, game);
+
+        // Assert
+        assertEquals(1, invited.getNotifications().size());
+        assertTrue(
+                invited.getNotifications()
+                        .get(0)
+                        .getMessage()
+                        .contains("invited you to play")
+        );
+    }
+
 
     @Test
     void sendLobbyInvite_ShouldNotSend_WhenPreferenceNotEmail() {
