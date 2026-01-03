@@ -471,4 +471,36 @@ public class TestHelper {
         return createGame(genRandomString(), genRandomString(), genRandomString(), List.of(), random.nextInt(5),
                 GameStatus.AVAILABLE, Money.ZERO, Money.ZERO, "", "", 10, 5);
     }
+
+    public List<LobbyInvite> createLobbyInvites(User inviter, User invited, Lobby lobby, int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createLobbyInvite(inviter, invited, lobby, LocalDateTime.now()))
+                .toList();
+    }
+
+    public List<LobbyInvite> createRandomLobbyInvites(User invited, int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var inviter=createRandomUser();
+                    Lobby lobby= createRandomLobby(inviter);
+                    return createLobbyInvite(inviter, invited, lobby);
+                })
+                .toList();
+    }
+
+    public List<LobbyInvite> createRandomLobbyInvites(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> {
+                    var invited= createRandomUser();
+                    var inviter=createRandomUser();
+                    Lobby lobby= createRandomLobby(inviter);
+                    return createLobbyInvite(inviter, invited, lobby);
+                })
+                .toList();
+    }
+
+    private Lobby createRandomLobby(User host) {
+        var game= createRandomGame();
+        return createPublicLobby(host, game);
+    }
 }

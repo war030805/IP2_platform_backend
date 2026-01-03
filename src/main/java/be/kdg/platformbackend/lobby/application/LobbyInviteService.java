@@ -69,6 +69,28 @@ public class LobbyInviteService {
         List<LobbyInvite> lobbyInvites= lobbyInviteRepository.
                 findLobbyInvitesByUserIdSeenInlastTime(userId, false, LocalDateTime.now().minusSeconds(10));
 
+        return toDto(lobbyInvites);
+    }
+
+    public void setSeen(LobbyInviteId lobbyInviteId) {
+        var lobbyInvite= lobbyInviteRepository.findById(lobbyInviteId)
+                .orElseThrow(lobbyInviteId::notFound);
+
+        lobbyInvite.alreadySeen();
+
+        lobbyInviteRepository.save(lobbyInvite);
+    }
+
+    public List<LobbyInviteDto> getLobbyInvitesOfLobbyForUser(LobbyId lobbyId, UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+        List<LobbyInvite> lobbyInvites= lobbyInviteRepository.findLobbyInvitesByUserIdAndLobbyId(userId, lobbyId);
+
+        return toDto(lobbyInvites);
+    }
+
+    private List<LobbyInviteDto> toDto(List<LobbyInvite> lobbyInvites) {
         return lobbyInvites.stream()
                 .map(l -> {
                     var lobby= lobbyRepository.findById(l.getLobbyId())
@@ -83,14 +105,5 @@ public class LobbyInviteService {
                     return new LobbyInviteDto(inviter.getDisplayName(), lobby.getId().id(), game.getName(), l.getId().id());
                 })
                 .toList();
-    }
-
-    public void setSeen(LobbyInviteId lobbyInviteId) {
-        var lobbyInvite= lobbyInviteRepository.findById(lobbyInviteId)
-                .orElseThrow(lobbyInviteId::notFound);
-
-        lobbyInvite.alreadySeen();
-
-        lobbyInviteRepository.save(lobbyInvite);
     }
 }
