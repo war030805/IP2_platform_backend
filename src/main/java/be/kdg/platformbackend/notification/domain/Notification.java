@@ -10,14 +10,18 @@ public class Notification {
     private String message;
     private LocalDateTime sentAt = LocalDateTime.now();
 
-    public Notification(NotificationId notificationId, String message) {
+    private NotificationType type;
+
+    public Notification(NotificationId notificationId, String message, NotificationType type) {
         this.notificationId = notificationId;
         this.message = message;
+        this.type = type;
     }
 
-    public Notification(NotificationId notificationId, String message, LocalDateTime sentAt) {
+    public Notification(NotificationId notificationId, String message, LocalDateTime sentAt, NotificationType type) {
         this.notificationId = notificationId;
         this.message = message;
         this.sentAt = sentAt;
+        this.type = type;
     }
 }

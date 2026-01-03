@@ -2,10 +2,8 @@ package be.kdg.platformbackend.notification.infrastructure.jpa;
 
 import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.notification.domain.NotificationId;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import be.kdg.platformbackend.notification.domain.NotificationType;
+import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -24,10 +22,14 @@ public class JpaNotificationEntity {
     @Column(nullable = false)
     private LocalDateTime sentAt;
 
-    public JpaNotificationEntity(UUID id, String message, LocalDateTime sentAt) {
+    @Enumerated(EnumType.STRING)
+    private NotificationType type;
+
+    public JpaNotificationEntity(UUID id, String message, LocalDateTime sentAt, NotificationType type) {
         this.id = id;
         this.message = message;
         this.sentAt = sentAt;
+        this.type = type;
     }
 
     public JpaNotificationEntity() {
@@ -38,7 +40,8 @@ public class JpaNotificationEntity {
         return new JpaNotificationEntity(
                 notification.getNotificationId().id(),
                 notification.getMessage(),
-                notification.getSentAt()
+                notification.getSentAt(),
+                notification.getType()
         );
     }
 
@@ -46,7 +49,8 @@ public class JpaNotificationEntity {
         return new Notification(
                 new NotificationId(this.id),
                 this.message,
-                this.sentAt
+                this.sentAt,
+                this.type
         );
     }
 }

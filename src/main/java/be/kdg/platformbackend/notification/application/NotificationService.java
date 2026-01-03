@@ -3,6 +3,7 @@ package be.kdg.platformbackend.notification.application;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.notification.domain.NotificationId;
+import be.kdg.platformbackend.notification.domain.NotificationType;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.user.domain.User;
 import jakarta.mail.MessagingException;
@@ -64,7 +65,8 @@ public class NotificationService {
         if (user.wantsToBeNotifiedByPlatform()) {
             sendApplicationMessage(
                     user,
-                    "You successfully purchased " + games.size() + " game(s)."
+                    "You successfully purchased " + games.size() + " game(s).",
+                    NotificationType.SYSTEM
             );
         }
     }
@@ -97,7 +99,8 @@ public class NotificationService {
         if (friendRequestReceiver.wantsToBeNotifiedByPlatform()) {
             sendApplicationMessage(
                     friendRequestReceiver,
-                    friendRequestSender.getDisplayName() + " sent you a friend request."
+                    friendRequestSender.getDisplayName() + " sent you a friend request.",
+                    NotificationType.FRIEND
             );
         }
     }
@@ -131,7 +134,8 @@ public class NotificationService {
         if (friendRequestSender.wantsToBeNotifiedByPlatform()) {
             sendApplicationMessage(
                     friendRequestSender,
-                    friendRequestReceiver.getDisplayName() + " accepted your friend request."
+                    friendRequestReceiver.getDisplayName() + " accepted your friend request.",
+                    NotificationType.FRIEND
             );
         }
     }
@@ -166,13 +170,14 @@ public class NotificationService {
         if (invited.wantsToBeNotifiedByPlatform()) {
             sendApplicationMessage(
                     invited,
-                    inviter.getDisplayName() + " invited you to play " + game.getName() + "."
+                    inviter.getDisplayName() + " invited you to play " + game.getName() + ".",
+                    NotificationType.GAME
             );
         }
     }
 
-    private void sendApplicationMessage(User user, String message){
-        var notification = new Notification(new NotificationId(UUID.randomUUID()),message);
+    private void sendApplicationMessage(User user, String message, NotificationType type){
+        var notification = new Notification(new NotificationId(UUID.randomUUID()),message, type);
         user.addNotification(notification);
     }
 }
