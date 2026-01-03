@@ -8,5 +8,9 @@ import java.util.UUID;
 public record UserLobbyDto(UUID id, String displayName) {
 
     public static UserLobbyDto fromUser(User user) {
+        return new UserLobbyDto(
+                user.getId().id(),
+                user.getDisplayName()
+        );
     }
 }
