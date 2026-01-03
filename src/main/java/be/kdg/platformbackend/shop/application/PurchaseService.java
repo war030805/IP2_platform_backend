@@ -143,6 +143,8 @@ public class PurchaseService {
         purchases.save(purchase);
 
         notifications.sendPurchaseConfirmation(user, games);
+
+        findByIdOptionalUserService.saveUserWithNotifications(user);
     }
 
     public void handleEvent(Event event) {

@@ -101,6 +101,8 @@ public class FriendshipService implements FacadeFriendshipService {
 
         notificationService.sendFriendRequest(sender, receiver);
 
+        findByIdOptionalUserService.saveUserWithNotifications(receiver);
+
 
         return FriendRequestDto.from(request, sender, receiver, calculateMutualFriends(senderUserId, receiverUserId));
     }
@@ -138,6 +140,9 @@ public class FriendshipService implements FacadeFriendshipService {
                     .orElseThrow(receiverId::notFound);
 
             notificationService.acceptedFriendship(sender, receiver);
+
+
+            findByIdOptionalUserService.saveUserWithNotifications(sender);
 
             facadeFriendRequestAnalyticsService.sendFriendRequestStatsToAnalyticsPlatform(friendRequestId.toString(),LocalDateTime.now(), FriendRequestStatus.ACCEPTED, SocialAnalyticType.FRIEND_REQUEST);
             return FriendshipDto.from(friend, sender, receiver);

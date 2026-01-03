@@ -50,6 +50,8 @@ public class LobbyInviteService {
 
         notificationService.sendLobbyInvite(inviter, invited, lobby, game);
 
+        findByIdOptionalUserService.saveUserWithNotifications(invited);
+
         var lobbyInvite= new LobbyInvite(
                 invitedId,
                 inviterId,
