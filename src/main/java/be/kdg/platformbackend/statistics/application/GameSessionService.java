@@ -305,7 +305,12 @@ public class GameSessionService {
         validateUser(loggedInUserId);
 
         if (!userId.equals(loggedInUserId) && !user.getProfileVisibilitySettings().canSeeStatisticsAsFriends()) {
-            throw new IllegalArgumentException("User statistics are not visible.");
+            return new ProfileStatisticDto(
+                    0.0,
+                    null,
+                    0.0,
+                    0
+            );
         }
 
         List<GameSession> sessions = gameSessionRepository.findByParticipantId(userId);
