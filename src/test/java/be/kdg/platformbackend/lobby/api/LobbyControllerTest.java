@@ -2,6 +2,7 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.user.domain.User;
@@ -27,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -611,6 +611,70 @@ class LobbyControllerTest {
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(0));
+        }
+    }
+
+    @Nested
+    class IsPartOfLobby {
+        @Test
+        public void shouldReturnTrueWhenIsHost() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Boolean.TRUE.toString()));
+        }
+
+        @Test
+        public void shouldReturnTrueWhenIsMember() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var member= testHelper.createRandomUser();
+            var lobby= testHelper.createPublicLobby(host, game, List.of(member));
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(member.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Boolean.TRUE.toString()));
+        }
+
+        @Test
+        public void shouldReturn404WhenUserNotExists() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(UserId.random()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void shouldReturn404WhenLobbyNotExists() throws Exception {
+            // Arrange
+            var user= testHelper.createRandomUser();
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", LobbyId.random().id().toString())
+                            .with(testHelper.getKeySecured(user.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
         }
     }
 }
