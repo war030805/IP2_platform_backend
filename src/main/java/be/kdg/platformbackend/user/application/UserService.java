@@ -7,6 +7,7 @@ import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
@@ -77,10 +78,11 @@ public class UserService implements FacadeUserService {
 
     private void addAchievementsToUser(User user, List<GameId> gameIds){
         gameIds.forEach(gameId -> {
-            gamesService.findGameByIdOptional(gameId).ifPresent(game -> {
-                game.getAchievements().forEach(achievement -> {
-                    user.addAchievement(new UserAchievement(achievement.getId()));
-                });
+            Game game = gamesService.findGameByIdOptional(gameId)
+                    .orElseThrow(gameId::notFound);
+
+            game.getAchievements().forEach(achievement -> {
+                user.addAchievement(new UserAchievement(achievement.getId()));
             });
         });
     }
