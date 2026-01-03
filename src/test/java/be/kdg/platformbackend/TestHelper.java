@@ -8,6 +8,7 @@ import be.kdg.platformbackend.chat.infrastructure.jpa.JpaMessageRepository;
 import be.kdg.platformbackend.friends.domain.Friendship;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipEntity;
 import be.kdg.platformbackend.friends.infrastructure.jpa.JpaFriendshipRepository;
+import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -326,9 +327,8 @@ public class TestHelper {
     private String genRandomString() {
         String SALTCHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
         StringBuilder salt = new StringBuilder();
-        Random rnd = new Random();
         while (salt.length() < 18) { // length of the random string.
-            int index = (int) (rnd.nextFloat() * SALTCHARS.length());
+            int index = (int) (random.nextFloat() * SALTCHARS.length());
             salt.append(SALTCHARS.charAt(index));
         }
         return salt.toString();
@@ -502,5 +502,45 @@ public class TestHelper {
     private Lobby createRandomLobby(User host) {
         var game= createRandomGame();
         return createPublicLobby(host, game);
+    }
+
+    public User createRandomUserWithOwnedGames(List<Game> games) {
+        UserId userId = UserId.random();
+
+        List<UserAchievement> userAchievements= games.stream()
+                .flatMap(g -> g.getAchievements().stream()
+                        .map(a -> new UserAchievement(a.getId(), 0, null)))
+                .toList();
+
+        List<OwnedGame> ownedGames= games.stream()
+                .map(g -> new OwnedGame(g.getId(),0,null))
+                .toList();
+
+        User domainUser = new User(
+                userId,
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                0,
+                0,
+                UserStatus.ONLINE,
+                LocalDateTime.now(),
+                userAchievements,
+                ownedGames,
+                Set.of(),
+                ProfileVisibilitySettings.defaultSettings(userId)
+        );
+
+        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
+
+        jpaUserRepository.save(entity);
+        return domainUser;
+    }
+
+    public List<Game> createRandomGames(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomGame())
+                .toList();
     }
 }

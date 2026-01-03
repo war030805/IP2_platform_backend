@@ -4,6 +4,8 @@ import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameEntity;
 import be.kdg.platformbackend.library.infrastructure.jpa.JpaOwnedGameRepository;
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,8 +22,9 @@ public class DbOwnedGameRepository implements OwnedGameRepository {
     }
 
     @Override
-    public Optional<OwnedGame> findByGameIdAndUserId(UUID gameId, UUID userId) {
-        return this.jpaOwnedGameRepository.findByGameIdAndUserId(gameId, userId).map(JpaOwnedGameEntity::toDomain);
+    public Optional<OwnedGame> findByGameIdAndUserId(GameId gameId, UserId userId) {
+        return this.jpaOwnedGameRepository.findByGameIdAndUserId(gameId.id(), userId.id())
+                .map(JpaOwnedGameEntity::toDomain);
     }
 
     @Override

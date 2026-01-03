@@ -1,11 +1,12 @@
 package be.kdg.platformbackend.shop.domain.identifiers;
 
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shared.domain.NotFoundThrower;
 import org.springframework.util.Assert;
 
 import java.util.UUID;
 
-public record GameId(UUID id) {
+public record GameId(UUID id) implements NotFoundThrower {
     public GameId {
         Assert.notNull(id, "GameId must not be null");
     }
@@ -18,7 +19,8 @@ public record GameId(UUID id) {
         return new GameId(UUID.fromString(s));
     }
 
-    public NotFoundException notFound() {
-        return new NotFoundException("Game with id [ "+ id +" ]  not found");
+    @Override
+    public String notFoundMessage() {
+        return NotFoundException.createNotFoundMessageFromNameAndId("message", id);
     }
 }

@@ -1,8 +1,10 @@
 package be.kdg.platformbackend.library.application;
 
-import be.kdg.platformbackend.library.domain.OwnedGame;
+import be.kdg.platformbackend.library.api.dto.OwnedGameViewModel;
 import be.kdg.platformbackend.library.domain.OwnedGameRepository;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
+import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
@@ -14,16 +16,45 @@ import java.util.List;
 @Transactional
 public class OwnedGameService {
     private final OwnedGameRepository ownedGames;
+    private final FacadeGamesService gamesService;
 
-    public OwnedGameService(OwnedGameRepository ownedGames) {
+    public OwnedGameService(OwnedGameRepository ownedGames, FacadeGamesService gamesService) {
         this.ownedGames = ownedGames;
+        this.gamesService = gamesService;
     }
 
-    public OwnedGame getOwnedGameByUserIdAndGameId(UserId userId,GameId gameId) {
-        return ownedGames.findByGameIdAndUserId(userId.id(), gameId.id()).orElseThrow(() -> new NotFoundException("Owned game not found"));
+    public OwnedGameViewModel getOwnedGameByUserIdAndGameId(UserId userId, GameId gameId) {
+        var ownedGame= ownedGames.findByGameIdAndUserId(gameId, userId)
+                .orElseThrow(() -> NotFoundException.notFoundForCompoundKey(userId, gameId));
+
+        var game = gamesService.findGameByIdOptional(gameId)
+                .orElseThrow(gameId::notFound);
+
+
+        return new OwnedGameViewModel(
+                GameDto.from(game),
+                userId.id().toString(),
+                ownedGame.getHoursPlayed(),
+                ownedGame.getLastPlayedTime()
+        );
     }
 
-    public List<OwnedGame> getOwnedGamesByUserId(UserId userId) {
-        return this.ownedGames.findByUserId(userId.id()).orElseThrow(() -> new NotFoundException("Owned game not found"));
+    public List<OwnedGameViewModel> getOwnedGamesByUserId(UserId userId) {
+        var ownedGames= this.ownedGames.findByUserId(userId.id())
+                .orElse(List.of());
+
+        return ownedGames.stream()
+                .map(ownedGame -> {
+                    var game = gamesService.findGameByIdOptional(ownedGame.getGameId())
+                            .orElseThrow(ownedGame.getGameId()::notFound);
+
+                    return new OwnedGameViewModel(
+                            GameDto.from(game),
+                            userId.id().toString(),
+                            ownedGame.getHoursPlayed(),
+                            ownedGame.getLastPlayedTime()
+                    );
+                })
+                .toList();
     }
 }
