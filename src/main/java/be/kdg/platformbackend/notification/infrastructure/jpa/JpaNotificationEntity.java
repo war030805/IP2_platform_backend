@@ -25,11 +25,15 @@ public class JpaNotificationEntity {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
-    public JpaNotificationEntity(UUID id, String message, LocalDateTime sentAt, NotificationType type) {
+    @Column(nullable = false)
+    private boolean isRead;
+
+    public JpaNotificationEntity(UUID id, String message, LocalDateTime sentAt, NotificationType type, boolean isRead) {
         this.id = id;
         this.message = message;
         this.sentAt = sentAt;
         this.type = type;
+        this.isRead = isRead;
     }
 
     public JpaNotificationEntity() {
@@ -41,7 +45,8 @@ public class JpaNotificationEntity {
                 notification.getNotificationId().id(),
                 notification.getMessage(),
                 notification.getSentAt(),
-                notification.getType()
+                notification.getType(),
+                notification.isRead()
         );
     }
 
@@ -50,7 +55,8 @@ public class JpaNotificationEntity {
                 new NotificationId(this.id),
                 this.message,
                 this.sentAt,
-                this.type
+                this.type,
+                this.isRead
         );
     }
 }

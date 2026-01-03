@@ -12,16 +12,19 @@ public class Notification {
 
     private NotificationType type;
 
+    private boolean isRead = false;
+
     public Notification(NotificationId notificationId, String message, NotificationType type) {
         this.notificationId = notificationId;
         this.message = message;
         this.type = type;
     }
 
-    public Notification(NotificationId notificationId, String message, LocalDateTime sentAt, NotificationType type) {
+    public Notification(NotificationId notificationId, String message, LocalDateTime sentAt, NotificationType type, boolean isRead) {
         this.notificationId = notificationId;
         this.message = message;
         this.sentAt = sentAt;
         this.type = type;
+        this.isRead = isRead;
     }
 }

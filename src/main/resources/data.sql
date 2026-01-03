@@ -128,3 +128,6 @@ VALUES('11111111-1111-1111-1111-111111111111', 'adventurer Alex', 'A fun and adv
       ('99999999-9999-9999-9999-999999999999', 'Starter Circle', 'A simple bronze frame for beginners.', 75, 'FRAME', 'COMMON', NULL, NULL, '/images/frames/frame_1.png'),
       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Silver Shield', 'A sleek silver border to protect your avatar.', 225, 'FRAME', 'RARE', NULL, NULL, '/images/frames/frame_2.png'),
       ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Royal Gold', 'The ultimate golden frame for champions.', 600, 'FRAME', 'LEGENDARY', NULL, NULL, '/images/frames/frame_3.png');
+
+insert into notifications (id, message, sent_at, type, user_id, is_read)
+values ('11111111-1111-1111-1111-111111111111', 'test','2026-01-03 00:00:00', 'SYSTEM','6a0bff90-49d1-4dd6-bab2-73465055c204', false)
