@@ -22,4 +22,12 @@ public interface JpaLobbyRepository extends JpaRepository<JpaLobbyEntity, UUID> 
 
 
     List<JpaLobbyEntity> findAllLobbiesByGameIdAndPrivateLobby(UUID gameId, boolean privateLobby);
+
+    @Query("""
+                SELECT l
+                FROM JpaLobbyEntity l
+                LEFT JOIN l.members m
+                WHERE m = :userId OR l.host = :userId
+            """)
+    List<JpaLobbyEntity> findAllLobbiesWhereIsPartOf(UUID userId);
 }

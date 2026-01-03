@@ -325,4 +325,11 @@ public class LobbyService implements FacadeLobbyService {
 
         lobbies.save(lobby);
     }
+
+    public List<Lobby> findAllLobbiesWhereIsPartOf(UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(userId::notFound);
+
+        return lobbies.findAllLobbiesWhereIsPartOf(userId);
+    }
 }
