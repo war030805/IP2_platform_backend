@@ -1,6 +1,7 @@
 package be.kdg.platformbackend.statistics.api;
 
 import be.kdg.platformbackend.statistics.api.dto.GameSessionStatisticDto;
+import be.kdg.platformbackend.statistics.api.dto.ProfileStatisticDto;
 import be.kdg.platformbackend.statistics.api.dto.StatisticSummaryDto;
 import be.kdg.platformbackend.statistics.application.GameSessionService;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -39,6 +40,16 @@ public class GameSessionController {
     ) {
         UserId userId = UserId.fromToken(token);
         StatisticSummaryDto statisticDto = gameSessionService.getStatisticsSummary(userId);
+        return ResponseEntity.ok(statisticDto);
+    }
+
+    @GetMapping("/statistic/profile/{userId}")
+    public ResponseEntity<ProfileStatisticDto> getProfileGameSessionSummaryStatistic(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        UserId loggedInUuserId = UserId.fromToken(token);
+        ProfileStatisticDto statisticDto = gameSessionService.getProfileStatistic(new UserId(userId), loggedInUuserId);
         return ResponseEntity.ok(statisticDto);
     }
 }

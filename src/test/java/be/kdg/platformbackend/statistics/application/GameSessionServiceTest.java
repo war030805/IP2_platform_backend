@@ -8,12 +8,14 @@ import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.shop.domain.game.*;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.statistics.api.dto.ProfileStatisticDto;
 import be.kdg.platformbackend.statistics.api.dto.StatisticSummaryDto;
 import be.kdg.platformbackend.statistics.domain.GameSession;
 import be.kdg.platformbackend.statistics.domain.GameSessionRepository;
 import be.kdg.platformbackend.statistics.domain.GameSessionStatus;
 import be.kdg.platformbackend.statistics.domain.SessionId;
 import be.kdg.platformbackend.user.application.UserAchievementService;
+import be.kdg.platformbackend.user.domain.ProfileVisibilitySettings;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.junit.jupiter.api.BeforeEach;
@@ -371,5 +373,50 @@ class GameSessionServiceTest {
                     assertEquals(gameId.id().toString(), stats.gameId());
                 }
         );
+    }
+
+    @Test
+    void getProfileStatistic_ShouldReturnEmptyDto_WhenPrivacyRestricted() {
+        // Arrange
+        User owner = mock(User.class);
+        User viewer = mock(User.class);
+        UserId viewerId = new UserId(UUID.randomUUID());
+        ProfileVisibilitySettings settings = mock(ProfileVisibilitySettings.class);
+
+        when(owner.getProfileVisibilitySettings()).thenReturn(settings);
+        when(settings.canSeeStatisticsAsFriends()).thenReturn(false);
+
+        when(findByIdOptionalUserService.findByIdOptional(new UserId(userId))).thenReturn(Optional.of(owner));
+        when(findByIdOptionalUserService.findByIdOptional(viewerId)).thenReturn(Optional.of(viewer));
+
+        // Act
+        ProfileStatisticDto result = gameSessionService.getProfileStatistic(new UserId(userId), viewerId);
+
+        // Assert
+        assertEquals(0.0, result.totalPlaytime());
+        assertNull(result.mostPlayedGameId());
+        assertEquals(0.0, result.completion());
+        assertEquals(0, result.totalGames());
+
+        verifyNoInteractions(gameSessionRepository);
+    }
+
+    @Test
+    void getProfileStatistic_ShouldReturnFullStats_WhenUserIsOwner() {
+        // Arrange
+        User owner = mock(User.class);
+
+        when(findByIdOptionalUserService.findByIdOptional(new UserId(userId))).thenReturn(Optional.of(owner));
+        List<GameId> ownedGames = List.of(new GameId(UUID.randomUUID()));
+        when(facadeUserService.getOwnedGamesForUser(new UserId(userId))).thenReturn(ownedGames);
+        when(gameSessionRepository.findByParticipantId(new UserId(userId))).thenReturn(List.of());
+
+        // Act
+        ProfileStatisticDto result = gameSessionService.getProfileStatistic(new UserId(userId), new UserId(userId));
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(ownedGames.size(), result.totalGames());
+        verify(gameSessionRepository).findByParticipantId(new UserId(userId));
     }
 }
