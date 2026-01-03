@@ -171,7 +171,6 @@ public class GameSessionService {
                 .map(game -> {
                     List<GameSession> gameSessions = sessionsByGame.getOrDefault(game.getId(), List.of());
 
-                    // Roep de gedeelde logica aan
                     GameSessionStatisticDto stats = calculateGameSessionStats(userId, gameSessions);
 
                     return new StatisticSummaryDto.GameStatisticDto(
@@ -181,9 +180,9 @@ public class GameSessionService {
                             stats.totalHoursPlayed(),
                             achievementService.getTotalCount(game.getId()),
                             userAchievementService.getTotalAchievementsByUserAndGameId(userId, game.getId()),
-                            stats.totalWins(),   // Uit de helper
-                            stats.totalLosses(), // Uit de helper
-                            stats.totalDraws()   // Uit de helper
+                            stats.totalWins(),
+                            stats.totalLosses(),
+                            stats.totalDraws()
                     );
                 })
                 .toList();
