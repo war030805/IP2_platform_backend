@@ -27,4 +27,8 @@ public class Notification {
         this.type = type;
         this.isRead = isRead;
     }
+
+    public void read() {
+        this.isRead=true;
+    }
 }

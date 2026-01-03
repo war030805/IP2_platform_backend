@@ -188,4 +188,8 @@ public class User {
                 notifications
         );
     }
+
+    public void readAllNotifications() {
+        this.notifications.forEach(Notification::read);
+    }
 }

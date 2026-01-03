@@ -144,4 +144,12 @@ public class UserController {
 
         return ResponseEntity.ok(notifications.stream().map(NotificationDto::from).toList());
     }
+
+    @PutMapping("/notifications/readAll")
+    public ResponseEntity<Void>  readAllNotifications(@AuthenticationPrincipal Jwt token) {
+        var userId = UserId.fromToken(token);
+        userService.readAllNotificationsfromUser(userId);
+
+        return ResponseEntity.ok().build();
+    }
 }

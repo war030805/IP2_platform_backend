@@ -225,7 +225,7 @@ public class JpaUserEntity {
         for (var n : user.getNotifications()) {
             if (existingNotifications.containsKey(n.getNotificationId().id())) {
                 JpaNotificationEntity entity = existingNotifications.get(n.getNotificationId().id());
-                JpaNotificationEntity.fromDomain(n);
+                entity.updateFromDomain(n);
                 updatedNotifications.add(entity);
             } else {
                 updatedNotifications.add(JpaNotificationEntity.fromDomain(n));

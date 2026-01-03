@@ -50,6 +50,13 @@ public class JpaNotificationEntity {
         );
     }
 
+    public void updateFromDomain(Notification n) {
+        this.message = n.getMessage();
+        this.sentAt = n.getSentAt();
+        this.isRead = n.isRead();
+        this.type = n.getType();
+    }
+
     public Notification toDomain() {
         return new Notification(
                 new NotificationId(this.id),
