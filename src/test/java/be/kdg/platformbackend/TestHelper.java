@@ -530,7 +530,7 @@ public class TestHelper {
                 ownedGames,
                 Set.of(),
                 ProfileVisibilitySettings.defaultSettings(userId),
-                NotificationPreference.EMAIL,
+                NotificationPreference.NONE,
                 new ArrayList<>()
         );
 
