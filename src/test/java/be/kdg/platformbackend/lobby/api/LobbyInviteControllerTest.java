@@ -7,6 +7,7 @@ import be.kdg.platformbackend.user.domain.status.UserStatus;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -182,7 +183,7 @@ class LobbyInviteControllerTest {
 
 
     @Test
-    void shouldGet1InvitesWhen1InviteInLast10SecondsAndSeenToTrue() throws Exception {
+    void shouldGet1InvitesWhen1InviteInLast10MinutesAndSeenToTrue() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
                 "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
@@ -192,7 +193,7 @@ class LobbyInviteControllerTest {
         var lobby = testHelper.createPublicLobby(inviter, game);
 
         testHelper.createLobbyInvite(inviter, invited, lobby);
-        testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusSeconds(20));
+        testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusMinutes(20));
 
 
         var result=mockMvc.perform(get("/api/lobby-invite/last10")
@@ -222,5 +223,28 @@ class LobbyInviteControllerTest {
     }
 
 
+    @Nested
+    class GetLobbyInvitesOfLobby {
+        @Test
+        public void shouldReturnLobbyInvites() throws Exception {
+            // Arrange
+            var invitesCount=4;
+
+            var inviter = testHelper.createRandomUser();
+            var invited= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(inviter, game);
+            testHelper.createLobbyInvites(inviter, invited, lobby, invitesCount);
+
+            testHelper.createRandomLobbyInvites(invited, invitesCount);
+
+            mockMvc.perform(get("/api/lobby-invite/{lobbyId}/lobbyInvites",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(invited.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.length()").value(invitesCount));
+        }
+    }
 
 }

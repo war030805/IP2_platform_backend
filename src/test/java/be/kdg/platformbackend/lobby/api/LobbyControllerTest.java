@@ -2,6 +2,7 @@ package be.kdg.platformbackend.lobby.api;
 
 import be.kdg.platformbackend.TestHelper;
 import be.kdg.platformbackend.lobby.api.dto.LobbyDto;
+import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import be.kdg.platformbackend.user.domain.User;
@@ -27,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -50,8 +50,9 @@ class LobbyControllerTest {
         void shouldJoinLobbyWhenLobbyIsPublic() throws Exception {
             // Arrange
             var game = testHelper.createGame();
-            var host = testHelper.createUser();
-            var user= testHelper.createUser("test12", "test", "email","bio",1, 10, UserStatus.ONLINE, LocalDateTime.now());
+            var host = testHelper.createRandomUserWithOwnedGames(game);
+            var user= testHelper.createRandomUserWithOwnedGames(game);
+
             var lobby = testHelper.createPublicLobby(host, game);
 
             // Act & Assert
@@ -71,14 +72,15 @@ class LobbyControllerTest {
             assertTrue(returnLobby.members().stream()
                     .anyMatch(member -> member.equals(user.getId().id()))
             );
+
         }
 
         @Test
         void shouldJoinLobbyWhenLobbyIsPrivateAndHasInvite() throws Exception {
             // Arrange
             var game = testHelper.createGame();
-            var host = testHelper.createRandomUser();
-            var user= testHelper.createRandomUser();
+            var host = testHelper.createRandomUserWithOwnedGames(game);
+            var user= testHelper.createRandomUserWithOwnedGames(game);
             var lobby = testHelper.createPrivateLobby(host, game);
 
             testHelper.createLobbyInvite(host, user, lobby);
@@ -106,8 +108,8 @@ class LobbyControllerTest {
         void shouldNotJoinLobbyWhenLobbyIsPrivateAndHasNoInvite() throws Exception {
             // Arrange
             var game = testHelper.createGame();
-            var host = testHelper.createRandomUser();
-            var user= testHelper.createRandomUser();
+            var host = testHelper.createRandomUserWithOwnedGames(game);
+            var user= testHelper.createRandomUserWithOwnedGames(game);
             var lobby = testHelper.createPrivateLobby(host, game);
 
             // Act & Assert
@@ -115,7 +117,7 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(user.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().is5xxServerError());
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
@@ -145,7 +147,7 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(user.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().isInternalServerError());
+                    .andExpect(status().isBadRequest());
         }
 
 
@@ -166,9 +168,9 @@ class LobbyControllerTest {
                     2,
                     2
             );
-            var host = testHelper.createUser();
-            var user= testHelper.createUser("test12", "test", "email","bio",1,10,UserStatus.ONLINE, LocalDateTime.now());
-            var user2= testHelper.createUser("test124", "test", "email","bio",1,10,UserStatus.ONLINE, LocalDateTime.now());
+            var host = testHelper.createRandomUserWithOwnedGames(game);
+            var user= testHelper.createRandomUserWithOwnedGames(game);
+            var user2= testHelper.createRandomUserWithOwnedGames(game);
             var lobby = testHelper.createPublicLobby(host, game, List.of(user));
 
             // Act & Assert
@@ -176,7 +178,23 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(user2.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().isInternalServerError());
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void shouldNotJoinLobbyWhenJoinerDoesNotHaveGame() throws Exception {
+            // Arrange
+            var game = testHelper.createRandomGame();
+            var host = testHelper.createRandomUserWithOwnedGames(game);
+            var joiner= testHelper.createRandomUserWithOwnedGames();
+            var lobby = testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(post("/api/lobby/{lobbyId}/join",lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(joiner.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isBadRequest());
         }
     }
 
@@ -212,7 +230,7 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(user.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().is5xxServerError());
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
@@ -276,7 +294,7 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(user.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().is5xxServerError());
+                    .andExpect(status().isBadRequest());
         }
 
         @Test
@@ -471,14 +489,16 @@ class LobbyControllerTest {
         @Test
         public void shouldNotLeaveLobbyWhenLeaverIsNotPartOfLobby() throws Exception {
             // Arrange
-            var host= testHelper.createRandomUser();
-            List<User> members=testHelper.createRandomUsers(4);
+
+            var game= testHelper.createGame();
+
+            var host= testHelper.createRandomUserWithOwnedGames(game);
+            List<User> members=testHelper.createRandomUsers(4, game);
 
             var allMembers= new ArrayList<>(members);
 
             allMembers.add(host);
 
-            var game= testHelper.createGame();
 
             var lobby= testHelper.createPublicLobby(host, game, members);
 
@@ -492,7 +512,7 @@ class LobbyControllerTest {
                             .with(testHelper.getKeySecured(leaver.getId()))
                             .accept(MediaType.APPLICATION_JSON))
                     .andDo(print())
-                    .andExpect(status().is5xxServerError());
+                    .andExpect(status().isBadRequest());
         }
 
         public User getMissingMember(List<User> originalMembers, List<UUID> returnMembers) {
@@ -512,7 +532,7 @@ class LobbyControllerTest {
             // Arrange
             var lobbies=10;
             var game= testHelper.createGame();
-            var asker= testHelper.createRandomUser();
+            var asker= testHelper.createRandomUserWithOwnedGames(game);
             testHelper.createRandomPublicLobbiesForGame(lobbies, game);
 
             // Act & Assert
@@ -545,7 +565,7 @@ class LobbyControllerTest {
             // Arrange
             var publicLobbies=10;
             var game= testHelper.createGame();
-            var asker= testHelper.createRandomUser();
+            var asker= testHelper.createRandomUserWithOwnedGames(game);
             testHelper.createRandomPublicLobbiesForGame(publicLobbies, game);
             testHelper.createRandomPrivateLobbiesForGame(10, game);
 
@@ -611,6 +631,70 @@ class LobbyControllerTest {
                     .andDo(print())
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.length()").value(0));
+        }
+    }
+
+    @Nested
+    class IsPartOfLobby {
+        @Test
+        public void shouldReturnTrueWhenIsHost() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(host.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Boolean.TRUE.toString()));
+        }
+
+        @Test
+        public void shouldReturnTrueWhenIsMember() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var member= testHelper.createRandomUser();
+            var lobby= testHelper.createPublicLobby(host, game, List.of(member));
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(member.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(Boolean.TRUE.toString()));
+        }
+
+        @Test
+        public void shouldReturn404WhenUserNotExists() throws Exception {
+            // Arrange
+            var host= testHelper.createRandomUser();
+            var game= testHelper.createRandomGame();
+            var lobby= testHelper.createPublicLobby(host, game);
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", lobby.getId().id().toString())
+                            .with(testHelper.getKeySecured(UserId.random()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
+        }
+
+        @Test
+        public void shouldReturn404WhenLobbyNotExists() throws Exception {
+            // Arrange
+            var user= testHelper.createRandomUser();
+
+            // Act & Assert
+            mockMvc.perform(get("/api/lobby/{lobbyId}/isPartOfLobby", LobbyId.random().id().toString())
+                            .with(testHelper.getKeySecured(user.getId()))
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isNotFound());
         }
     }
 }

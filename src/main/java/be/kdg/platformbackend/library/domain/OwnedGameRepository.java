@@ -1,11 +1,14 @@
 package be.kdg.platformbackend.library.domain;
 
+import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.UserId;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 
 public interface OwnedGameRepository {
-    Optional<OwnedGame> findByGameIdAndUserId(UUID gameId, UUID userId);
+    Optional<OwnedGame> findByGameIdAndUserId(GameId gameId, UserId userId);
     Optional<List<OwnedGame>> findByUserId(UUID userId);
 }

@@ -44,7 +44,7 @@ public class LobbyInviteController {
         var userId= UserId.createFromToken(token);
 
         return ResponseEntity.ok(
-                lobbyInviteService.getLobbyInvitesOfLast10Seconds(userId)
+                lobbyInviteService.getLobbyInvitesOfLast10Minutes(userId)
         );
     }
 
@@ -55,5 +55,17 @@ public class LobbyInviteController {
         lobbyInviteService.setSeen(new LobbyInviteId(id));
 
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{lobbyId}/lobbyInvites")
+    public ResponseEntity<List<LobbyInviteDto>> getLobbyInvitesOfLobby(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable UUID lobbyId
+    ) {
+        var userId= UserId.createFromToken(token);
+
+        return ResponseEntity.ok(
+                lobbyInviteService.getLobbyInvitesOfLobbyForUser(new LobbyId(lobbyId), userId)
+        );
     }
 }

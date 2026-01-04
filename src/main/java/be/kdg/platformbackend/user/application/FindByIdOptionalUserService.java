@@ -7,6 +7,7 @@ import be.kdg.platformbackend.user.domain.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -27,4 +28,10 @@ public class FindByIdOptionalUserService implements FacadeFindByIdOptionalUserSe
     public void saveUserWithNotifications(User user){
         userRepository.save(user);
     }
+
+    @Override
+    public List<User> findUsersByIds(List<UserId> members) {
+        return userRepository.findUsersById(members);
+    }
+
 }

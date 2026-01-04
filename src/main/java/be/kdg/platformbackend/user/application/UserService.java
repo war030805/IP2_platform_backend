@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Transactional
@@ -197,6 +198,16 @@ public class UserService implements FacadeUserService {
                 .map(OwnedGame::getGameId)
                 .toList();
     }
+
+    @Override
+    public List<User> findUsersByIds(Set<UserId> members) {
+        if (members == null || members.isEmpty()) {
+            return List.of();
+        }
+
+        return users.findUsersById(members.stream().toList());
+    }
+
     public List<Notification> findAllNotificationsByUserId(UserId userId) {
         var user = users.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));

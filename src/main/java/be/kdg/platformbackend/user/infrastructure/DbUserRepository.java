@@ -13,6 +13,9 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Repository
 public class DbUserRepository implements UserRepository {
@@ -59,6 +62,18 @@ public class DbUserRepository implements UserRepository {
     @Override
     public List<Notification> findAllNotificationsByUserId(UserId id) {
         return jpaUserRepository.findAllJpaNotificationsById(id.id()).stream().map(JpaNotificationEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<User> findUsersById(List<UserId> members) {
+        var memberIds = members.stream()
+                .map(UserId::id)
+                .toList();
+
+        return jpaUserRepository.findAllById(memberIds)
+                .stream()
+                .map(JpaUserEntity::toDomain)
+                .toList();
     }
 
     @Override

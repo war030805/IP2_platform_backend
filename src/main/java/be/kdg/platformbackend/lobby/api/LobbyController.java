@@ -158,4 +158,12 @@ public class LobbyController {
                         .toList()
         );
     }
+
+    @GetMapping("/{lobbyId}/isPartOfLobby")
+    public ResponseEntity<Boolean> isPartOfLobby(
+            @PathVariable UUID lobbyId,
+            @AuthenticationPrincipal Jwt token
+    ) {
+        return ResponseEntity.ok(lobbyService.isPartOfLobby(new LobbyId(lobbyId), UserId.fromToken(token)));
+    }
 }

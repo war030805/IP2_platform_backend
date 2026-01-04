@@ -200,4 +200,9 @@ public class User {
     public void deleteAllNotifications() {
         this.notifications=new ArrayList<>();
     }
+
+    public boolean ownsGame(GameId gameId) {
+        return ownedGames.stream()
+                .anyMatch(ownedGame -> ownedGame.getGameId().equals(gameId));
+    }
 }
