@@ -23,7 +23,7 @@ public class LobbyRequester {
     }
 
 
-    public GameStart requestToMakeGame(Game game, User host, List<User> members, Jwt token) {
+    public GameStart requestToMakeGame(Game game, User host, List<User> members, int botCount, Jwt token) {
         GameStart gameStart;
 
         if (game.getBackendStartUrl() != null) {
@@ -38,6 +38,7 @@ public class LobbyRequester {
                             members.stream()
                                     .map(UserLobbyDto::fromUser)
                                     .toList(),
+                            botCount,
                             null))
                     .retrieve()
                     .body(GameStart.class);
@@ -50,6 +51,7 @@ public class LobbyRequester {
                     members.stream()
                             .map(UserLobbyDto::fromUser)
                             .toList(),
+                    botCount,
                     randomId
             );
         }
@@ -63,6 +65,7 @@ public class LobbyRequester {
                 gameStart.gameId(),
                 gameStart.host(),
                 gameStart.members(),
+                botCount,
                 gameUrl
         );
     }
