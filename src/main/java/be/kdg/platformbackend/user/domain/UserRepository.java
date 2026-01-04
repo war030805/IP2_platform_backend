@@ -24,5 +24,5 @@ public interface UserRepository {
 
     List<Notification> findAllNotificationsByUserId(UserId id);
 
-    List<User> findUsersById(Set<UserId> members);
+    List<User> findUsersById(List<UserId> members);
 }

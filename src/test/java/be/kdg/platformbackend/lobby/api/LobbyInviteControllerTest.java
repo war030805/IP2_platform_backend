@@ -183,7 +183,7 @@ class LobbyInviteControllerTest {
 
 
     @Test
-    void shouldGet1InvitesWhen1InviteInLast10SecondsAndSeenToTrue() throws Exception {
+    void shouldGet1InvitesWhen1InviteInLast10MinutesAndSeenToTrue() throws Exception {
         var inviter = testHelper.createUser();
         var invited = testHelper.createUser("invited", "name", "test@gmail.com",
                 "bio", 1, 10,UserStatus.ONLINE, LocalDateTime.now());
@@ -193,7 +193,7 @@ class LobbyInviteControllerTest {
         var lobby = testHelper.createPublicLobby(inviter, game);
 
         testHelper.createLobbyInvite(inviter, invited, lobby);
-        testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusSeconds(20));
+        testHelper.createLobbyInvite(inviter, invited, lobby, LocalDateTime.now().minusMinutes(20));
 
 
         var result=mockMvc.perform(get("/api/lobby-invite/last10")
