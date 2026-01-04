@@ -411,13 +411,14 @@ class LobbyServiceTest {
             when(gamesService.findGameByIdOptional(game.getId()))
                     .thenReturn(Optional.of(game));
 
-            when(lobbyRequester.requestToMakeGame(game,host, members, token))
+            when(lobbyRequester.requestToMakeGame(game,host, members, 0,token))
                     .thenReturn(new GameStart(
                             UUID.randomUUID(),
                             UserLobbyDto.fromUser(host),
                             members.stream()
                                     .map(UserLobbyDto::fromUser)
                                     .toList(),
+                            0,
                             urlFrontEnd
                     ));
 
