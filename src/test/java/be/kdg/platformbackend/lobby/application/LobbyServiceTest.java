@@ -1,14 +1,10 @@
 package be.kdg.platformbackend.lobby.application;
 
-import be.kdg.platformbackend.UnitTestHelper;
 import be.kdg.platformbackend.library.api.dto.GameStart;
 import be.kdg.platformbackend.lobby.api.dto.UserLobbyDto;
 import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
 import be.kdg.platformbackend.lobby.application.lobbyRequest.LobbyRequester;
-import be.kdg.platformbackend.lobby.domain.Lobby;
-import be.kdg.platformbackend.lobby.domain.LobbyId;
-import be.kdg.platformbackend.lobby.domain.LobbyRepository;
-import be.kdg.platformbackend.lobby.domain.LobbyStatus;
+import be.kdg.platformbackend.lobby.domain.*;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
 import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
@@ -433,6 +429,55 @@ class LobbyServiceTest {
 
             verify(lobbyEventPublisher).lobbyStartgame(lobby);
             verify(lobbyRepository).save(lobby);
+        }
+
+        @Test
+        public void shouldThrowNotFoundWhenLobbyNotExists() {
+            // Arrange
+            var token=createToken(userId);
+
+            // Act & Assert
+            assertThrows(NotFoundException.class, () -> sut.startGame(lobbyId, userId, token));
+        }
+
+        @Test
+        public void shouldThrowLobbyExceptionWhenLobbyDoesNotHasEnoughPlayers() {
+            // Arrange
+            var maxPlayers = 10;
+            var minPlayers = 4;
+            var host = createOnlineRandomUser();
+            var game = createRandomGame(maxPlayers, minPlayers);
+
+            var lobby = createAwaitingPublicLobby(host, game);
+
+            var token=createToken(host.getId());
+
+            when(lobbyRepository.findById(lobby.getId()))
+                    .thenReturn(Optional.of(lobby));
+
+            // Act & Assert
+            assertThrows(LobbyException.class, () -> sut.startGame(lobby.getId(), host.getId(), token));
+        }
+
+        @Test
+        public void shouldThrowLobbyExceptionWhenStarterIsNotHostAndLobbyHasEnoughPlayers() {
+            // Arrange
+            var maxPlayers = 10;
+            var minPlayers = 4;
+            var host = createOnlineRandomUser();
+            var members = createOnlineRandomUsers(minPlayers - 1);
+            var starter= members.getFirst();
+            var game = createRandomGame(maxPlayers, minPlayers);
+
+            var lobby = createAwaitingPublicLobby(host, game, members);
+
+            var token=createToken(starter.getId());
+
+            when(lobbyRepository.findById(lobby.getId()))
+                    .thenReturn(Optional.of(lobby));
+
+            // Act & Assert
+            assertThrows(LobbyException.class, () -> sut.startGame(lobby.getId(), starter.getId(), token));
         }
     }
 }
