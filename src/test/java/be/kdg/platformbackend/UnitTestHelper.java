@@ -13,9 +13,15 @@ import be.kdg.platformbackend.user.domain.NotificationPreference;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import be.kdg.platformbackend.user.domain.status.UserStatus;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 public class UnitTestHelper {
 
@@ -74,6 +80,25 @@ public class UnitTestHelper {
                 genRandomString(),
                 20,
                 10,
+                List.of()
+        );
+    }
+
+    public static Game createRandomGame(int maxPlayers, int minPlayers) {
+        return new Game(
+                GameId.random(),
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                List.of(),
+                new Random().nextInt(),
+                GameStatus.AVAILABLE,
+                Money.ZERO,
+                Money.ZERO,
+                genRandomString(),
+                genRandomString(),
+                maxPlayers,
+                minPlayers,
                 List.of()
         );
     }
@@ -137,5 +162,32 @@ public class UnitTestHelper {
         return Arrays.stream(new Object[count])
                 .map(ignored -> createRandomUser(userStatus, lastSeenTime))
                 .toList();
+    }
+
+    public static List<User> createOnlineRandomUsers(int count) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createOnlineRandomUser())
+                .toList();
+    }
+
+    public static Jwt createToken(UserId userId) {
+        Instant now = Instant.now();
+
+        Map<String, Object> headers = Map.of("alg", "none");
+
+        // Claims die je app vaak gebruikt
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("sub", userId.id().toString());
+        claims.put("given_name", "givenName");
+        claims.put("family_name", "familyName");
+        claims.put("email", "email@test.be");
+
+        return new Jwt(
+                "test-token",
+                now,
+                now.plusSeconds(3600),
+                headers,
+                claims
+        );
     }
 }

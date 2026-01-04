@@ -65,10 +65,10 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public List<User> findUsersById(Set<UserId> members) {
-        Set<UUID> memberIds = members.stream()
+    public List<User> findUsersById(List<UserId> members) {
+        var memberIds = members.stream()
                 .map(UserId::id)
-                .collect(Collectors.toSet());
+                .toList();
 
         return jpaUserRepository.findAllById(memberIds)
                 .stream()

@@ -2,9 +2,8 @@ package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.analytics.domain.socialAnalytics.LobbyInviteStatus;
 import be.kdg.platformbackend.analytics.domain.socialAnalytics.SocialAnalyticType;
-import be.kdg.platformbackend.library.api.dto.GameStart;
-import be.kdg.platformbackend.lobby.api.dto.UserLobbyDto;
 import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
+import be.kdg.platformbackend.lobby.application.lobbyRequest.LobbyRequester;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyException;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
@@ -16,11 +15,9 @@ import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
-import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,21 +34,21 @@ public class LobbyService implements FacadeLobbyService {
     private final FacadeGamesService gamesService;
     private final FacadeUserAnalyticsService userAnalyticsService;
     private final FacadeLobbyInviteAnalyticsService lobbyInviteAnalyticsService;
-    private final RestClient restClient;
 
     private final LobbyEventPublisher lobbyEventPublisher;
-    private final FacadeUserService facadeUserService;
+    private final LobbyRequester lobbyRequester;
+    private final FacadeUserService userService;
 
-    public LobbyService(LobbyRepository lobbies, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeGamesService gamesService, FacadeLobbyInviteAnalyticsService lobbyInviteAnalyticsService, RestClient.Builder builder, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher, FacadeUserService facadeUserService) {
+    public LobbyService(LobbyRepository lobbies, FacadeFindByIdOptionalUserService findByIdOptionalUserService, FacadeGamesService gamesService, FacadeLobbyInviteAnalyticsService lobbyInviteAnalyticsService, LobbyInviteRepository lobbyInviteRepository, FacadeUserAnalyticsService userAnalyticsService, LobbyEventPublisher lobbyEventPublisher, LobbyRequester lobbyRequester, FacadeUserService userService) {
         this.lobbies = lobbies;
         this.lobbyInviteAnalyticsService = lobbyInviteAnalyticsService;
         this.lobbyInviteRepository = lobbyInviteRepository;
         this.findByIdOptionalUserService = findByIdOptionalUserService;
         this.gamesService = gamesService;
         this.userAnalyticsService = userAnalyticsService;
-        this.restClient = builder.build();
         this.lobbyEventPublisher = lobbyEventPublisher;
-        this.facadeUserService = facadeUserService;
+        this.lobbyRequester = lobbyRequester;
+        this.userService = userService;
     }
 
     public Lobby create(GameId gameId, UserId host) {
@@ -120,58 +117,21 @@ public class LobbyService implements FacadeLobbyService {
         var lobby=lobbies.findById(lobbyId)
                 .orElseThrow(lobbyId::notFound);
 
+        lobby.canStartGame();
+
         if (!lobby.getHost().equals(hostId)) {
             throw new LobbyException("only host can start game");
         }
 
-        var members = facadeUserService.findUsersByIds(lobby.getMembers());
-        var host = facadeUserService.findById(lobby.getHost());
+        var members = findByIdOptionalUserService.findUsersByIds(lobby.getMembers().stream().toList());
+        var host = findByIdOptionalUserService.findByIdOptional(lobby.getHost())
+                        .orElseThrow(() -> lobby.getHost().notFound());
 
                 lobby.canStartGame();
         var game = gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
 
-        GameStart gameStart;
-
-        if (game.getBackendStartUrl() != null) {
-            gameStart = restClient.post()
-                    .uri(game.getBackendStartUrl())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .accept(MediaType.APPLICATION_JSON)
-                    .headers(headers -> headers.setBearerAuth(token.getTokenValue()))
-                    .body(new GameStart(
-                            game.getId().id(),
-                            UserLobbyDto.fromUser(host),
-                            members.stream()
-                                    .map(UserLobbyDto::fromUser)
-                                    .toList(),
-                            null))
-                    .retrieve()
-                    .body(GameStart.class);
-        } else {
-            String randomId = UUID.randomUUID().toString();
-
-            gameStart = new GameStart(
-                    game.getId().id(),
-                    UserLobbyDto.fromUser(host),
-                    members.stream()
-                            .map(UserLobbyDto::fromUser)
-                            .toList(),
-                    randomId
-            );
-        }
-
-        if (gameStart==null) {
-            throw new LobbyException("could not start game");
-        }
-        String gameUrl = game.getFrontendStartUrl() + "/" + gameStart.urlFrontEnd();
-
-        GameStart updatedGameStart = new GameStart(
-                gameStart.gameId(),
-                gameStart.host(),
-                gameStart.members(),
-                gameUrl
-        );
+        var updatedGameStart= lobbyRequester.requestToMakeGame(game, host, members, token);
 
         lobbyEventPublisher.lobbyStartgame(lobby);
         lobby.canStartGame(updatedGameStart);

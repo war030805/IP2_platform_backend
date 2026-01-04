@@ -1,12 +1,17 @@
 package be.kdg.platformbackend.lobby.application;
 
 import be.kdg.platformbackend.UnitTestHelper;
+import be.kdg.platformbackend.library.api.dto.GameStart;
+import be.kdg.platformbackend.lobby.api.dto.UserLobbyDto;
 import be.kdg.platformbackend.lobby.application.lobbyEventPublisher.LobbyEventPublisher;
+import be.kdg.platformbackend.lobby.application.lobbyRequest.LobbyRequester;
 import be.kdg.platformbackend.lobby.domain.Lobby;
 import be.kdg.platformbackend.lobby.domain.LobbyId;
 import be.kdg.platformbackend.lobby.domain.LobbyRepository;
 import be.kdg.platformbackend.lobby.domain.LobbyStatus;
 import be.kdg.platformbackend.shared.application.FacadeFindByIdOptionalUserService;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
+import be.kdg.platformbackend.shared.application.FacadeUserAnalyticsService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
@@ -20,7 +25,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.client.RestClient;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,6 +32,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import static be.kdg.platformbackend.UnitTestHelper.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.BDDMockito.given;
@@ -48,7 +53,13 @@ class LobbyServiceTest {
     private LobbyEventPublisher lobbyEventPublisher;
 
     @Mock
-    private RestClient.Builder builder;
+    private FacadeGamesService gamesService;
+
+    @Mock
+    private LobbyRequester lobbyRequester;
+
+    @Mock
+    private FacadeUserAnalyticsService userAnalyticsService;
 
     private LobbyId lobbyId;
     private UserId userId;
@@ -66,15 +77,15 @@ class LobbyServiceTest {
         @Test
         public void shouldLeaveLobbyAndPlayerLeftEventWhenMemberLeaves() {
             // Arrange
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
-            List<User> members = UnitTestHelper.createRandomOnlineUsers(4);
+            List<User> members = createRandomOnlineUsers(4);
 
             var leaver = members.getFirst();
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
+            var lobby = createAwaitingPublicLobby(host, game, members);
 
             when(findByIdOptionalUserService.findByIdOptional(leaver.getId())).thenReturn(Optional.of(leaver));
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
@@ -93,15 +104,15 @@ class LobbyServiceTest {
         @Test
         public void shouldLeaveLobbyAndNewHostAndPlayerLeftEventWhenHostLeavesWithMembersInLobby() {
             // Arrange
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
-            List<User> members = UnitTestHelper.createRandomOnlineUsers(1);
+            List<User> members = createRandomOnlineUsers(1);
 
             var newHost = members.getFirst();
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
+            var lobby = createAwaitingPublicLobby(host, game, members);
 
 
             when(findByIdOptionalUserService.findByIdOptional(newHost.getId())).thenReturn(Optional.of(newHost));
@@ -120,11 +131,11 @@ class LobbyServiceTest {
         @Test
         public void shouldLeaveLobbyAndLobbyRemovedAndLobbyRemovedEventWhenHostLeavesWithNoMembersInLobby() {
             // Arrange
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game);
+            var lobby = createAwaitingPublicLobby(host, game);
 
 
             when(lobbyRepository.findById(lobby.getId())).thenReturn(Optional.of(lobby));
@@ -143,7 +154,7 @@ class LobbyServiceTest {
         @Test
         public void shouldNotLeaveLobbyWhenLobbyNotExists() {
             // Arrange
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
             var lobbyId = LobbyId.random();
 
@@ -157,11 +168,11 @@ class LobbyServiceTest {
         @Test
         public void shouldNotLeaveLobbyWhenUserNotExists() {
             // Arrange
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game);
+            var lobby = createAwaitingPublicLobby(host, game);
 
             var leaverId = UserId.random();
 
@@ -211,17 +222,17 @@ class LobbyServiceTest {
         public void shouldGet1LobbyAndRemove1MemberWhen1UserIsNotOnline() {
             // Arrange
 
-            var host = UnitTestHelper.createOnlineRandomUser();
+            var host = createOnlineRandomUser();
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var members = UnitTestHelper.createRandomUsers(10, UserStatus.ONLINE, LocalDateTime.now());
-            var offlineUser= UnitTestHelper.createRandomUser(UserStatus.OFFLINE, LocalDateTime.now().minusDays(1));
+            var members = createRandomUsers(10, UserStatus.ONLINE, LocalDateTime.now());
+            var offlineUser = createRandomUser(UserStatus.OFFLINE, LocalDateTime.now().minusDays(1));
 
-            var allMembers= new ArrayList<>(members);
+            var allMembers = new ArrayList<>(members);
 
             allMembers.add(offlineUser);
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, allMembers);
+            var lobby = createAwaitingPublicLobby(host, game, allMembers);
 
             allMembers.forEach(m ->
                     given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
@@ -257,11 +268,11 @@ class LobbyServiceTest {
         public void shouldRemoveLobbyWhenHostOfflineAndNoMembers() {
             // Arrange
 
-            var host = UnitTestHelper.createRandomUser(UserStatus.OFFLINE, LocalDateTime.now().minusDays(1));
+            var host = createRandomUser(UserStatus.OFFLINE, LocalDateTime.now().minusDays(1));
 
-            var game = UnitTestHelper.createRandomGame();
+            var game = createRandomGame();
 
-            var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game);
+            var lobby = createAwaitingPublicLobby(host, game);
 
             given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(host.getId()))))
                     .willReturn(Optional.of(host));
@@ -279,13 +290,13 @@ class LobbyServiceTest {
         private List<Lobby> createRandomAwaitingPublicLobbiesWithGiven(int lobbiesCount, int membersCount, UserStatus userStatus, LocalDateTime lastSeenTime) {
             List<Lobby> lobbyList = new ArrayList<>();
             for (int i = 0; i < lobbiesCount; i++) {
-                var host = UnitTestHelper.createOnlineRandomUser();
+                var host = createOnlineRandomUser();
 
-                var game = UnitTestHelper.createRandomGame();
+                var game = createRandomGame();
 
-                var members = UnitTestHelper.createRandomUsers(membersCount, userStatus, lastSeenTime);
+                var members = createRandomUsers(membersCount, userStatus, lastSeenTime);
 
-                var lobby = UnitTestHelper.createAwaitingPublicLobby(host, game, members);
+                var lobby = createAwaitingPublicLobby(host, game, members);
 
                 members.forEach(m ->
                         given(findByIdOptionalUserService.findByIdOptional(argThat(userId -> userId != null && userId.equals(m.getId()))))
@@ -305,13 +316,13 @@ class LobbyServiceTest {
         private List<Lobby> createRandomPlayingPublicLobbiesWithGiven(int lobbiesCount, int membersCount, UserStatus userStatus, LocalDateTime lastSeenTime) {
             List<Lobby> lobbyList = new ArrayList<>();
             for (int i = 0; i < lobbiesCount; i++) {
-                var host = UnitTestHelper.createOnlineRandomUser();
+                var host = createOnlineRandomUser();
 
-                var game = UnitTestHelper.createRandomGame();
+                var game = createRandomGame();
 
-                var members = UnitTestHelper.createRandomUsers(membersCount, userStatus, lastSeenTime);
+                var members = createRandomUsers(membersCount, userStatus, lastSeenTime);
 
-                var lobby = UnitTestHelper.createPublicLobby(host, game, members, LobbyStatus.PLAYING);
+                var lobby = createPublicLobby(host, game, members, LobbyStatus.PLAYING);
 
                 lobbyList.add(lobby);
             }
@@ -370,6 +381,58 @@ class LobbyServiceTest {
             assertThrows(NotFoundException.class, () ->
                     sut.addBotToLobby(lobbyId, userId));
             verify(lobby, never()).addBot();
+        }
+    }
+
+    @Nested
+    class StartGame {
+        @Test
+        public void shouldStartGameWhenStarterIsHostAndHasEnoughPlayers() {
+            // Arrange
+            var maxPlayers = 10;
+            var minPlayers = 4;
+            var host = createOnlineRandomUser();
+            var members = createOnlineRandomUsers(minPlayers - 1);
+            var game = createRandomGame(maxPlayers, minPlayers);
+
+            var urlFrontEnd= game.getFrontendStartUrl()+"/";
+
+            var lobby = createAwaitingPublicLobby(host, game, members);
+
+            var token=createToken(host.getId());
+
+            when(lobbyRepository.findById(lobby.getId()))
+                    .thenReturn(Optional.of(lobby));
+
+            when(findByIdOptionalUserService.findByIdOptional(host.getId()))
+                    .thenReturn(Optional.of(host));
+
+            when(findByIdOptionalUserService.findUsersByIds(argThat(argument ->
+                    argument.stream().allMatch(argUserId -> members.stream().anyMatch(m -> m.getId().equals(argUserId)))
+                    )))
+                    .thenReturn(members);
+
+            when(gamesService.findGameByIdOptional(game.getId()))
+                    .thenReturn(Optional.of(game));
+
+            when(lobbyRequester.requestToMakeGame(game,host, members, token))
+                    .thenReturn(new GameStart(
+                            UUID.randomUUID(),
+                            UserLobbyDto.fromUser(host),
+                            members.stream()
+                                    .map(UserLobbyDto::fromUser)
+                                    .toList(),
+                            urlFrontEnd
+                    ));
+
+            // Act
+            var toUrl=sut.startGame(lobby.getId(), host.getId(), token);
+
+            // Assert
+            assertEquals(urlFrontEnd, toUrl);
+
+            verify(lobbyEventPublisher).lobbyStartgame(lobby);
+            verify(lobbyRepository).save(lobby);
         }
     }
 }

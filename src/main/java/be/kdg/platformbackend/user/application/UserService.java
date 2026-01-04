@@ -193,7 +193,7 @@ public class UserService implements FacadeUserService {
             return List.of();
         }
 
-        return users.findUsersById(members);
+        return users.findUsersById(members.stream().toList());
     }
 
     public List<Notification> findAllNotificationsByUserId(UserId userId) {
