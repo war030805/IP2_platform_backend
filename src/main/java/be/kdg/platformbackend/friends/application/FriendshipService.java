@@ -192,4 +192,9 @@ public class FriendshipService implements FacadeFriendshipService {
     public Optional<Friendship> findByIdOptional(FriendshipId friendshipId) {
         return friendshipRepository.getFriendshipById(friendshipId);
     }
+
+    @Override
+    public List<Friendship> getAllFriendShipsOfUser(UserId userId) {
+        return friendshipRepository.getFriendshipByUserId(userId.id());
+    }
 }

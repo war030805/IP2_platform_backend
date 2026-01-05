@@ -5,6 +5,7 @@ import be.kdg.platformbackend.shop.domain.game.GameGenre;
 import be.kdg.platformbackend.shop.domain.game.GameStatus;
 import be.kdg.platformbackend.shop.domain.game.Money;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,6 +67,28 @@ class GamesControllerTest {
                         get("/api/games/{gameId}/achievements", nonExistentId)
                                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound());
+    }
+
+    @Nested
+    class GetRecommendations{
+
+        @Test
+        void shouldGetRecommendations() throws Exception {
+            // Arrange
+            var games = testHelper.createRandomGamesWithGameGenres(500,GameGenre.values().length);
+
+            var user= testHelper.createRandomUserWithOwnedGamesWithHoursPlayed(games.stream()
+                    .limit(10).toList());
+
+
+            // Act & Assert
+            mockMvc.perform(
+                            get("/api/games/reccomendations")
+                                    .with(testHelper.getKeySecured(user.getId()))
+                                    .accept(MediaType.APPLICATION_JSON))
+                    .andDo(print())
+                    .andExpect(status().isOk());
+        }
     }
 
 

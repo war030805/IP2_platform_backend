@@ -4,10 +4,15 @@ import be.kdg.platformbackend.shop.api.dto.AchievementDto;
 import be.kdg.platformbackend.shop.api.dto.GameDto;
 import be.kdg.platformbackend.shop.application.AchievementService;
 import be.kdg.platformbackend.shop.application.GamesService;
+import be.kdg.platformbackend.shop.application.RecommendationsService;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.AchievementId;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
+import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,10 +26,12 @@ import java.util.UUID;
 public class GamesController {
     private final GamesService gamesService;
     private final AchievementService achievementService;
+    private final RecommendationsService recommendationsService;
 
-    public GamesController(GamesService gamesService, AchievementService achievementService) {
+    public GamesController(GamesService gamesService, AchievementService achievementService, RecommendationsService recommendationsService) {
         this.gamesService = gamesService;
         this.achievementService = achievementService;
+        this.recommendationsService = recommendationsService;
     }
 
     @GetMapping
@@ -62,6 +69,19 @@ public class GamesController {
         Achievement achievement= achievementService.getAchievementById(new AchievementId(achievementId));
 
         return ResponseEntity.ok(AchievementDto.fromDomain(achievement));
+    }
+
+    @GetMapping("/reccomendations")
+    public ResponseEntity<List<GameDto>> getRecommendations(
+            @AuthenticationPrincipal Jwt token
+    ) {
+        List<Game> games= recommendationsService.getRecommendationsForUser(UserId.fromToken(token));
+
+        return ResponseEntity.ok(
+                games.stream()
+                        .map(GameDto::from)
+                        .toList()
+        );
     }
 
 }

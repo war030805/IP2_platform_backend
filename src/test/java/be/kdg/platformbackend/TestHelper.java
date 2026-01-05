@@ -540,6 +540,42 @@ public class TestHelper {
         return domainUser;
     }
 
+    public User createRandomUserWithOwnedGamesWithHoursPlayed(List<Game> games) {
+        UserId userId = UserId.random();
+
+        List<UserAchievement> userAchievements= games.stream()
+                .flatMap(g -> g.getAchievements().stream()
+                        .map(a -> new UserAchievement(a.getId(), 0, null)))
+                .toList();
+
+        List<OwnedGame> ownedGames= games.stream()
+                .map(g -> new OwnedGame(g.getId(), random.nextInt(1000), LocalDateTime.now()))
+                .toList();
+
+        User domainUser = new User(
+                userId,
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                0,
+                0,
+                UserStatus.ONLINE,
+                LocalDateTime.now(),
+                userAchievements,
+                ownedGames,
+                Set.of(),
+                ProfileVisibilitySettings.defaultSettings(userId),
+                NotificationPreference.NONE,
+                new ArrayList<>()
+        );
+
+        JpaUserEntity entity = JpaUserEntity.fromDomain(domainUser);
+
+        jpaUserRepository.save(entity);
+        return domainUser;
+    }
+
     public User createRandomUserWithOwnedGames(Game ... games) {
         return createRandomUserWithOwnedGames(Arrays.stream(games).toList());
     }
@@ -547,6 +583,46 @@ public class TestHelper {
     public List<Game> createRandomGames(int count) {
         return Arrays.stream(new Object[count])
                 .map(ignored -> createRandomGame())
+                .toList();
+    }
+
+    public Game createRandomGameWithGameGenres(int gameGenresCount) {
+        if (gameGenresCount>GameGenre.values().length) {
+            throw new RuntimeException();
+        }
+        List<GameGenre> genres= new ArrayList<>(gameGenresCount);
+        for (int i = 0; i < gameGenresCount; i++) {
+            getUniqueGameGenre(genres);
+        }
+
+        return createGame(
+                genRandomString(),
+                genRandomString(),
+                genRandomString(),
+                genres,
+                random.nextInt(5),
+                GameStatus.AVAILABLE,
+                Money.ZERO,
+                Money.ZERO,
+                "",
+                "",
+                10,
+                5);
+    }
+
+    private void getUniqueGameGenre(List<GameGenre> genres) {
+        GameGenre gameGenre;
+        var gameGenres= GameGenre.values();
+        do {
+            gameGenre= gameGenres[random.nextInt(gameGenres.length)];
+        } while (genres.contains(gameGenre));
+
+        genres.add(gameGenre);
+    }
+
+    public List<Game> createRandomGamesWithGameGenres(int count, int maxGameGenresCount) {
+        return Arrays.stream(new Object[count])
+                .map(ignored -> createRandomGameWithGameGenres(random.nextInt(1, maxGameGenresCount)))
                 .toList();
     }
 }

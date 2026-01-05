@@ -50,4 +50,11 @@ public class Friendship {
     public int hashCode() {
         return Objects.hash(userA, userB);
     }
+
+    public UserId getOtherFriendUserId(UserId userId) {
+        if (userA.equals(userId)) {
+            return userB;
+        }
+        return userA;
+    }
 }
