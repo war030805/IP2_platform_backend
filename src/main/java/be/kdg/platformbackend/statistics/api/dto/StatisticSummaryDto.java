@@ -11,7 +11,8 @@ public record StatisticSummaryDto(
         double totalHoursPlayedAllGames,
         double averageHoursPlayed,
         double totalDaysPlayed,
-        GameWinLossDto highestWinLossGame
+        GameWinLossDto highestWinLossGame,
+        long distinctGamesLast50Sessions
 ) {
     public record GameStatisticDto(
             String gameId,
