@@ -4,9 +4,11 @@ import be.kdg.platformbackend.notification.domain.Notification;
 import be.kdg.platformbackend.library.domain.OwnedGame;
 import be.kdg.platformbackend.shared.api.dto.AchievementAcquiredDto;
 import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
+import be.kdg.platformbackend.shared.application.FacadeGamesService;
 import be.kdg.platformbackend.shared.application.FacadeUserService;
 import be.kdg.platformbackend.shared.domain.NotFoundException;
 import be.kdg.platformbackend.shop.domain.game.Achievement;
+import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.identifiers.GameId;
 import be.kdg.platformbackend.user.domain.ProfileVisibility;
 import be.kdg.platformbackend.user.domain.User;
@@ -28,13 +30,12 @@ import java.util.Set;
 public class UserService implements FacadeUserService {
     private final UserRepository users;
     private final FacadeFriendshipService friendshipService;
+    private final FacadeGamesService gamesService;
 
-    public UserService(
-            UserRepository users,
-            FacadeFriendshipService friendshipService
-    ) {
+    public UserService(UserRepository users, FacadeFriendshipService friendshipService, FacadeGamesService gamesService) {
         this.users = users;
         this.friendshipService = friendshipService;
+        this.gamesService = gamesService;
     }
 
     public void create(User user){
@@ -71,10 +72,21 @@ public class UserService implements FacadeUserService {
         findByIdOptional(id)
                 .map(u -> {
                     u.addOwnedGames(gameIds);
-
+                    addAchievementsToUser(u, gameIds);
                     users.save(u);
                     return u;
                 });
+    }
+
+    private void addAchievementsToUser(User user, List<GameId> gameIds){
+        gameIds.forEach(gameId -> {
+            Game game = gamesService.findGameByIdOptional(gameId)
+                    .orElseThrow(gameId::notFound);
+
+            game.getAchievements().forEach(achievement -> {
+                user.addAchievement(new UserAchievement(achievement.getId()));
+            });
+        });
     }
 
     @Override
@@ -159,7 +171,7 @@ public class UserService implements FacadeUserService {
                     return created;
                 });
 
-        ua.markAsAcquired(achievement.getMaxProgress());
+        ua.markAsAcquired(achievement.getMaxProgress(), dto.unlockedAt());
         user.addTotalPoints(achievement.getPoints());
         users.save(user);
     }

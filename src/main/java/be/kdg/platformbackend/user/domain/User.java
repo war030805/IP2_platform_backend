@@ -118,6 +118,10 @@ public class User {
         ownedGames.add(new OwnedGame(gameId,0, null));
     }
 
+    public void addAchievement(UserAchievement achievement) {
+        this.userAchievements.add(achievement);
+    }
+
     public void updateOwnedGame(GameId gameId, int hoursPlayed) {
         var game=ownedGames.stream()
                 .filter(g -> g.getGameId().equals(gameId))

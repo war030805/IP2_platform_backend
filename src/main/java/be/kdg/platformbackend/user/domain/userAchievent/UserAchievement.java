@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class UserAchievement {
     private final AchievementId achievementId;
     private int currentProgress;
-    private final LocalDateTime unlockedAt;
+    private  LocalDateTime unlockedAt;
 
     public UserAchievement(AchievementId achievementId) {
         this.achievementId = achievementId;
@@ -33,9 +33,11 @@ public class UserAchievement {
         return unlockedAt != null;
     }
 
-    public void markAsAcquired(int maxProgress) {
+    public void markAsAcquired(int maxProgress, LocalDateTime unlockedAt) {
         if (currentProgress < maxProgress) {
             currentProgress = maxProgress;
         }
+
+        if(this.unlockedAt == null) this.unlockedAt = unlockedAt;
     }
 }
