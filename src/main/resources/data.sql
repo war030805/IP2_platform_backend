@@ -1,19 +1,3 @@
-INSERT INTO users(id, bio, level, displayname, email, username, status, last_seen, total_points, notification_preference)
-VALUES
-    ('6a0bff90-49d1-4dd6-bab2-73465055c204', 'Just a test user :D', 1, 'TestUser67',
-     'user@example.com', 'TestUser', 'OFFLINE', '0001-01-01 00:00:00', 1000, 'EMAIL'),
-
-    ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'bio', 3, 'testUser1',
-     'warre@hotmail.com', 'testUser1', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
-
-    ('a8207180-13fa-410e-8def-8583f394e5bf', 'bio', 2, 'testUser2',
-     'test@hotmail.com', 'testUser2', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
-
-    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'bio', 5, 'testUser3',
-     'test@hotmail.com', 'testUser3', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL'),
-    ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', 'bio', 5, 'janeDoe',
-     'janedoe@hotmail.com', 'janeDoe', 'OFFLINE', '0001-01-01 00:00:00', 1000,'EMAIL');
-
 INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
 VALUES
     ('12db2244-9995-46e8-8ddb-32f692e7777c', 'Elden Quest',
@@ -73,47 +57,6 @@ INSERT INTO game_genres(game_id, genre) VALUES
                                             ('23aa1111-0004-46e8-8ddb-32f692e70004', 'RPG'),
                                             ('23aa1111-0005-46e8-8ddb-32f692e70005', 'PUZZLE');
 
-INSERT INTO owned_games(user_id, game_id, hours_played) VALUES
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '13db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0001-46e8-8ddb-32f692e70001', 30),
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0002-46e8-8ddb-32f692e70002', 18),
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0003-46e8-8ddb-32f692e70003', 55),
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0004-46e8-8ddb-32f692e70004', 37),
-                                                            ('6a0bff90-49d1-4dd6-bab2-73465055c204', '23aa1111-0005-46e8-8ddb-32f692e70005', 12),
-                                                            ('7393cbf3-44e7-4507-89c7-cccad3fab283', '12db2244-9995-46e8-8ddb-32f692e7777c', 0),
-                                                            ('7393cbf3-44e7-4507-89c7-cccad3fab283', '8496c496-a884-48ed-9bb3-7c3aa50fb8ca', 0),
-                                                            ('ccbef6bf-6139-4f8a-94ab-fdc73b029888', '04a8b83f-776e-4d8e-9153-bc563b4d5098', 0);
-
-INSERT INTO achievements (id, name, description, max_progress, points, type ,game_id)
-VALUES
-    ('ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 'loop', 'des', 1, 10, 'DEFAULT',
-     '12db2244-9995-46e8-8ddb-32f692e7777c'),
-
-    ('a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 'sprint', 'des2', 100, 10, 'DEFAULT',
-     '12db2244-9995-46e8-8ddb-32f692e7777c');
-
-INSERT INTO user_achievements (user_id, achievement_id, current_progress, unlocked_at)
-VALUES
-    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'ae409bdc-c1b3-4172-8fc5-b44a85d73c63', 1,  '2025-12-01 10:00:00'),
-    ('7393cbf3-44e7-4507-89c7-cccad3fab283', 'a35941f4-3e66-46a3-8c83-cbe95e5adb8f', 50,  null);
-
-INSERT INTO profile_visibilities (user_id, statistics, achievements, progress)
-VALUES
-    ('6a0bff90-49d1-4dd6-bab2-73465055c204', 'PUBLIC', 'PRIVATE', 'PRIVATE'),
-    ('a8befecd-694e-4748-b00c-a80fbf7b909e', 'PUBLIC', 'PUBLIC', 'PRIVATE'),
-    ('a8207180-13fa-410e-8def-8583f394e5bf', 'PRIVATE', 'PUBLIC', 'PUBLIC');
-
-INSERT INTO friendships (id, user_a_id, user_b_id, created_at)
-VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
-        'a8befecd-694e-4748-b00c-a80fbf7b909e',
-        '6a0bff90-49d1-4dd6-bab2-73465055c204',
-        '2025-12-02 22:01:00');
-
-INSERT INTO friend_requests (id, sender, receiver, created_at)
-VALUES ('a8befecd-694e-4748-b00c-32f692e7000c',
-        'a8207180-13fa-410e-8def-8583f394e5bf',
-        '6a0bff90-49d1-4dd6-bab2-73465055c204',
-        '2025-12-02 22:01:00');
 
 INSERT INTO cosmetic_items (id, name, description, price, type, rarity, primary_color, secondary_color, image_url)
 VALUES('11111111-1111-1111-1111-111111111111', 'adventurer Alex', 'A fun and adventurous profile icon.', 100, 'ICON', 'COMMON', NULL, NULL, 'https://api.dicebear.com/9.x/avataaars/svg?seed=Alex'),
@@ -128,6 +71,3 @@ VALUES('11111111-1111-1111-1111-111111111111', 'adventurer Alex', 'A fun and adv
       ('99999999-9999-9999-9999-999999999999', 'Starter Circle', 'A simple bronze frame for beginners.', 75, 'FRAME', 'COMMON', NULL, NULL, '/images/frames/frame_1.png'),
       ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Silver Shield', 'A sleek silver border to protect your avatar.', 225, 'FRAME', 'RARE', NULL, NULL, '/images/frames/frame_2.png'),
       ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Royal Gold', 'The ultimate golden frame for champions.', 600, 'FRAME', 'LEGENDARY', NULL, NULL, '/images/frames/frame_3.png');
-
-insert into notifications (id, message, sent_at, type, user_id, is_read)
-values ('11111111-1111-1111-1111-111111111111', 'test','2026-01-03 00:00:00', 'SYSTEM','6a0bff90-49d1-4dd6-bab2-73465055c204', false)
