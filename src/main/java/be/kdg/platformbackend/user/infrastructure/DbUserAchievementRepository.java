@@ -29,6 +29,6 @@ public class DbUserAchievementRepository implements UserAchievementRepository {
 
     @Override
     public int countAllByUserIdAndGameId(UserId userId, GameId gameId) {
-        return jpaUserAchievementRepository.countByUserIdAndGameId(userId.id(), gameId.id());
+        return jpaUserAchievementRepository.countByUserIdAndGameIdAndUnlockedAtIsNotNull(userId.id(), gameId.id());
     }
 }

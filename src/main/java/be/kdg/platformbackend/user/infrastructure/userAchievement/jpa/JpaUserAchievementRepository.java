@@ -22,6 +22,7 @@ public interface JpaUserAchievementRepository extends JpaRepository<JpaUserAchie
                 JOIN JpaAchievementEntity a ON ua.id.achievementId = a.id
                 WHERE ua.id.userId = :userId
                   AND a.game.id = :gameId
+                  AND ua.unlockedAt IS NOT NULL
             """)
-    int countByUserIdAndGameId(UUID userId, UUID gameId);
+    int countByUserIdAndGameIdAndUnlockedAtIsNotNull(UUID userId, UUID gameId);
 }
