@@ -128,7 +128,7 @@ public class LobbyService implements FacadeLobbyService {
         var game = gamesService.findGameByIdOptional(lobby.getGameId())
                 .orElseThrow(lobby.getGameId()::notFound);
 
-        var updatedGameStart = lobbyRequester.requestToMakeGame(game, host, members, token);
+        var updatedGameStart = lobbyRequester.requestToMakeGame(game, host, members, lobby.getBotCount() ,token);
 
         lobbyEventPublisher.lobbyStartgame(lobby);
         lobby.canStartGame(updatedGameStart);
