@@ -1,44 +1,44 @@
-INSERT INTO games(id, name, description, image, status, price, rating, max_players, min_players)
+INSERT INTO games(id, name, description, image, status, price,reduced_price,  rating, max_players, min_players)
 VALUES
     ('12db2244-9995-46e8-8ddb-32f692e7777c', 'Elden Quest',
      'Build castles make friends, fight enemies!',
      'https://www.historyhit.com/app/uploads/2021/10/Stronghold-750px.jpg',
-     'AVAILABLE', 39.99, 4, 10, 5),
+     'AVAILABLE', 39.99, null,4, 10, 5),
 
     ('15ac7349-9995-46e8-8ddb-32f692e6666c', 'Star Arena',
      'Protect forts make friends, fight zombies!',
      'https://assetsio.gnwcdn.com/fort-board-game-layout.jpg?width=690&quality=85&format=jpg&dpr=1.5&auto=webp',
-     'AVAILABLE', 24.99, 3, 10, 5),
+     'AVAILABLE', 24.99, null,3, 10, 5),
 
     ('13db2244-9995-46e8-8ddb-32f692e7777c', 'Cyber Legends',
      'Survive in the most futuristic city',
      'https://eu-images.contentstack.com/v3/assets/bltabaa95ef14172c61/blt04906700859246e0/672b24c1a6e7a862c7fba77d/future-ready-cities-promo.jpg',
-     'AVAILABLE', 45.99, 5, 10, 5),
+     'AVAILABLE', 45.99, null,5, 10, 5),
 
     ('23aa1111-0001-46e8-8ddb-32f692e70001', 'Mystic Quest',
      'Explore a mystical world full of secrets',
      'https://images.stockcake.com/public/b/e/9/be9d8e2c-8ed5-42f7-851e-a12211e56529_large/enchanted-forest-scene-stockcake.jpg',
-     'AVAILABLE', 45.99, 4.5, 10, 5),
+     'AVAILABLE', 45.99, null,4.5, 10, 5),
 
     ('23aa1111-0002-46e8-8ddb-32f692e70002', 'Racing Rivals',
      'Compete in high-speed neon street races',
      'https://c4.wallpaperflare.com/wallpaper/193/556/883/car-neon-chevrolet-corvette-race-cars-hd-wallpaper-preview.jpg',
-     'AVAILABLE', 45.99, 4.2, 10, 5),
+     'AVAILABLE', 45.99, null,4.2, 10, 5),
 
     ('23aa1111-0003-46e8-8ddb-32f692e70003', 'Battle Arena',
      'Fight your way to the top in intense arena battles',
      'https://t3.ftcdn.net/jpg/05/88/22/84/360_F_588228457_koKzaFeEinbH01aFSQeS4NjPdHnebgVY.jpg',
-     'AVAILABLE', 45.99, 4.9, 10, 5),
+     'AVAILABLE', 45.99, null,4.9, 10, 5),
 
     ('23aa1111-0004-46e8-8ddb-32f692e70004', 'Space Odyssey',
      'Embark on an interstellar role-playing adventure',
      'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzBFidf0FuY7p9H9cOzYdn2LjMEF0LnudEhw&s',
-     'AVAILABLE', 45.99, 4.6, 10, 5),
+     'AVAILABLE', 45.99, null,4.6, 10, 5),
 
     ('23aa1111-0005-46e8-8ddb-32f692e70005', 'Puzzle Master',
      'Challenge your mind with complex puzzles',
      'https://images5.alphacoders.com/372/372113.jpg',
-     'AVAILABLE', 45.99, 4.3, 10, 5);
+     'AVAILABLE', 49.99,39.99,4.3, 10, 5);
 
 INSERT INTO game_genres(game_id, genre) VALUES
                                             ('12db2244-9995-46e8-8ddb-32f692e7777c', 'STRATEGY'),

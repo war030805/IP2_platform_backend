@@ -190,6 +190,9 @@ public class GameSessionService {
         double totalHoursPlayed = getGameTimePlayed(sessions);
         StatisticSummaryDto.GameWinLossDto highestWinLossGame = getHighestWinLossGame(userId, sessionsByGame);
 
+        long distinctGamesLast50Sessions = getDistinctGamesPlayedInLast50Sessions(userId);
+
+
         return new StatisticSummaryDto(
                 sessions.size(),
                 totalHoursPlayed,
@@ -199,7 +202,8 @@ public class GameSessionService {
                 totalHoursPlayed,
                 getAvergageTimePlayed(userId),
                 getTotalDaysPlayed(userId),
-                highestWinLossGame
+                highestWinLossGame,
+                distinctGamesLast50Sessions
         );
     }
 
@@ -339,5 +343,19 @@ public class GameSessionService {
         int unlocked = userAchievementService.getTotalAchievementsByUserAndGameId(userId, gameId);
         int totalCount = achievementService.getTotalCount(gameId);
         return totalCount > 0 ? (unlocked * 100.0 / totalCount) : 0.0;
+    }
+
+    public long getDistinctGamesPlayedInLast50Sessions(UserId userId) {
+        findByIdOptionalUserService.findByIdOptional(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("User " + userId + " not found"));
+
+        return gameSessionRepository.findByParticipantId(userId).stream()
+                .filter(s -> s.getEndTime() != null) // enkel afgeronde sessies
+                .sorted(Comparator.comparing(GameSession::getEndTime).reversed())
+                .limit(50)
+                .map(GameSession::getGameId)
+                .distinct()
+                .count();
     }
 }
