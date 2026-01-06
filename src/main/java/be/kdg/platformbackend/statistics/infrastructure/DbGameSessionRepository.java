@@ -40,7 +40,7 @@ public class DbGameSessionRepository implements GameSessionRepository {
 
     @Override
     public List<GameSession> findByParticipantId(UserId userId) {
-        return jpaGameSessionRepository.findByParticipantIdsContaining(userId.id()).stream()
+        return jpaGameSessionRepository.findByParticipantIdsContainingAndEndTimeIsNotNull(userId.id()).stream()
                 .map(JpaGameSessionEntity::toDomain)
                 .toList();
     }
