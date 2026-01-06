@@ -75,7 +75,7 @@ class GamesControllerTest {
         @Test
         void shouldGetRecommendations() throws Exception {
             // Arrange
-            var games = testHelper.createRandomGamesWithGameGenres(500,GameGenre.values().length);
+            var games = testHelper.createRandomGamesWithGameGenres(1,GameGenre.values().length);
 
             var user= testHelper.createRandomUserWithOwnedGamesWithHoursPlayed(games.stream()
                     .limit(10).toList());

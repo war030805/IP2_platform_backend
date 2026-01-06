@@ -6,13 +6,13 @@ import be.kdg.platformbackend.shared.application.FacadeFriendshipService;
 import be.kdg.platformbackend.shop.domain.GamesRepository;
 import be.kdg.platformbackend.shop.domain.game.Game;
 import be.kdg.platformbackend.shop.domain.game.GameGenre;
-import be.kdg.platformbackend.shop.domain.identifiers.GameId;
-import be.kdg.platformbackend.user.domain.User;
 import be.kdg.platformbackend.user.domain.UserId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -31,10 +31,10 @@ public class RecommendationsService {
     }
 
     public List<Game> getRecommendationsForUser(UserId userId) {
-        record GameRecommendationCounter(Game game, long counter) implements Comparable<GameRecommendationCounter> {
+        record GameRecommendationCounter(Game game, long points) implements Comparable<GameRecommendationCounter> {
             @Override
             public int compareTo(GameRecommendationCounter o) {
-                return Long.compare(o.counter, counter);
+                return Long.compare(o.points, points);
             }
         }
         var user = findByIdOptionalUserService.findByIdOptional(userId)
@@ -79,7 +79,9 @@ public class RecommendationsService {
                     .filter(friend -> friend.ownsGame(candidate.getId()))
                     .count() * 10L;
 
-            scored.add(new GameRecommendationCounter(candidate, points + friendBonus));
+            long reducedPriceBonus= candidate.getReducedPrice().isNotZero()? 1L : 0L;
+
+            scored.add(new GameRecommendationCounter(candidate, points + friendBonus + reducedPriceBonus));
         }
 
         return scored.stream()

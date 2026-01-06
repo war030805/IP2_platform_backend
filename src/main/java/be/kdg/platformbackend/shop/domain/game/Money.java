@@ -23,4 +23,8 @@ public record Money(BigDecimal amount) {
     public double getAmmountAsDouble() {
         return this.amount.doubleValue();
     }
+
+    public boolean isNotZero() {
+        return !this.equals(ZERO) && amount!=null;
+    }
 }
